@@ -378,7 +378,16 @@ html{overflow-anchor:none}body{overflow-anchor:none}
 .formarrow.open .chev{transform:rotate(180deg)}
 @keyframes arrowPop{from{opacity:0;transform:translateY(-7px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media (prefers-reduced-motion:reduce){.formarrow{animation:none}.formarrow .chev{transition:none}}
-/* Transfer page (Monthly, Monthly Management aur Yearly Management — teeno
+/* Monthly Management / All Finance: Head | Expenses | Transfer wali row
+   khatam — ab usi row mein sirf Transfer hai, right side par gold arrow.
+   Arrow click karne se Transfer form khulta hai, dobara click se hide. */
+.trrowbar{background:#fff;border:1px solid var(--line);border-radius:18px;padding:5px;margin-bottom:14px;box-shadow:0 8px 20px rgba(8,26,56,.07)}
+.trrowbar>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:14px;padding:10px 10px 10px 18px;background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;font:inherit;font-size:15px;font-weight:950;cursor:pointer;box-shadow:0 6px 14px rgba(8,26,56,.3);-webkit-tap-highlight-color:transparent}
+.trrowbar>button:active{transform:translateY(1px)}
+.trrowarrow{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f7e3a1,#c9a24b);color:#081a38;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:950;line-height:1;box-shadow:0 5px 12px rgba(201,162,75,.5);transition:transform .25s ease}
+.trrowarrow.open{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.trrowarrow{transition:none}}
+/* Transfer page (Monthly, Monthly Management aur All Finance — teeno
    mein ek jaisa form): From/To select ke samne amount, neeche scroll cards,
    select card ka Available Balance alag saaf bar mein, aakhir mein Amount */
 .trpickgrid{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 2px}
@@ -710,7 +719,7 @@ const save=()=>{if(typeof role!=="undefined"&&role==="user")return false;
  try{localStorage.setItem("hfm_zero_20261229","1")}catch(e){}
  if(!ok)showMsg("Storage full hai — photo chhoti rakhein aur Settings se Backup download kar lein.");
  return ok};
-let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTab="head",meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTab="head",selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null;
+let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null;
 const userById=id=>S.users.find(u=>u.id===id);
 const monthObj=id=>S.months.find(m=>m.id===id);
 const paysOf=(mid,uid2)=>S.payments.filter(p=>p.month===mid&&(!uid2||p.userId===uid2));
@@ -979,7 +988,8 @@ function goMod(m){const need=m==="purchasing"||m==="income"?"manage":m;
  if(role==="user"&&!currentAccess().includes(need)&&!(m==="inventory"&&currentAccess().includes("manage"))){showMsg("Is module ki access Admin ne nahi di.");return}
  if(m==="purchasing"){manageTab="purchasing";m="manage"}else if(m==="income"){manageTab="income";m="manage"}
  else if(m==="manage"){manageTab="income";monOpen=null;monStrip=null;monFormOpen=false}
- if(m==="expenses"){headScope=null;selHead=null}mod=m;toggleDrawer(false);navTop=true;render()}
+ if(m==="expenses"){headScope=null;selHead=null}
+ if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;mod=m;toggleDrawer(false);navTop=true;render()}
 function toggleDrawer(open){const d=document.getElementById("drawerWrap");if(d)d.classList.toggle("open",!!open)}
 function drawerHTML(){return `<div class="drawerwrap" id="drawerWrap" onclick="if(event.target===this)toggleDrawer(false)"><aside class="drawer">
 <div class="row between"><h3>Household Finance</h3><button class="btn alt sm" onclick="toggleDrawer(false)">✕</button></div>
@@ -1000,7 +1010,7 @@ else if(!zeroMigration){save()}
 function logout(){role="admin";view="admin";mod="dashboard";loginUser=null;closeModal();render()}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
  const denyText=/add|create|edit|delete|submit|save|transfer|print|share|export|import|close month|december close|purchase|zero karein|password change|band|🗑|✏️|⊕|\+|✓ submit/i;
- const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|manageTab=|invTab=|repTab=|finTab=|meTab=|yearTab=|headTab=|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
+ const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
  root.querySelectorAll("button,input,select,textarea,a,label").forEach(el=>{
   const oc=el.getAttribute("onclick")||"",txt=(el.textContent||"").trim();
   if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){
@@ -1340,7 +1350,7 @@ function assetProfileHTML(a){ensureFields();
  ${memSliderHTML()}
  <div class="card"><h3>Expenses History — ${MN[memMi]} ${memYear}</h3>
  ${exps.length?exps.map(e=>`<div class="listrow"><div class="ico">🧾</div><div class="grow"><b>${esc(e.note||e.headName)}</b><div class="small muted">${e.date} • ${METHOD[e.account||"cash"]}</div></div><span class="amt neg">− ${rs(e.amount)}</span></div>`).join(""):'<div class="empty">Is month mein is asset par expense nahi.</div>'}
- <button class="btn gold" style="width:100%;margin-top:10px" onclick="mod='yearly';yearTab='expenses';yearExpMode='assets';selAsset='${a.id}';render()">⊕ Add Expense</button></div>`}
+ <button class="btn gold" style="width:100%;margin-top:10px" onclick="assetExpenseWindow('${a.id}')">⊕ Add Expense</button></div>`}
 function liabForm(id){ensureFields();const l=id?liabById(id):null;if(l&&liabClosed(l))return showMsg("Ye liability close ho chuki hai — card aur history sirf dekh sakte hain, edit nahi hoga.");
  modal(`<div class="createhead"><div class="chic">🤝</div><div><b>${l?"Edit Liability":"Create Liability"}</b><span>${l?"Aap Liability (Qarz) edit kar rahe hain":"Aap Liability (Qarz) create kar rahe hain"}</span></div></div>
  <div class="field"><label>Kis se li (Lender Naam) *</label><input id="lbLender" value="${esc(l?l.lender:"")}"></div>
@@ -2398,8 +2408,8 @@ function renderFinance(){
   .sort((a,b)=>a.d<b.d?1:-1);
  const decYears=decemberCloseYears();
  $("#app").innerHTML=head("Monthly Management")+balBlocks(b)+
- mgmtTabsHTML(finTab,"finTab")+
- (finTab==="expenses"?finExpensesHTML():finTab==="transfer"?yearlyTransferHTML():headPanelHTML("yearly"))+
+ mgmtTransferRowHTML(finTrOpen)+
+ (finTrOpen?mgmtTransferHTML():"")+
  decYears.map(y=>`<button class="closered" onclick="closeDecemberForm(${y})">🔒 December ${y} Close — All Finance mein Transfer ›</button>`).join("")+`
  <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="allTransactionsWindow()">📋 All Transactions</button>
  <div class="card"><h3>Transaction History</h3>
@@ -2436,13 +2446,20 @@ function monthReportHTML(mid){const r=closingMonthReport(mid);
  <div class="grandbar" style="margin:8px 0 0;padding:12px 14px"><div><div class="gl">Grand Total</div><div class="gs">Cash + Bank + Saving + Liabilities</div></div><div class="gv">${rs(r.cash+r.bank+r.saving+r.liabilities)}</div></div></div>`}
 function printMonthlyClosing(mid){printReport("Monthly Closing Report — "+mName(mid),monthReportHTML(mid))}
 
-function mgmtTabsHTML(tab,varName){return `<div class="tabs">${[["head","🏷️ Head"],["expenses","🧾 Expenses"],["transfer","⇄ Transfer"]].map(t=>`<button class="${tab===t[0]?"sel":""}" onclick="${varName}='${t[0]}';render()">${t[1]}</button>`).join("")}</div>`}
+/* Monthly Management aur All Finance ki row mein ab Head aur Expenses
+   nahi hain — sirf Transfer hai aur right side par arrow hai. Arrow
+   click karne se Transfer form khulta hai, dobara click karne se hide
+   ho jata hai. Head ke cards Head module mein hain, Transfer ke To
+   mein wohi cards circles mein show hote hain. */
+function mgmtTransferRowHTML(open){return `<div class="trrowbar"><button type="button" aria-expanded="${!!open}" aria-label="Transfer form ${open?"band":"kholein"}" onclick="mgmtTrToggle()"><span>⇄ Transfer</span><span class="trrowarrow ${open?"open":""}">▾</span></button></div>`}
+function mgmtTrToggle(){captureMgmtTr();
+ if(mod==="yearly")yearTrOpen=!yearTrOpen;else finTrOpen=!finTrOpen;render()}
 function headPanelHTML(scope="monthly"){ensureFields();const list=headsForScope(scope);
  /* Ye panel module ke andar hai lekin cards wohi hain jo Head >
     Monthly Management / Head > All Finance mein hain — ek hi list,
     ek hi balance. Card par click karne se Head mein wohi card khulta hai. */
  return `<div class="card"><div class="row between"><h3>🏷️ Create Head — ${headScopeLabel(scope)}</h3><span class="badge y">${list.length} Heads</span></div>
- <p class="muted small">Ye wohi heads/cards hain jo <b>Head &gt; ${headScopeLabel(scope)}</b> mein hain — yahan banaya card wahan aur wahan banaya card yahan show hoga. Transfer tab se Cash, Bank, Saving ya Liabilities se amount bhejein, wohi amount card ke Transfer Amount aur Remaining Amount mein aa jayega. Assets sirf Members module se create hote hain.</p>
+ <p class="muted small">Ye wohi heads/cards hain jo <b>Head &gt; ${headScopeLabel(scope)}</b> mein hain — yahan banaya card wahan aur wahan banaya card yahan show hoga. Transfer row ke arrow se form khol kar Cash, Bank, Saving ya Liabilities se amount bhejein, wohi amount card ke Transfer Amount aur Remaining Amount mein aa jayega. Assets sirf Members module se create hote hain.</p>
  <div class="field"><label>Head Name</label><input id="hName" placeholder="New head naam likhein"></div>
  <button class="btn gold" style="width:100%" onclick="addHead('${scope}')">+ Create Head</button>
  <div class="row between" style="margin:16px 0 10px"><h3 style="margin:0">Created Heads — ${headScopeLabel(scope)}</h3>
@@ -2453,11 +2470,15 @@ function yearlyHeadHTML(){return headPanelHTML("allfinance")}
 function expModeTabs(mode,fn){return `<div class="tabs" style="margin-bottom:12px">
  <button class="${mode==="expenses"?"sel":""}" onclick="${fn}('expenses')">🧾 Expenses</button>
  <button class="${mode==="assets"?"sel":""}" onclick="${fn}('assets')">🏪 Assets</button></div>`}
-function setYearExpMode(m){yearExpMode=m;render()}
+function setYearExpMode(m){yearExpMode=m;if(document.getElementById("modal"))assetExpenseWindow(selAsset);else render()}
+/* Asset ka Add Expense: All Finance ki row mein Expenses nahi raha, is
+   liye ye form Members se modal mein khulta hai — hisaab wohi hai. */
+function assetExpenseWindow(id){ensureFields();if(id)selAsset=id;
+ modal(`<div class="row between"><h3>🧾 Add Expense — All Finance</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>`+yearlyExpensesHTML())}
 function setFinExpMode(m){finExpMode=m;if(document.getElementById("modal"))expenseForm();else render()}
 function headSelectHTML(id,scope="monthly"){const list=headsForScope(scope).filter(h=>!headTransferBlocked(h));return `<div class="field"><label>Head Select Karein — Head &gt; ${headScopeLabel(scope)} se linked</label>
  ${list.length?`<select id="${id}">${list.map(h=>{const p=h.parentId?S.heads.find(x=>x.id===h.parentId):null;return `<option value="${h.id}">${esc(h.icon||"🏷️")} ${esc(h.name)}${p?" — "+esc(p.name)+" ke andar":""}${h.monthId?" — "+mName(h.monthId):""} • Available ${rs(headRemaining(h))}</option>`}).join("")}</select>`
- :`<div class="empty">Koi open Head nahi — closed card yahan show nahi hota. Pehle Head &gt; ${headScopeLabel(scope)} mein ya upar Head tab se head banayein. Wohi card yahan select hoga.</div>`}</div>`}
+ :`<div class="empty">Koi open Head nahi — closed card yahan show nahi hota. Pehle Head &gt; ${headScopeLabel(scope)} mein head banayein. Wohi card yahan select hoga.</div>`}</div>`}
 function assetSelectHTML(id){ensureFields();return `<div class="field"><label>Assets Account Select Karein</label>
  ${S.assets.length?`<select id="${id}">${S.assets.map(a=>`<option value="${a.id}" ${selAsset===a.id?"selected":""}>🏪 ${esc(a.name)} — Monthly Income ${rs(a.monthlyIncome)}</option>`).join("")}</select>`
  :'<div class="empty">Koi Assets account nahi — Members se Create Account karein.</div>'}</div>`}
@@ -2529,8 +2550,8 @@ function renderYearly(){ensureFields();
   ...S.transfers.filter(t=>effScope(t)==="yearly").map(t=>({d:t.date,t:"tr",e:t}))]
   .sort((a,b)=>a.d<b.d?1:-1);
  $("#app").innerHTML=head("All Finance","Year-End Summary & Archive")+balBlocks(b)+
- mgmtTabsHTML(yearTab,"yearTab")+
- (yearTab==="expenses"?yearlyExpensesHTML():yearTab==="transfer"?yearlyTransferHTML():yearlyHeadHTML())+
+ mgmtTransferRowHTML(yearTrOpen)+
+ (yearTrOpen?mgmtTransferHTML():"")+
  `<button class="addincbtn" onclick="buyAssetForm()">🏪 Asset Kharidein — All Finance se</button>`+`
  <div class="card"><h3>Transaction History</h3><p class="muted small">Yearly Closing Entries — December close karne par Monthly Management ka amount All Finance mein shift ho jata hai, Monthly blocks zero ho jate hain.</p>
  ${list.length?list.map(c=>`<div class="closebox">
@@ -2688,14 +2709,15 @@ function liabSelectListHTML(){ensureFields();return `<div id="tLiabList" class="
    Finance ke cards mein amount bhejta hai. From Cash, Bank, Saving ya
    Liabilities — chaaron se Head card mein transfer hota hai (pehle Head
    card sirf Liabilities se khulta tha). Head select karein to neeche us
-   Head ke cards (sub-heads) show hote hain; sub-head na ho to Head ka
-   apna card select hota hai. Amount usi card ke Transfer Amount aur
+   Head ke cards (sub-heads) gol circles mein show hote hain; sub-head
+   na ho to Head ka apna card select hota hai. Form bilkul Monthly
+   module jaisa hai — From/To sab gol circles, balance circle ke
+   neeche. Amount usi card ke Transfer Amount aur
    Available Balance mein show hota hai, aur source account se sirf ek
    dafa minus hota hai. Account-to-account aur Liability adaigi ke liye
    To mein doosra option "Account / Liabilities" hai. */
-let mgmtTrLiab=null,mgmtTrHead=null,mgmtTrCard=null,mgmtTrDest="head",mgmtTrFrom="cash",mgmtTrAmtVal="",mgmtTrScope=null;
-function captureMgmtTr(){const f=document.getElementById("tFrom"),a=document.getElementById("tAmt");
- if(f&&(mod==="finance"||mod==="yearly"))mgmtTrFrom=f.value;
+let mgmtTrLiab=null,mgmtTrHead=null,mgmtTrCard=null,mgmtTrDest="head",mgmtTrFrom="cash",mgmtTrTo="bank",mgmtTrToLiab=null,mgmtTrAmtVal="",mgmtTrScope=null;
+function captureMgmtTr(){const a=document.getElementById("tAmt");
  if(a&&(mod==="finance"||mod==="yearly"))mgmtTrAmtVal=a.value}
 function setMgmtTrDest(d){captureMgmtTr();
  if(d==="account"&&mgmtTrFrom==="liabilities"){mgmtTrDest="head";render();
@@ -2708,71 +2730,97 @@ const headCardAvail=(h,cardId)=>{if(!h)return 0;
 const headCardName=(h,cardId)=>{if(!h)return"";
  if(cardId==="__head")return h.name+" Card";
  const sh=(h.subheads||[]).find(x=>x.id===cardId);return sh?sh.name:""};
+/* Monthly ki tarah gol circles par click karke select hota hai. From
+   account aur Head circle par click se form dobara banta hai (neeche
+   wali line khulti/band hoti hai), Liability/Card circle select sirf
+   nishan lagata hai taake likhi hui amount na ude. */
+function mgmtTrFromChange(a){captureMgmtTr();mgmtTrFrom=a;
+ if(a==="liabilities")mgmtTrDest="head";render()}
+function mgmtTrToChange(a){captureMgmtTr();mgmtTrTo=a;render()}
 function mgmtTrPickLiab(id){mgmtTrLiab=id;
- document.querySelectorAll("[data-liab]").forEach(el=>el.classList.toggle("sel",el.dataset.liab===id));
+ document.querySelectorAll("[data-mgmtliab]").forEach(el=>{const on=el.dataset.mgmtliab===id;
+  el.classList.toggle("sel",on);el.setAttribute("aria-pressed",on)});
  updTransferBal()}
-function mgmtTrHeadChange(){const hs=document.getElementById("tHead");
- mgmtTrHead=hs&&hs.value?hs.value:null;mgmtTrCard=null;
- document.querySelectorAll("[data-headcard]").forEach(el=>el.classList.remove("sel"));
+function mgmtTrPickToLiab(id){mgmtTrToLiab=id;
+ document.querySelectorAll("[data-mgmttoliab]").forEach(el=>{const on=el.dataset.mgmttoliab===id;
+  el.classList.toggle("sel",on);el.setAttribute("aria-pressed",on)});
  updTransferBal()}
+function mgmtTrHeadChange(id){captureMgmtTr();
+ mgmtTrHead=mgmtTrHead===id?null:(id||null);mgmtTrCard=null;render()}
 function mgmtTrPickCard(headId,cardId){mgmtTrHead=headId;mgmtTrCard=cardId;
- document.querySelectorAll("[data-headcard]").forEach(el=>el.classList.toggle("sel",el.dataset.headcard===headId+":"+cardId));
+ document.querySelectorAll("[data-mgmtcard]").forEach(el=>{const on=el.dataset.mgmtcard===headId+":"+cardId;
+  el.classList.toggle("sel",on);el.setAttribute("aria-pressed",on)});
  updTransferBal()}
-function yearlyTransferHTML(){ensureFields();mgmtTrLiab=null;mgmtTrHead=null;mgmtTrCard=null;
+function mgmtTransferHTML(){ensureFields();
  const isYear=mod==="yearly",b=isYear?yearlyBalances():monthlyBalances();
  const headScope=isYear?"allfinance":"yearly",heads=headsForScope(headScope).filter(h=>!headClosed(h)),
   liabs=liabOpenList().slice().sort((x,y)=>liabAvail(y)-liabAvail(x));
  /* Doosre module mein jayein to purani amount/account wahan nahi aayegi */
- if(mgmtTrScope!==headScope){mgmtTrScope=headScope;mgmtTrDest="head";mgmtTrFrom="cash";mgmtTrAmtVal=""}
+ if(mgmtTrScope!==headScope){mgmtTrScope=headScope;mgmtTrDest="head";mgmtTrFrom="cash";mgmtTrTo="bank";
+  mgmtTrAmtVal="";mgmtTrLiab=null;mgmtTrToLiab=null;mgmtTrHead=null;mgmtTrCard=null}
  if(mgmtTrFrom==="liabilities")mgmtTrDest="head";
- const destHead=mgmtTrDest!=="account";
- const fromBal=mgmtTrFrom==="liabilities"?liabAvailTotal():(b[mgmtTrFrom]||0);
- const liabCard=l=>{const av=liabAvail(l);return `<button type="button" class="liabpick trpick" data-liab="${l.id}" ${av>0?`onclick="mgmtTrPickLiab('${l.id}')"`:"disabled"}>
-  <span class="lpav">🤝</span><span class="lpinfo"><span class="lpname">${esc(l.lender)}</span>
-  <span class="lpmeta"><span><i>Available Balance</i> ${rs(av)}</span></span></span>
-  <span class="lpcheck">✓</span></button>`};
- const headCards=h=>`<div class="tHeadCards trcardblock" id="tHeadCards-${h.id}" style="display:none">
-  <div class="trlab">Card</div>
-  <div class="trscroll">${h.subheads.length?h.subheads.map(sh=>
-   `<button type="button" class="liabpick trpick" data-headcard="${h.id}:${sh.id}" onclick="mgmtTrPickCard('${h.id}','${sh.id}')">
-   <span class="lpav">${esc(sh.icon||"🏷️")}</span><span class="lpinfo"><span class="lpname">${esc(sh.name)}</span>
-   <span class="lpmeta"><span><i>Available Balance</i> ${rs(headCardAvail(h,sh.id))}</span></span></span>
-   <span class="lpcheck">✓</span></button>`).join("")
-  :`<button type="button" class="liabpick trpick" data-headcard="${h.id}:__head" onclick="mgmtTrPickCard('${h.id}','__head')">
-   <span class="lpav">${esc(h.icon||"🏷️")}</span><span class="lpinfo"><span class="lpname">${esc(h.name)} Card</span>
-   <span class="lpmeta"><span><i>Available Balance</i> ${rs(headRemaining(h))}</span></span></span>
-   <span class="lpcheck">✓</span></button>`}</div></div>`;
+ /* Band (closed) card ya doosre scope ka purana selection yahan nahi chalega */
+ if(mgmtTrHead&&!heads.some(h=>h.id===mgmtTrHead)){mgmtTrHead=null;mgmtTrCard=null}
+ const selHead=mgmtTrHead?heads.find(h=>h.id===mgmtTrHead):null;
+ if(mgmtTrCard&&(!selHead||(mgmtTrCard!=="__head"&&!(selHead.subheads||[]).some(sh=>sh.id===mgmtTrCard))
+  ||(mgmtTrCard==="__head"&&(selHead.subheads||[]).length)))mgmtTrCard=null;
+ if(mgmtTrLiab&&!liabs.some(l=>l.id===mgmtTrLiab))mgmtTrLiab=null;
+ if(mgmtTrToLiab&&!liabs.some(l=>l.id===mgmtTrToLiab))mgmtTrToLiab=null;
+ const destHead=mgmtTrDest!=="account",fromLiab=mgmtTrFrom==="liabilities";
+ const selLiab=fromLiab&&mgmtTrLiab?liabById(mgmtTrLiab):null;
+ const selToLiab=!destHead&&mgmtTrTo==="liabilities"&&mgmtTrToLiab?liabById(mgmtTrToLiab):null;
+ /* Bilkul Monthly wala gol circle: andar icon + naam, balance circle
+    ke neeche bahir. Har row ek hi line mein, ungli se scroll hoti hai. */
+ const circ=(attrs,icon,name,lab,price,sel,dis)=>`<button type="button" class="trcirc ${sel?"sel":""}" aria-pressed="${!!sel}" ${attrs} ${dis?"disabled":""}>
+  <span class="ccirc"><span class="ccheck">✓</span><span class="cicon">${icon}</span><span class="cname">${esc(name)}</span></span>
+  <span class="cbelow"><span class="clab">${lab}</span><span class="cprice">${price}</span></span></button>`;
+ const accCircs=(selAcc,fn,liabLab,liabAmt)=>[["cash","💵","Cash","Balance",b.cash],["bank","🏦","Bank","Balance",b.bank],
+  ["saving","🐷","Saving","Balance",b.saving],["liabilities","🤝","Liabilities",liabLab,liabAmt]]
+  .map(([a,ic,nm,lab,amt])=>circ(`onclick="${fn}('${a}')"`,ic,nm,lab,rs(amt),selAcc===a)).join("");
+ const liabCirc=(l,attr,fn,lab,amt,sel,dis)=>circ(`${attr}="${l.id}" ${dis?"":`onclick="${fn}('${l.id}')"`}`,
+  "🤝",l.lender,lab,rs(amt),sel,dis);
+ const selBal=(name,lab,amt)=>`<span class="sbname">${esc(name)}</span><span class="sbbal"><i>${lab}</i><b>${rs(amt)}</b></span>`;
+ /* Head circle par click karne se us ke cards ki line neeche khulti
+    hai — bilkul Monthly Card ke andar ke cards ki tarah. Sub-head na
+    ho to Head ka apna card usi line mein select hota hai. */
+ const headCardLine=selHead?`<div class="trcardblock">
+ <div class="trlab">Card Select Karein — Neeche Available Balance Hai</div>
+ <div class="trcircles">${(selHead.subheads||[]).length
+  ?selHead.subheads.map(sh=>circ(`data-mgmtcard="${selHead.id}:${sh.id}" onclick="mgmtTrPickCard('${selHead.id}','${sh.id}')"`,
+    esc(sh.icon||"🏷️"),sh.name,"Available<br>Balance",rs(headCardAvail(selHead,sh.id)),mgmtTrCard===sh.id)).join("")
+  :circ(`data-mgmtcard="${selHead.id}:__head" onclick="mgmtTrPickCard('${selHead.id}','__head')"`,
+    esc(selHead.icon||"🏷️"),selHead.name+" Card","Available<br>Balance",rs(headRemaining(selHead)),mgmtTrCard==="__head")}</div>
+ <div class="trselbal" id="tHeadCardBal" style="display:${mgmtTrCard?"flex":"none"}">${mgmtTrCard?selBal(headCardName(selHead,mgmtTrCard),"Available Balance",headCardAvail(selHead,mgmtTrCard)):""}</div>
+ </div>`:"";
  return `<div class="card trpage">
  <div class="trhead"><span class="tric">⇄</span><h3>Transfer</h3></div>
  <div class="trbody">
- <div class="trblock from"><label for="tFrom">From — Account Select Karein</label>
- <div class="trselrow"><select id="tFrom" onchange="updTransferBal()">${accOptions(mgmtTrFrom,true)}</select>
- <div class="tramtbox" id="tFromBal"><span>${mgmtTrFrom==="liabilities"?"Available Balance":"Balance"}</span><b>${rs(fromBal)}</b></div></div>
- <div id="tFromLiabWrap" class="trcardblock" style="display:${mgmtTrFrom==="liabilities"?"block":"none"}">
+ <div class="trblock from"><div class="trlab">From — Account Select Karein</div>
+ <div class="trcircles">${accCircs(mgmtTrFrom,"mgmtTrFromChange","Available",liabAvailTotal())}</div>
+ ${fromLiab?`<div class="trcardblock">
  <div class="trlab">Liability Card Select Karein</div>
- ${liabs.length?`<div class="trscroll">${liabs.map(liabCard).join("")}</div>
- <div class="trselbal" id="tFromCardBal" style="display:none"></div>`:'<div class="empty">Koi card nahi.</div>'}
- </div></div>
+ ${liabs.length?`<div class="trcircles">${liabs.map(l=>liabCirc(l,"data-mgmtliab","mgmtTrPickLiab","Available",liabAvail(l),l.id===mgmtTrLiab,!(liabAvail(l)>0))).join("")}</div>
+ <div class="trselbal" id="tFromCardBal" style="display:${selLiab?"flex":"none"}">${selLiab?selBal(selLiab.lender,"Available Balance",liabAvail(selLiab)):""}</div>`:'<div class="empty">Koi card nahi.</div>'}
+ </div>`:""}</div>
  <div class="trarrow"><span>↓</span></div>
  <div class="trblock to">
  <div class="tabs" style="margin-bottom:11px">
- <button type="button" class="${destHead?"sel":""}" onclick="setMgmtTrDest('head')">🏷️ Head Card — ${headScopeLabel(headScope)}</button>
+ <button type="button" class="${destHead?"sel":""}" onclick="setMgmtTrDest('head')">🏷️ Head Card</button>
  <button type="button" class="${destHead?"":"sel"}" onclick="setMgmtTrDest('account')">⇄ Account / Liabilities</button></div>
- <div id="tToAccWrap" style="display:${destHead?"none":""}"><label for="tTo">To — Account</label>
- <div class="trselrow"><select id="tTo" onchange="updTransferBal()">${accOptions("bank",true)}</select>
- <div class="tramtbox" id="tToBal"><span>Balance</span><b>${rs(b.bank)}</b></div></div></div>
- <div id="tToHeadWrap" style="display:${destHead?"":"none"}"><label for="tHead">To — Head Card (Head &gt; ${headScopeLabel(headScope)} se linked)</label>
- ${heads.length?`<div class="trselrow"><select id="tHead" onchange="mgmtTrHeadChange()">
- <option value="">🏷️ Head Select Karein</option>
- ${heads.map(h=>`<option value="${h.id}">${esc(h.icon||"🏷️")} ${esc(h.name)} • Available ${rs(headRemaining(h))}</option>`).join("")}</select>
- <div class="tramtbox" id="tHeadBal"><span>Available Balance</span><b>—</b></div></div>
- ${heads.map(headCards).join("")}
- <div class="trselbal" id="tHeadCardBal" style="display:none;margin-top:11px"></div>`
- :`<div class="empty">Head &gt; ${headScopeLabel(headScope)} mein abhi koi open card nahi — closed card Transfer ke To mein show nahi hota. Pehle wahan <b>+ Create Head</b> se card banayein — wohi card yahan Transfer mein show hoga, bilkul Monthly ki tarah.</div>
- <button type="button" class="btn gold" style="width:100%" onclick="goHeadScope('${headScope}')">Head &gt; ${headScopeLabel(headScope)} mein Card Banayein ›</button>`}</div>
- ${liabSelectListHTML()}
+ ${destHead?`<div class="trlab">To — ${headScopeLabel(headScope)} Card Select Karein</div>
+ ${heads.length?`<div class="trcircles">${heads.map(h=>circ(`onclick="mgmtTrHeadChange('${h.id}')"`,
+   esc(h.icon||"🏷️"),h.name,"Available<br>Balance",rs(headRemaining(h)),h.id===mgmtTrHead)).join("")}</div>${headCardLine}`
+  :`<div class="empty">Head &gt; ${headScopeLabel(headScope)} mein abhi koi open card nahi — closed card Transfer ke To mein show nahi hota. Pehle wahan <b>+ Create Head</b> se card banayein — wohi card yahan Transfer mein show hoga, bilkul Monthly ki tarah.</div>
+ <button type="button" class="btn gold" style="width:100%;white-space:normal" onclick="goHeadScope('${headScope}')">Head &gt; ${headScopeLabel(headScope)} mein Card Banayein ›</button>`}`
+ :`<div class="trlab">To — Account Select Karein</div>
+ <div class="trcircles">${accCircs(mgmtTrTo,"mgmtTrToChange","Remaining",liabilitiesTotal())}</div>
+ ${mgmtTrTo==="liabilities"?`<div class="trcardblock">
+ <div class="trlab">Liability Card Select Karein</div>
+ ${liabs.length?`<div class="trcircles">${liabs.map(l=>liabCirc(l,"data-mgmttoliab","mgmtTrPickToLiab","Remaining",liabRemaining(l),l.id===mgmtTrToLiab,false)).join("")}</div>
+ <div class="trselbal" id="tToCardBal" style="display:${selToLiab?"flex":"none"}">${selToLiab?selBal(selToLiab.lender,"Remaining",liabRemaining(selToLiab)):""}</div>`:'<div class="empty">Koi card nahi.</div>'}
+ </div>`:""}`}
  </div>
- <div class="tramt"><label for="tAmt">Amount (Rs)</label>
+ <div class="tramt"><label for="tAmt">Amount Likhein (Rs)</label>
  <input id="tAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0" value="${esc(mgmtTrAmtVal)}" oninput="updTransferBal()"></div>
  <p class="trwarn" id="tPreview" style="display:none"></p>
  <button class="btn gold trbtn" onclick="doTransfer()">⇄ Transfer Karein</button>
@@ -2797,56 +2845,57 @@ function transferWindow(){transferScope=monthlyBalances().grand>0?"monthly":"yea
  <div class="ico">⇄</div><div class="grow"><b>${cap(t.from)} → ${cap(t.to)}</b><div class="small muted">${t.date}</div></div>
  <span class="amt">${rs(t.amount)}</span></div>`).join(""):'<div class="empty">Koi transfer nahi.</div>'}`)}
 function updTransferBal(){ensureFields();const b=mod==="yearly"?yearlyBalances():mod==="finance"?monthlyBalances():(transferScope==="yearly"?yearlyBalances():monthlyBalances());
- const modalEl=document.getElementById("modal"),root=modalEl&&modalEl.querySelector("#tFrom")?modalEl:document,q=id=>root.querySelector("#"+id);
- const fEl=q("tFrom");if(!fEl)return;
- const f=fEl.value,tEl=q("tTo"),t=tEl?tEl.value:"",fromLiab=f==="liabilities";
- const inMgmt=(mod==="finance"||mod==="yearly")&&!!q("tToHeadWrap");
- if(inMgmt){mgmtTrFrom=f;const aEl=q("tAmt");if(aEl)mgmtTrAmtVal=aEl.value;
-  if(fromLiab)mgmtTrDest="head"}
- const destHead=inMgmt&&mgmtTrDest!=="account";
- const selLiab=fromLiab&&mgmtTrLiab?liabById(mgmtTrLiab):null;
- const balHTML=(label,amt)=>"<span>"+label+"</span><b>"+rs(amt)+"</b>";
+ const modalEl=document.getElementById("modal"),inModal=!!(modalEl&&modalEl.querySelector("#tFrom")),
+  root=inModal?modalEl:document,q=id=>root.querySelector("#"+id);
  const selBalHTML=(name,label,amt)=>'<span class="sbname">'+esc(name)+'</span><span class="sbbal"><i>'+label+"</i><b>"+rs(amt)+"</b></span>";
- /* Select ke samne amount: Liability select ho to total Available Balance,
-    warna us account ka Balance. */
- q("tFromBal").innerHTML=fromLiab?balHTML("Available Balance",liabAvailTotal()):balHTML("Balance",b[f]);
- const toAcc=q("tToAccWrap"),toHead=q("tToHeadWrap"),fromWrap=q("tFromLiabWrap");
- if(toAcc)toAcc.style.display=destHead?"none":"";
- if(toHead)toHead.style.display=destHead?"":"none";
- if(fromWrap)fromWrap.style.display=fromLiab?"block":"none";
- /* Scroll cards mein se select card ka Available Balance neeche saaf show */
+ if(inModal){/* Savings/Dashboard wala chhota Transfer modal — dropdown wala */
+  const f=q("tFrom").value,t=q("tTo")?q("tTo").value:"";
+  const balHTML=(label,amt)=>"<span>"+label+"</span><b>"+rs(amt)+"</b>";
+  q("tFromBal").innerHTML=balHTML("Balance",b[f]);
+  if(q("tToBal"))q("tToBal").innerHTML=t==="liabilities"?balHTML("Remaining",liabilitiesTotal()):balHTML("Balance",b[t]);
+  const ll=q("tLiabList");if(ll)ll.style.display=t==="liabilities"?"block":"none";
+  const toCardBal=q("tToCardBal");
+  if(toCardBal){const sel=root.querySelector('input[name="tLiab"]:checked'),
+    tl=t==="liabilities"&&sel?liabById(sel.value):null;
+   toCardBal.style.display=tl?"flex":"none";
+   if(tl)toCardBal.innerHTML=selBalHTML(tl.lender,"Remaining",liabRemaining(tl))}
+  return}
+ /* Monthly Management / All Finance ka circles wala form (Monthly jaisa):
+    select circle ka balance neeche saaf bar mein, amount zyada ho to warning. */
+ if(mod!=="finance"&&mod!=="yearly")return;
+ captureMgmtTr();
+ const fromLiab=mgmtTrFrom==="liabilities",destHead=mgmtTrDest!=="account";
+ const selLiab=fromLiab&&mgmtTrLiab?liabById(mgmtTrLiab):null;
  const fromCardBal=q("tFromCardBal");
  if(fromCardBal){fromCardBal.style.display=selLiab?"flex":"none";
   if(selLiab)fromCardBal.innerHTML=selBalHTML(selLiab.lender,"Available Balance",liabAvail(selLiab))}
- /* Head select ke samne Head ka Available Balance, neeche us ke scroll cards,
-    card select par us card ka Available Balance */
- const head=mgmtTrHead?headById(mgmtTrHead):null,headBal=q("tHeadBal");
- if(headBal)headBal.innerHTML=head?balHTML("Available Balance",headRemaining(head)):"<span>Available Balance</span><b>—</b>";
- document.querySelectorAll(".tHeadCards").forEach(el=>el.style.display=destHead&&mgmtTrHead&&el.id==="tHeadCards-"+mgmtTrHead?"block":"none");
- const headCardBal=q("tHeadCardBal");
+ const head=mgmtTrHead?headById(mgmtTrHead):null,headCardBal=q("tHeadCardBal");
  if(headCardBal){const show=destHead&&head&&mgmtTrCard;
   headCardBal.style.display=show?"flex":"none";
   if(show)headCardBal.innerHTML=selBalHTML(headCardName(head,mgmtTrCard),"Available Balance",headCardAvail(head,mgmtTrCard))}
- if(tEl&&q("tToBal"))q("tToBal").innerHTML=t==="liabilities"?balHTML("Remaining",liabilitiesTotal()):balHTML("Balance",b[t]);
- const ll=q("tLiabList");if(ll)ll.style.display=!destHead&&!fromLiab&&t==="liabilities"?"block":"none";
  const toCardBal=q("tToCardBal");
- if(toCardBal){const sel=root.querySelector('input[name="tLiab"]:checked'),
-   tl=!destHead&&!fromLiab&&t==="liabilities"&&sel?liabById(sel.value):null;
+ if(toCardBal){const tl=!destHead&&mgmtTrTo==="liabilities"&&mgmtTrToLiab?liabById(mgmtTrToLiab):null;
   toCardBal.style.display=tl?"flex":"none";
   if(tl)toCardBal.innerHTML=selBalHTML(tl.lender,"Remaining",liabRemaining(tl))}
  const pv=q("tPreview");
- if(pv){const amt=+(q("tAmt")||{}).value||0;
+ if(pv){const amt=+mgmtTrAmtVal||0;
   if(fromLiab&&selLiab&&amt>liabAvail(selLiab)){
    pv.style.display="block";
    pv.textContent="⚠️ "+selLiab.lender+" — Available Balance sirf "+rs(liabAvail(selLiab))+" hai."}
-  else if(!fromLiab&&amt>(b[f]||0)){
+  else if(!fromLiab&&amt>(b[mgmtTrFrom]||0)){
    pv.style.display="block";
-   pv.textContent="⚠️ "+cap(f)+" Balance sirf "+rs(b[f]||0)+" hai — is se zyada transfer nahi hoga."}
+   pv.textContent="⚠️ "+cap(mgmtTrFrom)+" Balance sirf "+rs(b[mgmtTrFrom]||0)+" hai — is se zyada transfer nahi hoga."}
   else{pv.style.display="none";pv.textContent=""}}}
-function doTransfer(){ensureFields();const modalEl=document.getElementById("modal"),root=modalEl&&modalEl.querySelector("#tFrom")?modalEl:document,q=id=>root.querySelector("#"+id);
- const from=q("tFrom").value,to=q("tTo")?q("tTo").value:"",amt=+q("tAmt").value;
+function doTransfer(){ensureFields();const modalEl=document.getElementById("modal"),
+ inModal=!!(modalEl&&modalEl.querySelector("#tFrom")),root=inModal?modalEl:document,q=id=>root.querySelector("#"+id);
+ /* Modal mein dropdown se, Monthly Management / All Finance mein gol
+    circles ke selection se From/To aata hai — hisaab ek hi hai. */
+ if(!inModal)captureMgmtTr();
+ const from=inModal?q("tFrom").value:mgmtTrFrom,
+  to=inModal?(q("tTo")?q("tTo").value:""):mgmtTrTo,
+  amt=inModal?+q("tAmt").value:+mgmtTrAmtVal||0;
  const scope=mod==="yearly"?"yearly":mod==="finance"?"monthly":transferScope;
- const inMgmt=(mod==="finance"||mod==="yearly")&&!!q("tToHeadWrap");
+ const inMgmt=!inModal&&(mod==="finance"||mod==="yearly");
  const destHead=inMgmt&&(mgmtTrDest!=="account"||from==="liabilities");
  if(destHead){
   /* Head card mein transfer — Monthly module wale tareeqe se hi, bas
@@ -2870,12 +2919,12 @@ function doTransfer(){ensureFields();const modalEl=document.getElementById("moda
    const bal=(scope==="yearly"?yearlyBalances():monthlyBalances())[from];
    if(amt>bal)return showMsg(cap(from)+" mein itni amount mojood nahi hai. Mojood balance: "+rs(bal)+". Jis account mein paisay na hon, wahan se transfer nahi hoga. Transfer nahi hua.")}
   const head=mgmtTrHead?headById(mgmtTrHead):null;
-  if(!head)return showMsg("To mein Head select karein — Head select karte hi us ke cards neeche show ho jayenge.");
+  if(!head)return showMsg("To mein Head ke gol circle par click karein — us ke cards neeche wali line mein show ho jayenge.");
   if(head.scope!==headScope)return showMsg("Ye Head "+headScopeLabel(headScope)+" ka nahi hai. Transfer nahi hua.");
   if(headTransferBlocked(head))return showMsg(headClosedMsg(head));
   const sub=mgmtTrCard&&mgmtTrCard!=="__head"?(head.subheads||[]).find(x=>x.id===mgmtTrCard)||null:null;
   if(!mgmtTrCard||(mgmtTrCard!=="__head"&&!sub)||(mgmtTrCard==="__head"&&(head.subheads||[]).length))
-   return showMsg("Head select ho gaya hai — ab neeche us Head ka card select karein, phir transfer hoga.");
+   return showMsg("Head select ho gaya hai — ab neeche wali line mein us Head ka card circle select karein, phir transfer hoga.");
   const transferId=uid(),expId=uid(),date=today();
   S.expenses.push({id:expId,headId:head.id,headName:head.name,amount:amt,date,
    account:l?"cash":from,
@@ -2896,15 +2945,15 @@ function doTransfer(){ensureFields();const modalEl=document.getElementById("moda
  if(!(amt>0))return showMsg("Amount likhein.");
  const bal=(scope==="yearly"?yearlyBalances():monthlyBalances())[from];
  if(amt>bal)return showMsg(cap(from)+" mein itni amount mojood nahi hai. Mojood balance: "+rs(bal)+". Transfer nahi hua.");
- if(to==="liabilities"){const sel=root.querySelector('input[name="tLiab"]:checked');
-  if(!sel)return showMsg("Liability account select karein.");
-  const l=liabById(sel.value);if(!l)return showMsg("Liability account select karein.");
+ if(to==="liabilities"){const sel=inModal?root.querySelector('input[name="tLiab"]:checked'):null;
+  const l=inModal?(sel?liabById(sel.value):null):(mgmtTrToLiab?liabById(mgmtTrToLiab):null);
+  if(!l||liabClosed(l))return showMsg("Liability card select karein.");
   if(liabRepayScope(l)!==scope)return showMsg("Ye Liability ("+l.lender+") "+liabRepayLabel(liabRepayScope(l))+" se ada hogi — Liability banate waqt ye management select ki gayi thi. Wahan se transfer karein, ya Members mein Edit Liability se management badal dein. Transfer nahi hua.");
   if(amt>liabRemaining(l))return showMsg("Amount remaining liability "+rs(liabRemaining(l))+" se zyada hai. Transfer nahi hua.");
   S.expenses.push({id:uid(),headId:"",headName:"Liability: "+l.lender,amount:amt,date:today(),account:from,note:liabRepayLabel(scope)+" se Liability transfer",liabId:l.id,scope,poolYear:scope==="yearly"?(latestClosedYear()||new Date().getFullYear()):null});
   if(!Array.isArray(l.payments))l.payments=[];
   l.payments.push({id:uid(),amount:amt,date:today(),from,fromLabel:METHOD[from]+" ("+liabRepayLabel(scope)+")"});
-  mgmtTrAmtVal="";save();closeModal();render();return}
+  mgmtTrAmtVal="";mgmtTrToLiab=null;save();closeModal();render();return}
  S.transfers.push({id:uid(),from,to,amount:amt,date:today(),scope,poolYear:scope==="yearly"?(latestClosedYear()||new Date().getFullYear()):null});mgmtTrAmtVal="";save();closeModal();render()}
 function savingWindow(){const b=balances();
  modal(`<div class="row between"><h3>🐷 Saving</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
@@ -3385,7 +3434,7 @@ function renderMonthlyExpenses(){ensureFields();
  const list=headsForScope(headScope);
  $("#app").innerHTML=head("Head",headScopeLabel(headScope)+" Heads")+`
  <button class="btn alt" style="margin-bottom:10px" onclick="backToHeadScopes()">← Monthly / Monthly Management / All Finance</button>
- <p class="muted small" style="margin:0 2px 10px">Ye cards <b>${headScopeLabel(headScope)} module</b> se linked hain — wahan ke Head tab mein bhi yehi cards show hote hain, aur wahan ke Transfer se bheja amount inhi cards ke Transfer Amount aur Remaining Amount mein aata hai.</p>
+ <p class="muted small" style="margin:0 2px 10px">Ye cards <b>${headScopeLabel(headScope)} module</b> se linked hain — wahan Transfer row ke right arrow se form khulta hai, us ke To mein yehi cards gol circles mein show hote hain, aur wahan se bheja amount inhi cards ke Transfer Amount aur Remaining Amount mein aata hai.</p>
  <button class="addincbtn" onclick="createHeadForm('${headScope}')">+ Create Head — ${headScopeLabel(headScope)}</button>
  <div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">Created Heads — ${headScopeLabel(headScope)}</h3>
  <span class="badge y">${list.length} Heads</span></div>
@@ -3503,4 +3552,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 23:05 PKT -->
+<!-- Household Financial Admin update 2026-12-30 23:16 PKT -->
