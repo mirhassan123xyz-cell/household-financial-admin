@@ -1845,7 +1845,9 @@ function updTrPreview(){captureTr();
   if(toLiab)toBal.innerHTML='<span class="sbname">'+esc(toLiab.lender)+'</span><span class="sbbal"><i>Remaining Amount</i><b>'+rs(liabRemaining(toLiab))+"</b></span>"}
  const pv=document.getElementById("trPreview");if(!pv)return;
  const avail=fromLiab?(selLiab?liabAvail(selLiab):null):(b[trFrom]||0);
- if(toLiab&&amt>liabRemaining(toLiab)){pv.style.display="block";
+ if(!toLiab&&selCard&&amt>headEstBalance(selCard)){pv.style.display="block";
+  pv.textContent="⚠️ \""+selCard.name+"\" ka baqi Estimate Balance sirf "+rs(headEstBalance(selCard))+" hai (Estimate "+rs(headEstimated(selCard))+" − pehle Transfer "+rs(headTransferTotal(selCard))+") — is se zyada transfer nahi hoga."}
+ else if(toLiab&&amt>liabRemaining(toLiab)){pv.style.display="block";
   pv.textContent="⚠️ Remaining Amount sirf "+rs(liabRemaining(toLiab))+" hai — is se zyada qarz wapas nahi ho sakta."}
  else if(avail!=null&&amt>avail){pv.style.display="block";
   pv.textContent="⚠️ "+(fromLiab?selLiab.lender+" — Available Balance":cap(trFrom)+" Balance")+" sirf "+rs(avail)+" hai."}
@@ -1882,6 +1884,7 @@ function doMonTransfer(){ensureFields();captureTr();
  if(headTransferBlocked(head))return showMsg(headClosedMsg(head));
  const amt=+trAmtVal||0;
  if(!(amt>0))return showMsg("Amount likhein.");
+ if(amt>headEstBalance(head))return showMsg(estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),amt));
  const date=today().slice(0,7)===selMonth?today():selMonth+"-01",transferId=uid(),expId=uid();
  let liab=null;
  if(trFrom==="liabilities"){liab=trLiab?liabById(trLiab):null;
@@ -2457,6 +2460,7 @@ function doManageExpense(){ensureFields();
   source=document.getElementById("mgSource").value,note=document.getElementById("mgNote").value.trim();
  if(!(amt>0))return showMsg("Transfer amount likhein.");
  if(date.slice(0,7)!==selMonth)return showMsg("Date isi month ("+mName(selMonth)+") ki select karein.");
+ if(amt>headEstBalance(head))return showMsg(estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),amt));
  const transferId=uid(),expId=uid();let liab=null;
  if(source==="liabilities"){liab=liabById((document.getElementById("mgLiab")||{}).value);
   if(!liab||liabEffScope(liab)!=="manage"||liab.monthId!==selMonth)return showMsg("Is month ki liability select karein — Available Amount sirf usi module mein utilize hota hai jahan liability bani thi.");
@@ -2716,6 +2720,7 @@ function doSplitExpenses(prefix,mode,headId,assetId,note,date){ensureFields();co
  if(mode==="assets"&&!asset){showMsg("Assets account select karein.");return null}
  if(mode!=="assets"&&!head){showMsg("Head select karein — pehle Head button se Management head banayein.");return null}
  if(mode!=="assets"&&head&&headTransferBlocked(head)){showMsg(headClosedMsg(head));return null}
+ if(mode!=="assets"&&head&&total>headEstBalance(head)){showMsg(estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),total));return null}
  const liabAmt=amounts.liabilities;let liab=null;
  if(liabAmt>0){liab=liabById((document.getElementById(prefix+"_liabSel")||{}).value);
   if(!liab||liabEffScope(liab)!==scope||(scope==="monthly"&&liabYear(liab)!==resolveFinYear())){showMsg("Isi module ki liability select karein — Available Amount sirf wahin utilize hota hai jahan liability bani thi.");return null}
@@ -3095,7 +3100,12 @@ function updTransferBal(){ensureFields();const b=mod==="yearly"?yearlyBalances()
   if(tl)toCardBal.innerHTML=selBalHTML(tl.lender,"Remaining",liabRemaining(tl))}
  const pv=q("tPreview");
  if(pv){const amt=+mgmtTrAmtVal||0;
-  if(fromLiab&&selLiab&&amt>liabAvail(selLiab)){
+  const estBal=destHead&&head&&mgmtTrCard?(mgmtTrCard==="__head"?headEstBalance(head)
+   :(head.subheads||[]).some(sh=>sh.id===mgmtTrCard)?subEstBalance(head,mgmtTrCard):null):null;
+  if(estBal!=null&&amt>estBal){
+   pv.style.display="block";
+   pv.textContent="⚠️ \""+headCardName(head,mgmtTrCard)+"\" ka baqi Estimate Balance sirf "+rs(estBal)+" hai — is se zyada transfer nahi hoga."}
+  else if(fromLiab&&selLiab&&amt>liabAvail(selLiab)){
    pv.style.display="block";
    pv.textContent="⚠️ "+selLiab.lender+" — Available Balance sirf "+rs(liabAvail(selLiab))+" hai."}
   else if(!fromLiab&&amt>(b[mgmtTrFrom]||0)){
@@ -3142,6 +3152,8 @@ function doTransfer(){ensureFields();const modalEl=document.getElementById("moda
   const sub=mgmtTrCard&&mgmtTrCard!=="__head"?(head.subheads||[]).find(x=>x.id===mgmtTrCard)||null:null;
   if(!mgmtTrCard||(mgmtTrCard!=="__head"&&!sub)||(mgmtTrCard==="__head"&&(head.subheads||[]).length))
    return showMsg("Head select ho gaya hai — ab neeche wali line mein us Head ka card circle select karein, phir transfer hoga.");
+  if(sub){if(amt>subEstBalance(head,sub.id))return showMsg(estLimitMsg(head.name+" — "+sub.name,subheadTotals(head,sub.id).est,subTransferTotal(head,sub.id),amt))}
+  else if(amt>headEstBalance(head))return showMsg(estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),amt));
   const transferId=uid(),expId=uid(),
    date=scope==="monthly"&&resolveFinYear()!==new Date().getFullYear()
     ?(resolveFinYear()<new Date().getFullYear()?resolveFinYear()+"-12-31":resolveFinYear()+"-01-01"):today();
@@ -3251,6 +3263,21 @@ const headTransferTotal=h=>(h.transfers||[]).reduce((a,x)=>a+(+x.amount||0),0)
 const headExpensesTotal=h=>(h.headExpenses||[]).reduce((a,x)=>a+(+x.amount||0),0)
  +S.purchases.filter(p=>p.headCardId===h.id).reduce((a,p)=>a+p.items.reduce((x,i)=>x+i.price*i.qty,0),0);
 const headRemaining=h=>headTransferTotal(h)-headExpensesTotal(h);
+/* Estimate Balance limit (Mir Hassan ka rule): kisi bhi Head/Card mein
+   Transfer us ke Estimate se zyada nahi hoga. Baqi Estimate Balance =
+   Estimate − pehle ho chuka Transfer Amount. Estimate Rs 0 ho to
+   transfer nahi hoga — pehle Estimate banana/badhana hoga. Ye check
+   har transfer jagah par hai: Monthly, Monthly Management, All
+   Finance aur Split Expenses (jo Head ke Transfer Amount mein jata hai). */
+const headEstBalance=h=>Math.max(0,headEstimated(h)-headTransferTotal(h));
+const subTransferTotal=(h,id)=>(h.transfers||[]).filter(x=>x.subheadId===id).reduce((a,x)=>a+(+x.amount||0),0)
+ +S.expenses.filter(e=>e.headId===h.id&&e.subheadId===id&&!e.headTransferRecorded&&!e.assetId).reduce((a,e)=>a+(+e.amount||0),0);
+const subEstBalance=(h,id)=>Math.max(0,subheadTotals(h,id).est-subTransferTotal(h,id));
+function estLimitMsg(name,est,already,amt){const baqi=Math.max(0,est-already);
+ return "Error: Estimate Balance se zyada transfer nahi ho sakta. \""+name+"\" ka Estimate "+rs(est)
+ +" hai, pehle Transfer "+rs(already)+" ho chuka hai, baqi Estimate Balance sirf "+rs(baqi)
+ +" hai aur aap ne "+rs(amt)+" transfer likha hai. Transfer nahi hua — amount "+rs(baqi)
+ +" tak rakhein"+(est>0?" ya pehle is Head/Card ka Estimate badhayein.":" — pehle is Head/Card ka Estimate banayein, phir utna hi transfer hoga.")}
 /* Monthly VIP card ke totals = apne + andar wale saare cards ke totals */
 function headTotals(h){let est=headEstimated(h),tr=headTransferTotal(h),ex=headExpensesTotal(h);
  childCardsOf(h.id).forEach(c=>{est+=headEstimated(c);tr+=headTransferTotal(c);ex+=headExpensesTotal(c)});
@@ -3778,4 +3805,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 00:37 PKT -->
+<!-- Household Financial Admin update 2026-12-31 00:43 PKT -->
