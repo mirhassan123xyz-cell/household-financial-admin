@@ -560,11 +560,14 @@ button.trpick{font:inherit;color:inherit}
 .possearch input{flex:1;min-width:0;border:0;background:transparent;min-height:38px;padding:6px 2px;font-size:14px}
 .possearch input:focus{outline:none}.possearch input::placeholder{font-size:12.5px}
 .posgo{flex:none;width:40px;height:40px;border-radius:12px;border:0;cursor:pointer;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:inherit}
-/* Category/Product show-hide arrow search bar ke ANDAR nahi,
-   search bar ke bilkul neeche center mein hai */
-.posarrowrow{display:flex;justify-content:center;margin-top:7px}
-.posarrow{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 16px;border-radius:99px;background:linear-gradient(135deg,#f7e3a1,#d9ae4e);color:#2a1e00;border:1px solid #ecd9a4;cursor:pointer;font-size:12px;font-weight:900;font-family:inherit;box-shadow:0 6px 14px rgba(201,162,75,.4)}
-.posarrow .chev{display:block;font-size:16px;line-height:1;transition:transform .22s ease}
+/* Category/Product show-hide arrow search bar ke ANDAR / beech mein
+   NAHI hai — search bar ke bilkul NEECHE, center mein, bara saaf
+   gold arrow hai (upar wale form arrow jaisa). Arrow click par
+   category + product lines show, dobara click par hide. */
+.posarrowrow{display:flex;justify-content:center;margin-top:9px}
+.posarrow{display:flex;align-items:center;justify-content:center;width:78px;height:38px;padding:0;border-radius:99px;background:linear-gradient(135deg,#f7e3a1,#c9a24b);color:#081a38;border:1.5px solid #ecd9a4;cursor:pointer;font-family:inherit;box-shadow:0 8px 18px rgba(201,162,75,.55)}
+.posarrow:active{transform:scale(.96)}
+.posarrow .chev{display:block;font-size:26px;font-weight:950;line-height:1;transition:transform .22s ease}
 .posarrow.open .chev{transform:rotate(180deg)}
 /* Search se select hone par akela selected product */
 .posselected{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 11px;border:1.5px solid var(--gold);border-radius:14px;background:linear-gradient(180deg,#fff9e8,#fff);box-shadow:0 7px 16px rgba(201,162,75,.3)}
@@ -1914,8 +1917,8 @@ function purReportHTML(){
    price Inventory se auto aa jata hai aur change bhi kar sakte hain.
    Hisaab purana wala hi hai (estCart / hexpCart / cart aur un ke
    submit) — sirf form ki shakal POS wali hai. */
-const posState={est:{open:true,q:""},hexp:{open:true,q:""},pur:{open:true,q:""}};
-function posReset(){Object.keys(posState).forEach(k=>{posState[k].open=true;posState[k].q=""})}
+const posState={est:{open:true,q:"",picked:false},hexp:{open:true,q:"",picked:false},pur:{open:true,q:"",picked:false}};
+function posReset(){Object.keys(posState).forEach(k=>{posState[k].open=true;posState[k].q="";posState[k].picked=false})}
 const POS={
  est:{cart:()=>estCart,row:()=>estRow(),sync:()=>estSyncFromDOM(),
   setCat:id=>estSetCat(id),setProd:id=>estSetProd(id),
@@ -1962,12 +1965,17 @@ function posSearchGo(kind){const q=String(posState[kind].q||"").trim().toLowerCa
    sirf akela selected product show, aur cursor seedha Quantity par
    taake neeche quantity aur amount foran likh sakein. */
 function posPick(kind,catId,prodId){POS[kind].pick(catId,prodId);
- posState[kind].q="";posState[kind].open=false;render();
+ /* Search se select par category + product lines AUTO show NAHI
+    hongi: open=false aur picked=true, lines tab tak hide rahengi
+    jab tak user khud search bar ke neeche wala arrow na dabaye. */
+ posState[kind].q="";posState[kind].open=false;posState[kind].picked=true;render();
  const qty=document.getElementById(kind+"Qty");
  if(qty&&!qty.disabled){qty.focus({preventScroll:true});if(qty.select)qty.select()}}
-function posSetCat(kind,id){POS[kind].sync();posState[kind].q="";POS[kind].setCat(id)}
-function posSetProd(kind,id){POS[kind].sync();posState[kind].q="";POS[kind].setProd(id)}
-function posToggle(kind){POS[kind].sync();posState[kind].open=!posState[kind].open;render()}
+function posSetCat(kind,id){POS[kind].sync();posState[kind].q="";posState[kind].picked=false;POS[kind].setCat(id)}
+function posSetProd(kind,id){POS[kind].sync();posState[kind].q="";posState[kind].picked=false;POS[kind].setProd(id)}
+function posToggle(kind){POS[kind].sync();
+ const show=!(posState[kind].open&&!posState[kind].picked);
+ posState[kind].open=show;if(show)posState[kind].picked=false;render()}
 function posUpdate(kind){POS[kind].upd();
  const el=document.getElementById(kind+"Count"),qtyEl=document.getElementById(kind+"Qty");
  if(el)el.textContent=(POS[kind].cart().length+((+((qtyEl||{}).value)||0)>0?1:0))+" Products"}
@@ -1997,9 +2005,11 @@ function posFormHTML(kind,cfg){const st=posState[kind],r=POS[kind].row(),list=PO
  const prods=S.products.filter(p=>p.catId===r.catId);
  const selProd=S.products.find(p=>p.id===r.prodId)||null;
  const selCat=S.categories.find(c=>c.id===r.catId)||null;
- /* Lines hide hon (masalan search se select ke baad) to sirf akela
-    selected product show hota hai — category/product lines nahi. */
- const selectedRow=(!st.open&&selProd)?`<div class="posselected">
+ /* Lines sirf tab show hongi jab arrow se kholi gayi hon. Search
+    se product select (picked) ho to lines auto show NAHI hoti —
+    sirf akela selected product show hota hai. */
+ const showLines=st.open&&!st.picked;
+ const selectedRow=(!showLines&&selProd)?`<div class="posselected">
   <span class="ico">${esc(selProd.icon||"🛒")}</span>
   <span class="grow"><b>${esc(selProd.name)}</b><span class="sub">${selCat?esc(selCat.icon||"")+" "+esc(selCat.name):""}</span></span>
   <span class="pr">${rs(selProd.price)} / ${esc(selProd.unit||r.unit||"")}</span>
@@ -2022,9 +2032,9 @@ function posFormHTML(kind,cfg){const st=posState[kind],r=POS[kind].row(),list=PO
  <div class="possearch"><span class="sic">🔍</span>
  <input id="${kind}Search" type="search" placeholder="Product naam se search karein" value="${esc(st.q)}" oninput="posSearch('${kind}',this.value)" aria-label="Product naam se search karein">
  <button type="button" class="posgo" aria-label="Search karein" title="Search karein" onclick="posSearchGo('${kind}')">🔍</button></div>
- <div class="posarrowrow"><button type="button" class="posarrow ${st.open?"open":""}" aria-expanded="${st.open}" aria-label="Category aur Product show/hide" title="Category aur Product show/hide" onclick="posToggle('${kind}')"><span>Category / Product</span><span class="chev">⌄</span></button></div>
+ <div class="posarrowrow"><button type="button" class="posarrow ${showLines?"open":""}" aria-expanded="${showLines}" aria-label="Category aur Product show/hide" title="Category aur Product show/hide" onclick="posToggle('${kind}')"><span class="chev">⌄</span></button></div>
  <div class="posresults" id="${kind}Results" style="display:${st.q.trim()?"block":"none"}">${posResultsHTML(kind,st.q)}</div>
- ${st.open?`<div class="poslines"><div class="poscatrow">${catRow}</div>
+ ${showLines?`<div class="poslines"><div class="poscatrow">${catRow}</div>
  <div class="posprodrow">${prodRow}</div></div>`:selectedRow}
  <input type="hidden" id="${kind}Unit" value="${esc(r.unit||"")}">
  <input type="hidden" id="${kind}Date" value="${esc(r.date||today())}">
@@ -3455,4 +3465,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 22:52 PKT -->
+<!-- Household Financial Admin update 2026-12-30 22:56 PKT -->
