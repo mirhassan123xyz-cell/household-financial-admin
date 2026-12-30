@@ -545,6 +545,86 @@ button.trpick{font:inherit;color:inherit}
 .createhead .chic{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--gold2);background:rgba(201,162,75,.18);display:flex;align-items:center;justify-content:center;font-size:23px}
 .createhead b{display:block;font-size:17px;line-height:1.25}
 .createhead span{display:block;font-size:12px;font-weight:750;color:#f0d48a;margin-top:2px}
+
+/* POS sale form — Head ke har card mein Estimate / Expenses (approved image):
+   search bar + right side down arrow, pehli line categories, doosri line
+   products, phir foran Quantity | Unit Price | Total — beech mein koi
+   khaali jagah ya teesri line nahi. */
+.postitle{font-size:16px;margin:0 0 10px}
+.possearch{display:flex;align-items:center;gap:6px;border:1.5px solid #dbe1ee;border-radius:15px;padding:5px;background:#fbfcfe;box-shadow:0 5px 14px rgba(8,26,56,.06)}
+.possearch:focus-within{border-color:var(--gold);outline:2px solid rgba(201,162,75,.35)}
+.possearch .sic{flex:none;color:var(--mute);font-size:16px;margin-left:8px}
+.possearch input{flex:1;min-width:0;border:0;background:transparent;min-height:38px;padding:6px 2px;font-size:14px}
+.possearch input:focus{outline:none}.possearch input::placeholder{font-size:12.5px}
+.posarrow,.posgo{flex:none;width:40px;height:40px;border-radius:12px;border:0;cursor:pointer;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.posarrow{background:#fdf3d8;color:#7a5c10;border:1px solid #ecd9a4}
+.posarrow .chev{display:block;transition:transform .22s ease}
+.posarrow.open .chev{transform:rotate(180deg)}
+.posgo{background:linear-gradient(135deg,#f3d98f,#d9ae4e);color:#2a1e00;box-shadow:0 6px 14px rgba(201,162,75,.45)}
+.posresults{margin-top:7px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 24px rgba(8,26,56,.1)}
+.posres{width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;border:0;border-bottom:1px solid #edf0f5;background:#fff;font:inherit;text-align:left;cursor:pointer}
+.posres:last-child{border-bottom:0}.posres:active{background:#fdf6e0}
+.posres .ico{width:34px;height:34px;font-size:17px}
+.posres b{display:block;font-size:13.5px;color:var(--navy);line-height:1.25}
+.posres .sub{font-size:11px;color:var(--mute);font-weight:750}
+.posres .pr{margin-left:auto;font-weight:900;color:var(--navy);white-space:nowrap;font-size:13px}
+.posnoresult{padding:13px;text-align:center;color:var(--mute);font-size:12.5px}
+.poslines{margin-top:9px}
+.poscatrow,.posprodrow{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.poscatrow::-webkit-scrollbar,.posprodrow::-webkit-scrollbar{display:none}
+.poscat{flex:none;width:64px;border:0;background:none;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;color:var(--mute);font-size:11.5px;font-weight:800}
+.poscat .pcirc{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(8,26,56,.05)}
+.poscat .pname{max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poscat.sel{color:var(--navy)}
+.poscat.sel .pcirc{border-color:var(--gold);box-shadow:0 6px 14px rgba(201,162,75,.45)}
+.posprodrow{margin-top:0;padding-top:4px}
+.posprod{position:relative;flex:none;width:76px;border:1.5px solid var(--line);background:#fff;border-radius:15px;padding:8px 4px 7px;font:inherit;cursor:pointer;text-align:center;box-shadow:0 4px 10px rgba(8,26,56,.05)}
+.posprod .pcirc{width:44px;height:44px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px}
+.posprod b{display:block;font-size:12.5px;color:var(--navy);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.posprod .pp{font-size:10.5px;color:var(--mute);font-weight:800;white-space:nowrap}
+.posprod.sel{border-color:var(--gold);background:linear-gradient(180deg,#fff9e8,#fff);box-shadow:0 7px 16px rgba(201,162,75,.35)}
+.posprod .pcheck{position:absolute;top:-6px;right:-4px;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#f3d98f,#d9ae4e);color:#2a1e00;font-size:11px;font-weight:950;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(201,162,75,.5)}
+.posempty{flex:1;text-align:center;color:var(--mute);font-size:12.5px;padding:16px 8px}
+.posqtyrow{display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:8px;margin-top:6px}
+.poslab{font-size:12px;font-weight:850;color:var(--navy);margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.posstep{display:flex;align-items:center;border:1.5px solid #dbe1ee;border-radius:13px;background:#fbfcfe;min-height:46px;overflow:hidden}
+.posstep:focus-within{border-color:var(--gold)}
+.posstep button{flex:none;width:34px;height:46px;border:0;background:transparent;font-size:19px;font-weight:900;color:var(--navy);cursor:pointer;font-family:inherit}
+.posstep button:active{background:#fdf3d8}.posstep button:disabled{opacity:.4}
+.posstep input{flex:1;min-width:0;border:0;background:transparent;text-align:center;font-weight:900;font-size:16px;color:var(--navy);min-height:44px;padding:6px 0}
+.posstep input:focus{outline:none}
+.posprice{display:flex;align-items:center;border:1.5px solid #dbe1ee;border-radius:13px;background:#fbfcfe;min-height:46px;padding-right:9px}
+.posprice:focus-within{border-color:var(--gold)}
+.posprice input{flex:1;min-width:0;border:0;background:transparent;font-weight:900;font-size:15px;color:var(--navy);padding:6px 4px 6px 11px;min-height:44px}
+.posprice input:focus{outline:none}
+.posprice .pen{color:var(--gold);font-size:14px;flex:none}
+.postotal{display:flex;align-items:center;justify-content:center;border:1.5px solid #b9cdee;border-radius:13px;background:linear-gradient(180deg,#eef3fc,#e2ebfa);min-height:46px;font-weight:950;color:var(--navy);font-size:15px;white-space:nowrap;padding:0 6px}
+.posplus{width:100%;margin-top:10px;border:0;border-radius:15px;padding:12px;background:linear-gradient(135deg,#f7e3a1,#d9ae4e 60%,#c9a24b);color:#2a1e00;font:inherit;font-size:15.5px;font-weight:950;cursor:pointer;box-shadow:0 10px 22px rgba(201,162,75,.45);display:flex;align-items:center;justify-content:center;gap:9px}
+.posplus .pc{width:26px;height:26px;border-radius:50%;background:#fff;color:#b98a1e;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:950}
+.posplus:disabled{opacity:.5}
+.poslist{margin-top:13px}
+.poslisthead{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.poslisthead h4{margin:0;font-size:14px;color:var(--navy)}
+.poslisthead .pill{margin-left:auto;background:#fdf3d8;color:#7a5c10;border-radius:99px;padding:3px 11px;font-size:11.5px;font-weight:900;white-space:nowrap}
+.postablewrap{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.postable{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}.postable th:nth-child(1){width:34px}.postable th:nth-child(3){width:54px}.postable th:nth-child(4){width:62px}.postable th:nth-child(5){width:70px}.postable th:nth-child(6){width:30px}.postable td{overflow:hidden;text-overflow:ellipsis}.postable td:last-child{overflow:visible}
+.postable th{background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;text-align:left;padding:8px;font-size:11.5px;white-space:nowrap}
+.postable td{padding:8px;border-bottom:1px solid #edf0f5;vertical-align:middle;white-space:nowrap}
+.postable tbody tr:nth-child(even) td{background:#f7f9fd}
+.postable tbody tr:last-child td{border-bottom:0}
+.postable th.r,.postable td.r{text-align:right}
+.postable td.pname{white-space:normal;overflow-wrap:anywhere;font-weight:900;color:var(--navy)}
+.postable td.tot{font-weight:950;color:var(--navy)}
+.posnum{width:24px;height:24px;border-radius:50%;background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;font-weight:900;font-size:11.5px;display:flex;align-items:center;justify-content:center}
+.posdel{border:0;background:transparent;font-size:14px;cursor:pointer;padding:3px 2px}
+.posgrand{display:flex;align-items:center;gap:11px;margin-top:11px;background:radial-gradient(240px 120px at 110% -40%,rgba(201,162,75,.55),transparent 60%),linear-gradient(135deg,#0d2a57,#06152e);color:#fff;border-radius:16px;padding:13px 14px;box-shadow:0 12px 26px rgba(8,26,56,.3)}
+.posgrand .dic{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--gold2);display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(201,162,75,.18)}
+.posgrand .gl{font-size:15px;font-weight:900}.posgrand .gs{font-size:11px;color:#c7d2e6;font-weight:750}
+.posgrand .gv{margin-left:auto;font-size:20px;font-weight:950;color:var(--gold2);white-space:nowrap}
+.possubmit{width:100%;margin-top:10px;border:0;border-radius:15px;padding:14px;background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;font:inherit;font-size:15.5px;font-weight:950;cursor:pointer;box-shadow:0 12px 26px rgba(8,26,56,.3);display:flex;align-items:center;justify-content:center;gap:10px;position:relative}
+.possubmit .arr{position:absolute;right:11px;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f3d98f,#d9ae4e);color:#2a1e00;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:950}
+.possubmit:disabled{opacity:.5}
+@media (prefers-reduced-motion:reduce){.posarrow .chev{transition:none}}
 </style></head><body>
 <div id="toastBox" role="status"></div>
 <div id="confirmBox"><div class="cbsheet"><h3>⚠️ Pakka karein</h3><p id="confirmMsg"></p>
@@ -1782,15 +1862,15 @@ function purRecord(r){const prod=S.products.find(x=>x.id===r.prodId),cat=S.categ
  return {name:prod?prod.name:"",icon:prod?prod.icon:"🛒",unit:r.unit,price:+r.price,qty:+r.qty,
   catId:r.catId,catName:cat?cat.name:"",productId:r.prodId,date:r.date||today()}}
 function addPurRow(){const r=purSyncFromDOM();
- if(!validPur(r))return showMsg("Pehle Category, Product aur Unit select karke Unit Price aur Quantity likhein, phir Plus dabayen.");
+ if(!validPur(r))return showMsg("Pehle Product select karke Quantity aur Unit Price likhein, phir Plus Add dabayen.");
  cart.push(purRecord(r));
  purCurrent={...r,qty:""};render()}
 function submitPurchase(){const r=purSyncFromDOM(),m=selMonth?monthObj(selMonth):null;
  if(!selMonth)return showMsg("Pehle month create/select karein.");
  if(m&&m.closed)return showMsg("Ye month close hai — purchasing nahi ho sakti.");
- if((+r.qty)>0){if(!validPur(r))return showMsg("Category, Product aur Unit select karke Unit Price aur Quantity mukammal likhein, ya Plus se report list mein add karein.");
+ if((+r.qty)>0){if(!validPur(r))return showMsg("Product select karke Quantity aur Unit Price mukammal likhein, ya Plus Add se list mein add karein.");
   cart.push(purRecord(r));purCurrent={...r,qty:""}}
- if(!cart.length)return showMsg("Category, Product aur Unit select karke Unit Price aur Quantity likhein, Plus dabayen, phir Purchase karein.");
+ if(!cart.length)return showMsg("Product select karke Quantity aur Unit Price likhein, Plus Add dabayen, phir Submit karein.");
  savePurchase()}
 function purReportHTML(){
  if(!cart.length)return `<div class="headreport"><h4>🧾 Purchasing Report List</h4>
@@ -1806,6 +1886,135 @@ function purReportHTML(){
  <table class="headreptable">${head}${body}
  <tr class="total"><td colspan="7">Grand Total</td><td class="amt2">${rs(total)}</td><td></td></tr>
  </table></div></div>`}
+
+/* ---------- POS SALE FORM (Head ke har card: Estimate + Expenses) ----------
+   Approved image wali setting: upar search bar, us ke right side down
+   arrow — arrow click par category + product ki do lines show, dobara
+   click par hide. Pehli line categories, doosri line us category ke
+   products. Teesri line nahi, khaali jagah nahi: product line ke foran
+   neeche Quantity | Unit Price | Total, phir Plus Add, Report List,
+   Grand Total aur Submit. Product naam se search bhi hota hai; product
+   select karte hi price Inventory se auto aa jata hai aur price change
+   bhi kar sakte hain. Hisaab purana wala hi hai (estCart / hexpCart /
+   cart aur un ke submit) — sirf form ki shakal POS wali hai. */
+const posState={est:{open:true,q:""},hexp:{open:true,q:""},pur:{open:true,q:""}};
+function posReset(){Object.keys(posState).forEach(k=>{posState[k].open=true;posState[k].q=""})}
+const POS={
+ est:{cart:()=>estCart,row:()=>estRow(),sync:()=>estSyncFromDOM(),
+  setCat:id=>estSetCat(id),setProd:id=>estSetProd(id),
+  pick:(c,p)=>{const o=estSyncFromDOM();estCurrent=estDefaults(c,p,{qty:o.qty,date:o.date})},
+  upd:()=>updateEstTotal(),add:()=>addEstRow(),submit:()=>submitEstimate(),
+  del:x=>{estCart.splice(x,1);render()}},
+ hexp:{cart:()=>hexpCart,row:()=>hexpRow(),sync:()=>hexpSyncFromDOM(),
+  setCat:id=>hexpSetCat(id),setProd:id=>hexpSetProd(id),
+  pick:(c,p)=>{const o=hexpSyncFromDOM();hexpCurrent=hexpDefaults(c,p,{qty:o.qty,date:o.date})},
+  upd:()=>updateHexpTotal(),add:()=>addHexpRow(),submit:()=>submitHeadExpenses(),
+  del:x=>{hexpCart.splice(x,1);render()}},
+ pur:{cart:()=>cart,row:()=>purRow(),sync:()=>purSyncFromDOM(),
+  setCat:id=>purSetCat(id),setProd:id=>purSetProd(id),
+  pick:(c,p)=>{const o=purSyncFromDOM();purCurrent=purDefaults(c,p,{qty:o.qty,date:o.date})},
+  upd:()=>updatePurTotal(),add:()=>addPurRow(),submit:()=>submitPurchase(),
+  del:x=>{cart.splice(x,1);render()},edit:x=>editCart(x)}
+};
+/* Card ke month se bahir ki date ho to date usi month mein le aao —
+   POS form mein date field nahi hai, date khud set hoti hai. */
+function posClampDate(r,monthId){if(!r||!monthId)return r;
+ if((r.date||"").slice(0,7)!==monthId)r.date=today().slice(0,7)===monthId?today():monthId+"-01";
+ return r}
+const POS_BG=["linear-gradient(140deg,#fdf3d8,#f6e3ae)","linear-gradient(140deg,#e3ecfb,#c3d5f2)",
+ "linear-gradient(140deg,#fde8e8,#f6c9c9)","linear-gradient(140deg,#e2f5ea,#b7e4c9)",
+ "linear-gradient(140deg,#f3e8fb,#ddc6f2)","linear-gradient(140deg,#fff0dd,#f8d9ae)"];
+function posResultsHTML(kind,q){q=String(q||"").trim().toLowerCase();if(!q)return"";
+ const hits=S.products.filter(p=>p.name.toLowerCase().includes(q)||
+  ((S.categories.find(c=>c.id===p.catId)||{}).name||"").toLowerCase().includes(q)).slice(0,8);
+ if(!hits.length)return `<div class="posnoresult">Product nahi mila — Inventory module se product add karein.</div>`;
+ return hits.map(p=>{const c=S.categories.find(x=>x.id===p.catId);
+  return `<button type="button" class="posres" onclick="posPick('${kind}','${p.catId}','${p.id}')">
+  <span class="ico">${esc(p.icon||"🛒")}</span>
+  <span style="min-width:0"><b>${esc(p.name)}</b><span class="sub">${c?esc(c.icon||"")+" "+esc(c.name):""}</span></span>
+  <span class="pr">${rs(p.price)} / ${esc(p.unit||"")}</span></button>`}).join("")}
+function posSearch(kind,val){posState[kind].q=val;
+ const box=document.getElementById(kind+"Results");if(!box)return;
+ box.innerHTML=posResultsHTML(kind,val);box.style.display=String(val||"").trim()?"block":"none"}
+function posSearchGo(kind){const q=String(posState[kind].q||"").trim().toLowerCase();
+ if(!q){const inp=document.getElementById(kind+"Search");if(inp)inp.focus();return}
+ const hit=S.products.find(p=>p.name.toLowerCase().includes(q));
+ if(!hit)return showMsg("Product nahi mila — naam theek likhein ya Inventory module se product add karein.");
+ posPick(kind,hit.catId,hit.id)}
+function posPick(kind,catId,prodId){POS[kind].pick(catId,prodId);
+ posState[kind].q="";posState[kind].open=true;render()}
+function posSetCat(kind,id){POS[kind].sync();posState[kind].q="";POS[kind].setCat(id)}
+function posSetProd(kind,id){POS[kind].sync();posState[kind].q="";POS[kind].setProd(id)}
+function posToggle(kind){POS[kind].sync();posState[kind].open=!posState[kind].open;render()}
+function posUpdate(kind){POS[kind].upd();
+ const el=document.getElementById(kind+"Count"),qtyEl=document.getElementById(kind+"Qty");
+ if(el)el.textContent=(POS[kind].cart().length+((+((qtyEl||{}).value)||0)>0?1:0))+" Products"}
+function posQty(kind,d){const el=document.getElementById(kind+"Qty");if(!el||el.disabled)return;
+ let v=Math.max(0,Math.round(((parseFloat(el.value)||0)+d)*100)/100);
+ el.value=v;posUpdate(kind)}
+function posAdd(kind){const n=POS[kind].cart().length,q=posState[kind].q;
+ posState[kind].q="";POS[kind].add();
+ if(POS[kind].cart().length===n)posState[kind].q=q}
+function posSubmit(kind){const n=POS[kind].cart().length,q=posState[kind].q;
+ posState[kind].q="";POS[kind].submit();
+ if(POS[kind].cart().length===n)posState[kind].q=q}
+function posDel(kind,x){POS[kind].del(x)}
+function posReportHTML(kind,listTitle){const list=POS[kind].cart();
+ const rows=list.map((i,x)=>`<tr><td><span class="posnum">${x+1}</span></td>
+ <td class="pname">${esc(i.icon||"🛒")} ${esc(i.name)}</td>
+ <td>${esc(i.qty)} ${esc(i.unit||"")}</td><td class="r">${rs(i.price)}</td>
+ <td class="r tot">${rs(i.price*i.qty)}</td>
+ <td style="text-align:right;white-space:nowrap">${POS[kind].edit?`<button class="posdel" aria-label="Row ${x+1} edit" onclick="editCart(${x})">✏️</button>`:""}<button class="posdel" aria-label="Row ${x+1} delete" onclick="posDel('${kind}',${x})">🗑</button></td></tr>`).join("");
+ return `<div class="poslist"><div class="poslisthead"><span style="font-size:17px">🧾</span>
+ <h4>${esc(listTitle)}</h4><span class="pill">${list.length} Item${list.length===1?"":"s"}</span></div>
+ <div class="postablewrap"><table class="postable">
+ <thead><tr><th>No</th><th>Product</th><th>Qty</th><th class="r">Price</th><th class="r">Total</th><th style="width:${POS[kind].edit?58:30}px"></th></tr></thead>
+ <tbody>${list.length?rows:`<tr><td colspan="6" style="text-align:center;color:var(--mute);padding:16px 8px;white-space:normal">Product select karke Quantity likhein, phir Plus Add dabayen — entry yahan list mein add ho jayegi.</td></tr>`}</tbody>
+ </table></div></div>`}
+function posFormHTML(kind,cfg){const st=posState[kind],r=POS[kind].row(),list=POS[kind].cart();
+ const prods=S.products.filter(p=>p.catId===r.catId);
+ const curTotal=(+r.qty||0)*(+r.price||0);
+ const grand=list.reduce((a,i)=>a+i.price*i.qty,0)+curTotal;
+ const count=list.length+((+r.qty>0&&r.prodId)?1:0);
+ const noProd=!r.prodId,dis=noProd||cfg.closed;
+ const catRow=S.categories.length?S.categories.map((c,i)=>`<button type="button" class="poscat ${c.id===r.catId?"sel":""}" aria-pressed="${c.id===r.catId}" onclick="posSetCat('${kind}','${c.id}')">
+  <span class="pcirc" style="background:${POS_BG[i%POS_BG.length]}">${esc(c.icon||"🛒")}</span>
+  <span class="pname">${esc(c.name)}</span></button>`).join("")
+  :`<div class="posempty">Pehle Inventory module se category aur product banayein.</div>`;
+ const prodRow=prods.length?prods.map((p,i)=>`<button type="button" class="posprod ${p.id===r.prodId?"sel":""}" aria-pressed="${p.id===r.prodId}" onclick="posSetProd('${kind}','${p.id}')">
+  ${p.id===r.prodId?'<span class="pcheck">✓</span>':""}
+  <span class="pcirc" style="background:${POS_BG[(i+2)%POS_BG.length]}">${esc(p.icon||"🛒")}</span>
+  <b>${esc(p.name)}</b><span class="pp">${rs(p.price)} / ${esc(p.unit||"")}</span></button>`).join("")
+  :`<div class="posempty">${S.categories.length?"Is category mein product nahi — Inventory module se product add karein.":"Inventory module se product add karein."}</div>`;
+ return `<div class="card"><h3 class="postitle">${esc(cfg.title)}</h3>
+ ${cfg.banner||""}
+ <div class="possearch"><span class="sic">🔍</span>
+ <input id="${kind}Search" type="search" placeholder="Product naam se search karein" value="${esc(st.q)}" oninput="posSearch('${kind}',this.value)" aria-label="Product naam se search karein">
+ <button type="button" class="posarrow ${st.open?"open":""}" aria-expanded="${st.open}" aria-label="Category aur Product show/hide" title="Category aur Product show/hide" onclick="posToggle('${kind}')"><span class="chev">⌄</span></button>
+ <button type="button" class="posgo" aria-label="Search karein" title="Search karein" onclick="posSearchGo('${kind}')">🔍</button></div>
+ <div class="posresults" id="${kind}Results" style="display:${st.q.trim()?"block":"none"}">${posResultsHTML(kind,st.q)}</div>
+ ${st.open?`<div class="poslines"><div class="poscatrow">${catRow}</div>
+ <div class="posprodrow">${prodRow}</div></div>`:""}
+ <input type="hidden" id="${kind}Unit" value="${esc(r.unit||"")}">
+ <input type="hidden" id="${kind}Date" value="${esc(r.date||today())}">
+ <div class="posqtyrow">
+ <div><div class="poslab">Quantity${r.unit?" ("+esc(r.unit)+")":""}</div>
+ <div class="posstep"><button type="button" aria-label="Quantity kam karein" ${dis?"disabled":""} onclick="posQty('${kind}',-1)">−</button>
+ <input id="${kind}Qty" type="number" min="0" step="any" placeholder="0" value="${esc(r.qty??"")}" ${dis?"disabled":""} oninput="posUpdate('${kind}')" aria-label="Quantity">
+ <button type="button" aria-label="Quantity zyada karein" ${dis?"disabled":""} onclick="posQty('${kind}',1)">+</button></div></div>
+ <div><div class="poslab">Unit Price (Rs)</div>
+ <div class="posprice"><input id="${kind}Price" type="number" min="0" step="any" placeholder="Rs 0" value="${esc(r.price??"")}" ${dis?"disabled":""} oninput="posUpdate('${kind}')" aria-label="Unit Price (Rs)"><span class="pen">✏️</span></div></div>
+ <div><div class="poslab">Total</div><div class="postotal" id="${kind}TotalText">${rs(curTotal)}</div></div>
+ </div>
+ <button type="button" class="posplus" ${dis?"disabled":""} onclick="posAdd('${kind}')"><span class="pc">+</span> Plus Add</button>
+ ${posReportHTML(kind,cfg.listTitle)}
+ <div class="posgrand"><div class="dic">🧮</div>
+ <div><div class="gl">Grand Total</div><div class="gs" id="${kind}Count">${count} Products</div></div>
+ <div class="gv" id="${kind}GrandTotal">${rs(grand)}</div></div>
+ <button type="button" class="possubmit" ${cfg.submitDisabled?"disabled":""} onclick="posSubmit('${kind}')">${esc(cfg.submitLabel)}<span class="arr">→</span></button>
+ ${cfg.closed?`<p style="margin:10px 0 0"><span class="badge r">${esc(cfg.closedMsg||"")}</span></p>`:""}
+ </div>`}
+
 function managePurchasingBody(closed,cardId,histOnly){
  const r=purRow(),prods=S.products.filter(p=>p.catId===r.catId);
  const unitNames=S.units.map(u=>u.name);
@@ -1813,7 +2022,11 @@ function managePurchasingBody(closed,cardId,histOnly){
  const curTotal=(+r.qty||0)*(+r.price||0);
  const grand=cart.reduce((a,i)=>a+i.price*i.qty,0)+curTotal;
  const ready=S.categories.length&&prods.length&&unitNames.length;
- const panel=purPanel?`
+ const card=cardId?S.heads.find(x=>x.id===cardId):null;
+ const limitBanner=card?`<div class="cardlimit">🪪 <b>${esc(card.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(card))}</b> • Expenses <b>${rs(headExpensesTotal(card))}</b> • Remaining <b>${rs(headRemaining(card))}</b><br>Is card mein sirf Remaining tak purchasing hogi. Is se zyada purchasing submit karne par error aayega.</div>`:"";
+ if(cardId)posClampDate(r,selMonth);
+ const panel=cardId?posFormHTML("pur",{title:"🧾 Add Expenses — "+(card?card.name:""),listTitle:"Expenses Report List",submitLabel:"Submit",closed:closed,closedMsg:"🔒 Ye month close hai — purchasing nahi ho sakti.",submitDisabled:!(selMonth&&!closed&&(cart.length||(S.categories.length&&prods.length)))})
+ :purPanel?`
  <div class="card"><h3>${cardId?"🧾 Expenses — Purchasing":"🛒 Add Purchasing"}</h3>
  <p class="muted small">Category select karein, product select karein, date auto aa jayegi, unit select karein, unit price aur quantity likhein — total khud ban jayega. Plus (+) dabane se ye entry neeche report list mein Number 1, 2, 3… ban kar add ho jayegi; phir agli entry likh kar Plus dabayen, aakhir mein Purchase karein.</p>
  ${ready?`<div class="exprow"><div class="expgrid">
@@ -1832,8 +2045,6 @@ function managePurchasingBody(closed,cardId,histOnly){
  <div class="totalbar"><span>Grand Total</span><span id="purGrandTotal">${rs(grand)}</span></div>
  <button class="btn gold" style="width:100%;margin-top:11px" ${selMonth&&!closed&&(cart.length||ready)?"":"disabled"} onclick="submitPurchase()">✓ Submit / Purchase</button>
  ${closed?'<p><span class="badge r">🔒 Ye month close hai — purchasing nahi ho sakti.</span></p>':""}</div>`:"";
- const card=cardId?S.heads.find(x=>x.id===cardId):null;
- const limitBanner=card?`<div class="cardlimit">🪪 <b>${esc(card.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(card))}</b> • Expenses <b>${rs(headExpensesTotal(card))}</b> • Remaining <b>${rs(headRemaining(card))}</b><br>Is card mein sirf Remaining tak purchasing hogi. Is se zyada purchasing submit karne par error aayega.</div>`:"";
  const invs=selMonth?purchOf(selMonth).filter(p=>!cardId||p.headCardId===cardId).slice().sort((a,b)=>a.date<b.date?1:-1):[];
  const hist=`<div class="card"><h3>${cardId?"🧾 Expenses History":"📦 Purchasing Inventory"}</h3>
  ${invs.length?invs.map((inv,ix)=>`<div class="listrow" style="cursor:pointer" onclick="histInv=histInv==='${inv.id}'?null:'${inv.id}';render()">
@@ -1846,6 +2057,7 @@ function managePurchasingBody(closed,cardId,histOnly){
  ${closed?"":`<button class="btn danger sm" style="width:100%;margin-bottom:10px" onclick="delPurchase('${inv.id}')">🗑 ${cardId?"Invoice":"Inventory"} Delete — Amount Wapas</button>`}`:""}`).join("")
  :`<div class="empty">${cardId?"Abhi koi expense nahi — Expenses mein product select karke Add aur Submit karein, yahan Invoice ban jayegi.":"Is month mein abhi purchasing inventory nahi."}</div>`}</div>`;
  if(histOnly)return hist;
+ if(cardId)return limitBanner+panel+hist;
  return limitBanner+(purPanel?"":amountBoxes(selMonth))+
  `<div class="row" style="margin-bottom:10px"><button class="arrowbtn" aria-label="Purchasing panel show/hide" onclick="purPanel=!purPanel;render()">${purPanel?"⌃":"⌄"}</button>
  <span class="small muted">${purPanel?"Arrow dabayen — panel hide, amount boxes + history upar":"Arrow dabayen — purchasing panel show"}</span></div>`+panel+hist}
@@ -1914,13 +2126,13 @@ function estRecord(r){const prod=S.products.find(x=>x.id===r.prodId),cat=S.categ
  return {name:prod?prod.name:"",icon:prod?prod.icon:"🧮",unit:r.unit,price:+r.price,qty:+r.qty,
   catId:r.catId,catName:cat?cat.name:"",productId:r.prodId,date:r.date||today()}}
 function addEstRow(){const r=estSyncFromDOM();
- if(!validEst(r))return showMsg("Pehle Category, Product aur Unit select karke Unit Price aur Quantity likhein, phir Plus dabayen.");
+ if(!validEst(r))return showMsg("Pehle Product select karke Quantity aur Unit Price likhein, phir Plus Add dabayen.");
  estCart.push(estRecord(r));
  estCurrent={...r,qty:""};render()}
 function submitEstimate(){const h=headById(selHead);if(!h)return;
  const r=estSyncFromDOM();
  if(h.monthId&&isClosedMonth(h.monthId))return showMsg("Ye month close hai — estimate nahi ban sakta.");
- if((+r.qty)>0){if(!validEst(r))return showMsg("Category, Product aur Unit select karke Unit Price aur Quantity mukammal likhein, ya Plus se report list mein add karein.");
+ if((+r.qty)>0){if(!validEst(r))return showMsg("Product select karke Quantity aur Unit Price mukammal likhein, ya Plus Add se list mein add karein.");
   estCart.push(estRecord(r));estCurrent={...r,qty:""}}
  if(!estCart.length)return showMsg("Category, Product aur Unit select karke Unit Price aur Quantity likhein, Plus dabayen, phir Submit karein.");
  if(!Array.isArray(h.subheads)||!h.subheads.length)h.subheads=[{id:uid(),name:h.name,icon:h.icon||"🛒"}];
@@ -1930,45 +2142,9 @@ function submitEstimate(){const h=headById(selHead);if(!h)return;
   unitName:i.unit,unitPrice:i.price,qty:i.qty,amount:i.price*i.qty,date:i.date}));
  estCart=[];save();render();
  showMsg("Estimate submit ho gaya — is estimate ka total "+rs(total)+" hai. Card ke Estimated Amount box mein "+rs(headTotals(h).est)+" show ho raha hai.")}
-function estReportHTML(){
- if(!estCart.length)return `<div class="headreport"><h4>🧮 Estimate Report List</h4>
- <div class="empty">Plus (+) dabayen — entry yahan Number 1, 2, 3… ki report list mein add hoti jayegi.</div></div>`;
- const total=estCart.reduce((a,i)=>a+i.price*i.qty,0);
- const head=`<tr><th>No.</th><th>Category</th><th>Product</th><th>Date</th><th>Unit</th><th class="amt2">Unit Price</th><th>Quantity</th><th class="amt2">Total</th><th></th></tr>`;
- const body=estCart.map((i,x)=>`<tr><td class="num">${x+1}</td><td>${esc(i.catName||"")}</td>
- <td><b>${esc(i.icon||"🧮")} ${esc(i.name)}</b></td><td>${esc(i.date||"")}</td><td>${esc(i.unit)}</td>
- <td class="amt2">${rs(i.price)}</td><td>${esc(i.qty)}</td><td class="amt2">${rs(i.price*i.qty)}</td>
- <td><button class="btn danger sm" aria-label="Estimate report row ${x+1} delete" onclick="estCart.splice(${x},1);render()">🗑</button></td></tr>`).join("");
- return `<div class="headreport"><h4>🧮 Estimate Report List</h4><div class="repscroll">
- <table class="headreptable">${head}${body}
- <tr class="total"><td colspan="7">Grand Total</td><td class="amt2">${rs(total)}</td><td></td></tr>
- </table></div></div>`}
-function manageEstimateBody(h,closed){
- const r=estRow(),prods=S.products.filter(p=>p.catId===r.catId);
- const unitNames=S.units.map(u=>u.name);
- if(r.unit&&!unitNames.includes(r.unit))unitNames.push(r.unit);
- const curTotal=(+r.qty||0)*(+r.price||0);
- const grand=estCart.reduce((a,i)=>a+i.price*i.qty,0)+curTotal;
- const ready=S.categories.length&&prods.length&&unitNames.length;
- const panel=`<div class="card"><h3>🧮 Add Estimate — ${esc(h.name)}</h3>
- <p class="muted small">Category aur Product <b>Inventory module</b> se aayenge, Amount (Unit Price) bhi Inventory ke product se khud aa jayega. Quantity likhein — total khud ban jayega. Plus (+) dabane se entry report list mein add hogi, aakhir mein Submit karein.</p>
- ${ready?`<div class="exprow"><div class="expgrid">
- <div class="field"><label>Category Select Karein</label><select id="estCat" onchange="estSetCat(this.value)">${S.categories.map(c=>`<option value="${c.id}" ${c.id===r.catId?"selected":""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></div>
- <div class="field"><label>Product Select Karein</label><select id="estProd" onchange="estSetProd(this.value)">${prods.map(p=>`<option value="${p.id}" ${p.id===r.prodId?"selected":""}>${p.icon} ${esc(p.name)} — ${rs(p.price)}/${esc(p.unit)}</option>`).join("")}</select></div>
- <div class="field"><label>Date</label><input id="estDate" type="date" value="${esc(r.date||today())}" onchange="estSyncFromDOM()"></div>
- <div class="field"><label>Unit Select Karein</label><select id="estUnit" onchange="estSyncFromDOM()">${unitNames.map(u=>`<option value="${esc(u)}" ${u===r.unit?"selected":""}>${esc(u)}</option>`).join("")}</select></div>
- <div class="field"><label>Unit Price (Rs) — Inventory se</label><input id="estPrice" type="number" min="0" step="any" placeholder="Rs 0" value="${esc(r.price??"")}" oninput="updateEstTotal()"></div>
- <div class="field"><label>Quantity</label><input id="estQty" type="number" min="0" step="any" placeholder="0" value="${esc(r.qty??"")}" oninput="updateEstTotal()"></div>
- <div class="field" style="grid-column:1/-1"><label>Total</label><input id="estTotal" readonly value="${rs(curTotal)}"></div>
- </div><div class="exptotal"><span class="grow">Unit Price × Quantity = Total</span><b id="estTotalText">${rs(curTotal)}</b>
- <button class="plusrow" aria-label="Estimate report list mein add karein" onclick="addEstRow()">+</button></div></div>`
- :`<div class="empty">${!S.categories.length?"Pehle Inventory module se category banayein.":!prods.length?"Is category mein product nahi. Inventory module se product add karein.":"Pehle Inventory module se unit banayein."}</div>
- ${S.categories.length?`<div class="field"><label>Category Select Karein</label><select id="estCat" onchange="estSetCat(this.value)">${S.categories.map(c=>`<option value="${c.id}" ${c.id===r.catId?"selected":""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></div>`:""}`}
- ${estReportHTML()}
- <div class="totalbar"><span>Grand Total</span><span id="estGrandTotal">${rs(grand)}</span></div>
- <button class="btn gold" style="width:100%;margin-top:11px" ${closed?"disabled":""} onclick="submitEstimate()">✓ Submit Estimate</button>
- ${closed?'<p><span class="badge r">🔒 Ye month close hai — estimate nahi ban sakta.</span></p>':""}</div>`;
- return panel+headHistoryHTML(h,"estimate")}
+
+function manageEstimateBody(h,closed){posClampDate(estRow(),h.monthId);
+ return posFormHTML("est",{title:"🧮 Add Estimate — "+h.name,listTitle:"Estimate Report List",submitLabel:"Submit",closed:closed,closedMsg:"🔒 Ye month close hai — estimate nahi ban sakta.",submitDisabled:!!closed})+headHistoryHTML(h,"estimate")}
 
 function manageExpensesBody(closed){
  const b=selMonth&&!closed?manageMonthBalances(selMonth):finishBal(zeroBal());
@@ -2734,7 +2910,7 @@ function openHead(id){const h=headById(id);
  /* Module (Monthly Management / All Finance) ke Head tab se card click
     ho to Head module mein wohi linked card khulta hai. */
  mod="expenses";
- if(h){headScope=h.scope;if(h.monthId){selMonth=h.monthId;purMonth=h.monthId}}selHead=id;headTab="estimate";headPanelOpen=true;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];estCurrent=null;hexpCart=[];hexpCurrent=null;openHeadInv=null;navTop=true;render()}
+ if(h){headScope=h.scope;if(h.monthId){selMonth=h.monthId;purMonth=h.monthId}}selHead=id;headTab="estimate";headPanelOpen=true;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];estCurrent=null;hexpCart=[];hexpCurrent=null;openHeadInv=null;posReset();navTop=true;render()}
 function backToHeads(){selHead=null;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];hexpCart=[];openHeadInv=null;navTop=true;render()}
 function backToParentCard(parentId){estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;openHead(parentId)}
 function createHeadForm(scope=headScope||"monthly"){ensureFields();headScope=scope;pickIcon=scope==="monthly"?"📅":"🏗️";const isCard=scope==="monthly";
@@ -2968,14 +3144,14 @@ function hexpRecord(r){const prod=S.products.find(x=>x.id===r.prodId),cat=S.cate
  return {name:prod?prod.name:"",icon:prod?prod.icon:"🧾",unit:r.unit,price:+r.price,qty:+r.qty,
   catId:r.catId,catName:cat?cat.name:"",productId:r.prodId,date:r.date||today()}}
 function addHexpRow(){const r=hexpSyncFromDOM();
- if(!validHexp(r))return showMsg("Pehle Category aur Product (Inventory se) select karke Unit, Unit Price aur Quantity likhein, phir Add (+) dabayen.");
+ if(!validHexp(r))return showMsg("Pehle Product select karke Quantity aur Unit Price likhein, phir Plus Add dabayen.");
  hexpCart.push(hexpRecord(r));
  hexpCurrent={...r,qty:""};render()}
 function submitHeadExpenses(){const h=headById(selHead);if(!h)return;
  const r=hexpSyncFromDOM();
- if((+r.qty)>0){if(!validHexp(r))return showMsg("Category aur Product (Inventory se) select karke Unit, Unit Price aur Quantity mukammal likhein, ya Add (+) se list mein add karein.");
+ if((+r.qty)>0){if(!validHexp(r))return showMsg("Product select karke Quantity aur Unit Price mukammal likhein, ya Plus Add se list mein add karein.");
   hexpCart.push(hexpRecord(r));hexpCurrent={...r,qty:""}}
- if(!hexpCart.length)return showMsg("Expenses mein product select karein, Add (+) dabayen, phir Submit karein — ek Invoice ban jayegi.");
+ if(!hexpCart.length)return showMsg("Expenses mein product select karein, Plus Add dabayen, phir Submit karein — ek Invoice ban jayegi.");
  const total=hexpCart.reduce((a,i)=>a+i.price*i.qty,0),rem=headRemaining(h);
  if(total>rem){render();return showMsg("Error: \""+h.name+"\" card mein sirf "+rs(Math.max(rem,0))+" Remaining hai (Transfer Amount "+rs(headTransferTotal(h))+" − Expenses "+rs(headExpensesTotal(h))+") aur aap ne "+rs(total)+" ke expenses kiye hain. Invoice submit nahi hui — pehle "+headScopeLabel(h.scope)+" module ke Transfer se is card mein aur amount bhejein, ya expenses "+rs(Math.max(rem,0))+" tak rakhein.")}
  if(!Array.isArray(h.subheads)||!h.subheads.length)h.subheads=[{id:uid(),name:h.name,icon:h.icon||"🧾"}];
@@ -2985,19 +3161,7 @@ function submitHeadExpenses(){const h=headById(selHead);if(!h)return;
   icon:i.icon,unitName:i.unit,unitPrice:i.price,qty:i.qty,amount:i.price*i.qty,date:i.date}));
  hexpCart=[];openHeadInv=invoiceId;save();render();
  showMsg("Invoice ban gayi — total "+rs(total)+" hai. Neeche Expenses History mein invoice show ho rahi hai, click karke andar ke products show/hide kar sakte hain. Card par Remaining Amount "+rs(headRemaining(h))+" hai.")}
-function hexpReportHTML(){
- if(!hexpCart.length)return `<div class="headreport"><h4>🧾 Expenses List — Invoice Banegi</h4>
- <div class="empty">Product select karke Add (+) dabayen — product yahan Number 1, 2, 3… ki list mein add hota jayega. Submit par yehi list ek Invoice ban jayegi.</div></div>`;
- const total=hexpCart.reduce((a,i)=>a+i.price*i.qty,0);
- const head=`<tr><th>No.</th><th>Category</th><th>Product</th><th>Date</th><th>Unit</th><th class="amt2">Unit Price</th><th>Quantity</th><th class="amt2">Total</th><th></th></tr>`;
- const body=hexpCart.map((i,x)=>`<tr><td class="num">${x+1}</td><td>${esc(i.catName||"")}</td>
- <td><b>${esc(i.icon||"🧾")} ${esc(i.name)}</b></td><td>${esc(i.date||"")}</td><td>${esc(i.unit)}</td>
- <td class="amt2">${rs(i.price)}</td><td>${esc(i.qty)}</td><td class="amt2">${rs(i.price*i.qty)}</td>
- <td><button class="btn danger sm" aria-label="Expenses list row ${x+1} delete" onclick="hexpCart.splice(${x},1);render()">🗑</button></td></tr>`).join("");
- return `<div class="headreport"><h4>🧾 Expenses List — Invoice Banegi</h4><div class="repscroll">
- <table class="headreptable">${head}${body}
- <tr class="total"><td colspan="7">Grand Total</td><td class="amt2">${rs(total)}</td><td></td></tr>
- </table></div></div>`}
+
 function headInvoices(h){const groups=new Map();
  (h.headExpenses||[]).forEach(x=>{const k=x.invoiceId||x.id;
   if(!groups.has(k))groups.set(k,{id:k,date:x.invoiceDate||x.date||"",items:[]});
@@ -3025,32 +3189,9 @@ function headExpensesHistoryHTML(h){const invs=headInvoices(h).slice().reverse()
  `<div class="totalbar"><span>${inv.items.length} products</span><span>Total ${rs(inv.total)}</span></div>
  <button class="btn danger sm" style="width:100%;margin-bottom:10px" onclick="delHeadInvoice('${inv.id}')">🗑 Invoice Delete — Amount Wapas</button>`:""}`).join("")}
  <div class="totalbar"><span>Total Expenses (${invs.length} invoice${invs.length===1?"":"s"})</span><span>${rs(invs.reduce((a,g)=>a+g.total,0))}</span></div></div>`}
-function headExpensesBody(h){
- const r=hexpRow(),prods=S.products.filter(p=>p.catId===r.catId);
- const unitNames=S.units.map(u=>u.name);
- if(r.unit&&!unitNames.includes(r.unit))unitNames.push(r.unit);
- const curTotal=(+r.qty||0)*(+r.price||0);
- const grand=hexpCart.reduce((a,i)=>a+i.price*i.qty,0)+curTotal;
- const ready=S.categories.length&&prods.length&&unitNames.length;
- const panel=`<div class="card"><h3>🧾 Expenses — ${esc(h.name)}</h3>
- <p class="muted small">Category aur Product <b>Inventory module</b> se select karein, Amount (Unit Price) bhi Inventory ke product se khud aa jayega. Quantity likh kar <b>Add (+)</b> dabayen, phir <b>Submit</b> karein — ek <b>Invoice</b> ban jayegi aur neeche Expenses History mein show hogi.</p>
- <div class="cardlimit">🪪 <b>${esc(h.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(h))}</b> • Expenses <b>${rs(headExpensesTotal(h))}</b> • Remaining <b>${rs(headRemaining(h))}</b><br>Is card mein sirf Remaining tak expenses honge. Is se zyada submit karne par error aayega.</div>
- ${ready?`<div class="exprow"><div class="expgrid">
- <div class="field"><label>Category Select Karein</label><select id="hexpCat" onchange="hexpSetCat(this.value)">${S.categories.map(c=>`<option value="${c.id}" ${c.id===r.catId?"selected":""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></div>
- <div class="field"><label>Product Select Karein — Inventory Se</label><select id="hexpProd" onchange="hexpSetProd(this.value)">${prods.map(p=>`<option value="${p.id}" ${p.id===r.prodId?"selected":""}>${p.icon} ${esc(p.name)} — ${rs(p.price)}/${esc(p.unit)}</option>`).join("")}</select></div>
- <div class="field"><label>Date</label><input id="hexpDate" type="date" value="${esc(r.date||today())}" onchange="hexpSyncFromDOM()"></div>
- <div class="field"><label>Unit Select Karein</label><select id="hexpUnit" onchange="hexpSyncFromDOM()">${unitNames.map(u=>`<option value="${esc(u)}" ${u===r.unit?"selected":""}>${esc(u)}</option>`).join("")}</select></div>
- <div class="field"><label>Unit Price (Rs) — Inventory Se</label><input id="hexpPrice" type="number" min="0" step="any" placeholder="Rs 0" value="${esc(r.price??"")}" oninput="updateHexpTotal()"></div>
- <div class="field"><label>Quantity</label><input id="hexpQty" type="number" min="0" step="any" placeholder="0" value="${esc(r.qty??"")}" oninput="updateHexpTotal()"></div>
- <div class="field" style="grid-column:1/-1"><label>Total</label><input id="hexpTotal" readonly value="${rs(curTotal)}"></div>
- </div><div class="exptotal"><span class="grow">Unit Price × Quantity = Total</span><b id="hexpTotalText">${rs(curTotal)}</b>
- <button class="plusrow" aria-label="Expenses list mein Add karein" onclick="addHexpRow()">+</button></div></div>`
- :`<div class="empty">${!S.categories.length?"Pehle Inventory module se category banayein.":!prods.length?"Is category mein product nahi. Inventory module se product add karein.":"Pehle Inventory module se unit banayein."}</div>
- ${S.categories.length?`<div class="field"><label>Category Select Karein</label><select id="hexpCat" onchange="hexpSetCat(this.value)">${S.categories.map(c=>`<option value="${c.id}" ${c.id===r.catId?"selected":""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></div>`:""}`}
- ${hexpReportHTML()}
- <div class="totalbar"><span>Grand Total</span><span id="hexpGrandTotal">${rs(grand)}</span></div>
- <button class="btn gold" style="width:100%;margin-top:11px" onclick="submitHeadExpenses()">✓ Submit — Invoice Banayein</button></div>`;
- return panel+headExpensesHistoryHTML(h)}
+function headExpensesBody(h){posClampDate(hexpRow(),h.monthId);
+ const banner=`<div class="cardlimit" style="margin-bottom:10px">🪪 <b>${esc(h.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(h))}</b> • Expenses <b>${rs(headExpensesTotal(h))}</b> • Remaining <b>${rs(headRemaining(h))}</b><br>Is card mein sirf Remaining tak expenses honge. Is se zyada submit karne par error aayega.</div>`;
+ return posFormHTML("hexp",{title:"🧾 Add Expenses — "+h.name,banner:banner,listTitle:"Expenses Report List",submitLabel:"Submit — Invoice Banayein"})+headExpensesHistoryHTML(h)}
 
 function headHistoryHTML(h,kind){const isEst=kind==="estimate";
  const list=(isEst?h.estimates:h.headExpenses).slice();
@@ -3283,4 +3424,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 22:19 PKT -->
+<!-- Household Financial Admin update 2026-12-30 22:44 PKT -->
