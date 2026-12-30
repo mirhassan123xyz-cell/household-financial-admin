@@ -982,12 +982,16 @@ function resolveFinYear(){const ys=mgmtYearsList();
 /* Close button December mein show hota hai — saal ke chaar month ya ek
    month par bhi kaam hua ho to bhi. December mein close na karein to
    January mein bhi show hota rahega, jab tak close na ho jaye. */
-function decemberCloseYears(){ensureFields();const t=today();
- return mgmtYearsList().filter(y=>!yearClosed(y)&&t>=y+"-12-01"&&
-  ((S.mgmtYears||[]).map(Number).includes(y)||S.months.some(m=>+m.id.slice(0,4)===y)||
+function decemberCloseYears(){ensureFields();const t=today(),now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1;
+ const ys=new Set(mgmtYearsList());
+ if(cm===12)ys.add(cy); /* December: is saal ka Close button lazmi show */
+ if(cm===1)ys.add(cy-1); /* January: pichla saal close na hua ho to ab bhi show */
+ return [...ys].sort((a,b)=>a-b).filter(y=>!yearClosed(y)&&t>=y+"-12-01"&&
+  (y===cy&&cm===12||y===cy-1&&cm===1||
+   (S.mgmtYears||[]).map(Number).includes(y)||S.months.some(m=>+m.id.slice(0,4)===y)||
    S.liabilities.some(l=>l.scope!=="yearly"&&liabYear(l)===y)))}
 function createMgmtYearForm(){ensureFields();const cy=new Date().getFullYear();
- const years=[];for(let y=cy-3;y<=cy+5;y++)years.push(y);
+ const years=[];for(let y=cy-10;y<=cy+10;y++)years.push(y);
  modal(`<div class="createhead"><div class="chic">🗓️</div><div><b>Create Monthly Management</b><span>Saal select karein — us saal ki Monthly Management ban jayegi</span></div></div>
  <div class="field"><label>Saal (Year) Select Karein</label><select id="mgmtYearSel">
  ${years.map(y=>`<option value="${y}" ${y===cy?"selected":""}>${y}${yearClosed(y)?" 🔒 Closed — All Finance mein hai":mgmtYearsList().includes(y)?" ✓ Bani hui hai":""}</option>`).join("")}</select></div>
@@ -1506,7 +1510,7 @@ function delLiab(id){if(!askPakka("Liability account delete karein? Qarz aur us 
   if(h){const t=h.transfers.find(x=>x.id===e.transferId);if(t){t.amount-=e.amount;if(t.amount<=0)h.transfers=h.transfers.filter(x=>x.id!==t.id)}}});
  S.expenses=S.expenses.filter(e=>e.liabId!==id);
  S.liabilities=S.liabilities.filter(l=>l.id!==id);selLiab=null;save();render()}
-function liabDetailHTML(l){ensureFields();const paid=liabPaid(l),rem=liabRemaining(l),avail=liabAvail(l),remBox=Math.max(0,(+l.amount||0)-avail);
+function liabDetailHTML(l){ensureFields();const paid=liabPaid(l),rem=liabRemaining(l),avail=liabAvail(l),remBox=rem;
  const mid=memYear+"-"+String(memMi+1).padStart(2,"0");
  const allPays=(l.payments||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
  const paidMonth=allPays.filter(x=>x.date.slice(0,7)===mid).reduce((a,x)=>a+x.amount,0);
@@ -1540,7 +1544,7 @@ function liabDetailHTML(l){ensureFields();const paid=liabPaid(l),rem=liabRemaini
  <div class="mblocks">
  <div class="mblock"><div class="l">👛 Paid This Month</div><div class="v">${rs(paidMonth)}</div></div>
  <div class="mblock"><div class="l">📊 Total Paid</div><div class="v">${rs(paid)}</div></div>
- <div class="mblock"><div class="l">⏳ Total Remaining</div><div class="v gold">${rs(remBox)}</div><div class="s">(Total − Available)</div></div></div>
+ <div class="mblock"><div class="l">⏳ Total Remaining</div><div class="v gold">${rs(remBox)}</div><div class="s">(Total − Paid)</div></div></div>
  ${liabClosed(l)?"":`<button class="btn gold" style="width:100%;margin-bottom:9px" onclick="liabTransferWindow('${l.id}')">⇄ Qarz Wapas Karein — ${liabScopeLabel(liabEffScope(l))} ke Cash / Bank / Saving se</button>`}
  <button class="liabdel" onclick="delLiab('${l.id}')">🗑 Delete</button></div>
  <div class="card"><h3>🧾 Liability History — Receipts</h3>
@@ -1553,7 +1557,7 @@ function liabDetailHTML(l){ensureFields();const paid=liabPaid(l),rem=liabRemaini
  ${liabClosed(l)?`<div class="liabclosedbanner">🔒 Liability Closed</div>`
  :remBox<=0.001?`<button class="liabcompletebtn" onclick="closeLiability('${l.id}')"><span class="ic">✓</span>Complete Liability</button>`:""}</div>`}
 function closeLiability(id){ensureFields();const l=liabById(id);if(!l||liabClosed(l))return;
- if(Math.max(0,(+l.amount||0)-liabAvail(l))>0.001)return showMsg("Abhi Total Remaining "+rs(Math.max(0,(+l.amount||0)-liabAvail(l)))+" hai. Jab Remaining zero ho jayega tab Complete Liability button nazar aayega.");
+ if(liabRemaining(l)>0.001)return showMsg("Abhi Remaining Amount "+rs(liabRemaining(l))+" hai — qarz poora wapas hone par hi Complete Liability hoga.");
  if(!askPakka("Liability Complete karke close karein?\n\n"+l.lender+" — "+rs(l.amount)+"\nLiability close ho jayegi, lekin liability card aur poori history yahan mojood rahegi."))return;
  l.closed=true;l.closedDate=today();save();render();
  showMsg("✅ Liability Complete — "+l.lender+" ki liability close ho gayi hai. Liability card aur poori history yahan mojood hai.")}
@@ -1599,7 +1603,9 @@ function renderUsers(){ensureFields();
   body=`<div class="liabscopecards">${LIAB_SCOPES.map(a=>{const t=liabScopeTotals(a[0]);
    return `<button type="button" class="liabscopecard ${liabScopeTab===a[0]?"sel":""}" onclick="liabScopeTab='${a[0]}';selLiab=null;render()">
    <span class="ic">${a[2]}</span><b>${a[1]}</b><span class="rem">${rs(t.remaining)}</span>
-   <span class="cnt">Remaining • ${t.count} qarz</span></button>`}).join("")}</div>
+   <span class="cnt">Remaining Amount • ${t.count} qarz</span>
+   <span class="cnt" style="color:#15965c">Available ${rs(t.avail)}</span>
+   <span class="cnt" style="color:#d7263d">Total Liability ${rs(t.total)}</span></button>`}).join("")}</div>
   <div class="scroll">${scopeList.length?scopeList.map(x=>`<div class="liabpick ${selLiab===x.id?"sel":""}" onclick="selLiab='${x.id}';render()"><div class="lpav">🤝</div><div class="lpinfo"><span class="lpname">${esc(x.lender)}</span><span class="lpmeta">${liabClosed(x)?'<span class="closed">🔒 Closed — Complete</span>':`<span class="due"><i>Remaining</i> ${rs(liabRemaining(x))}</span><span><i>Available</i> ${rs(liabAvail(x))}</span>`}</span></div>${selLiab===x.id?'<span class="lpcheck">✓</span>':""}</div>`).join(""):`<div class="empty">${liabScopeLabel(liabScopeTab)} mein koi liability nahi — upar Create Liability dabayein, amount ${liabScopeLabel(liabScopeTab)} module ke Liabilities box mein aayega.</div>`}</div>${sl?liabDetailHTML(sl):""}`}
  else body=`<div class="scroll">${S.users.length?S.users.map(x=>`<div class="member ${selUser===x.id?"sel":""}" onclick="selUser='${x.id}';render()">${avatar(x,56)}<div class="small"><b>${esc(x.name.split(" ")[0])}</b></div></div>`).join(""):'<div class="empty">Koi member nahi — upar Create Member dabayein.</div>'}</div>${u?memberCardHTML(u):""}`;
  const createCfg=memTab==="assets"?["Create Asset","🏪 Asset account banayein — seedha form khulega"]
@@ -2477,6 +2483,7 @@ function renderManage(){
   const months=S.months.slice().sort((a,b)=>a.id<b.id?1:-1);
   $("#app").innerHTML=head("Monthly","")+`
   <button class="createMonthBtn" onclick="createMonthForm()"><span class="cmic">+</span><span><b>Create Month</b><span>Naya month banayein — us ka card neeche ban jayega</span></span><span class="cmarrow">›</span></button>
+  <div style="margin-bottom:12px">${liabBoxHTML(liabScopeTotals("manage"))}</div>
   ${months.length?months.map(x=>monthCardHTML(x.id)).join("")
    :'<div class="card"><div class="empty">Abhi koi month nahi — upar <b>Create Month</b> dabakar pehla month banayein, us ka card yahan neeche ban jayega.</div></div>'}`+navHTML();return}
  selMonth=monOpen;purMonth=monOpen;
@@ -3752,4 +3759,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 00:02 PKT -->
+<!-- Household Financial Admin update 2026-12-31 00:12 PKT -->
