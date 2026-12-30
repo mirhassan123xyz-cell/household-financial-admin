@@ -2714,8 +2714,8 @@ function headCardHTML(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.r
   <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
   <div class="small muted">${h.monthId?mName(h.monthId):"Monthly"}${inner?" • Estimate • Expenses":" • Andar "+kids+" Card"+(kids===1?"":"s")} • ${esc(h.date||"")}</div></div>
   <span style="font-size:24px;color:var(--gold2)">›</span></div>
-  <div class="vipexp"><div class="l">REMAINING AMOUNT</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div>
-  <div class="sub">Expenses Amount: <b>${rs(ex)}</b></div></div>
+  <div class="vipexp"><div class="l">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div>
+  <div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div>
   <div class="headmini"><div><div class="l">Estimate Amount</div><div class="v">${rs(est)}</div></div>
   <div><div class="l">Transfer Amount</div><div class="v" style="color:#f0d48a">${rs(tr)}</div></div>
   <div><div class="l">Expenses Amount</div><div class="v">${rs(ex)}</div></div>
@@ -2724,6 +2724,8 @@ function headCardHTML(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.r
  <div class="row"><div class="ico" style="width:52px;height:52px;font-size:26px">${esc(h.icon||"🏷️")}</div>
  <div class="grow"><div class="hname">${esc(h.name)}</div>
  <div class="small muted">${h.subheads.length} Sub-Heads • ${esc(h.date||"")}</div></div><span style="font-size:22px;color:var(--gold)">›</span></div>
+ <div class="vipexp"><div class="l">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div>
+ <div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses: <b>${rs(ex)}</b></div></div>
  <div class="headmini"><div><div class="l">Estimated Amount</div><div class="v">${rs(est)}</div></div>
  <div><div class="l">Transfer Amount</div><div class="v" style="color:#f0d48a">${rs(tr)}</div></div>
  <div><div class="l">Expenses</div><div class="v">${rs(ex)}</div></div>
@@ -2923,7 +2925,7 @@ function renderHeadDetail(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem
  <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
  <div class="hsub">${monthly?(h.monthId?mName(h.monthId):"Monthly")+(inner&&parent?" • "+esc(parent.name)+" ke andar":" • Andar "+kids.length+" Card"+(kids.length===1?"":"s")):h.subheads.length+" Sub-Heads"} • ${esc(h.date||"")}</div></div>
  <button class="editpill" aria-label="Head edit" title="Head edit" onclick="editHead('${h.id}')">✏️</button></div>
- ${monthly?`<div class="vipexp"><div class="l">REMAINING AMOUNT</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div><div class="sub">Expenses Amount: <b>${rs(ex)}</b></div></div>`:""}</div>
+ <div class="vipexp"><div class="l">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div><div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div></div>
  <div class="headblocks">${block(monthly?"Estimate Amount":"Estimated Amount",est)}${block("Transfer Amount ↑",tr,"gold")}
  ${block(monthly?"Expenses Amount":"Expenses",ex)}${block("Remaining Amount",rem,rem<0?"red":"gold","Transfer − Expenses")}</div>
  <div class="headprogress"><i style="width:${est>0?Math.min(100,Math.max(0,tr/est*100)):0}%"></i></div></div>`;
@@ -3092,6 +3094,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 21:13 PKT -->
-
-<!-- Household Financial Admin update 2026-12-30 21:15 PKT -->
+<!-- Household Financial Admin update 2026-12-30 21:23 PKT -->
