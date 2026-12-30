@@ -377,7 +377,7 @@ html{overflow-anchor:none}body{overflow-anchor:none}
 .trscroll .lpav{width:42px;height:42px;font-size:19px}
 .trscroll .lpcheck{width:22px;height:22px}
 .trscroll .lpmeta span{font-size:10px;padding:2px 7px}
-.trselbal{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;padding:11px 13px;border-radius:14px;background:#fff;border:1.5px solid #d9ae4e;box-shadow:0 7px 18px rgba(201,162,75,.25);font-size:12px;font-weight:850;color:#7a5c10}
+.trselbal{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;padding:9px 12px;border-radius:13px;background:rgba(255,255,255,.85);border:1px solid #e3d3a2;box-shadow:0 4px 12px rgba(201,162,75,.16);font-size:12px;font-weight:850;color:#7a5c10}
 .trselbal .sbname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy);font-size:13.5px;font-weight:950}
 .trselbal .sbbal{flex:none;text-align:right}
 .trselbal .sbbal i{display:block;font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:#97803f}
@@ -392,31 +392,67 @@ button.trpick{font:inherit;color:inherit}
 .trpick .lpcheck{opacity:0;transform:scale(.6);transition:opacity .18s ease,transform .18s ease}
 .trpick.sel .lpcheck{opacity:1;transform:scale(1)}
 .trpick:disabled{opacity:.42;filter:grayscale(.7);cursor:not-allowed;box-shadow:none}
-.trpage{padding:0;overflow:hidden;border:1.5px solid #e6cf8f}
-.trhead{display:flex;align-items:center;gap:11px;padding:15px 16px;background:radial-gradient(260px 120px at 112% -40%,rgba(201,162,75,.6),transparent 60%),linear-gradient(140deg,#0d2a57,#06152e);border-bottom:2px solid #c9a24b}
-.trhead .tric{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold2);background:rgba(201,162,75,.18);color:#f0d48a;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:950}
-.trhead h3{margin:0;color:#fff;font-size:19px;letter-spacing:.2px}
-.trbody{padding:14px}
-.trblock{border-radius:18px;padding:13px;border:1.5px solid}
-.trblock.from{background:linear-gradient(160deg,#fffaf0,#fdf3d8);border-color:#e6cf8f}
-.trblock.to{background:linear-gradient(160deg,#f4f8ff,#e7eefb);border-color:#c3d2ee}
-.trblock>label,.trblock .trlab{font-size:12px;font-weight:950;letter-spacing:1.6px;text-transform:uppercase;color:#8a6d1f;margin:0 0 7px}
+/* Transfer form khoobsurat + halka: saari lines patli (1px), naram
+   rang, chhotay circles aur balance circle ke neeche bahir. */
+.trpage{padding:0;overflow:hidden;border:1px solid #ecdcae;border-radius:22px;box-shadow:0 10px 26px rgba(8,26,56,.10)}
+.trhead{display:flex;align-items:center;gap:10px;padding:12px 15px;background:radial-gradient(260px 120px at 112% -40%,rgba(201,162,75,.5),transparent 60%),linear-gradient(140deg,#0d2a57,#06152e);border-bottom:1px solid rgba(240,212,138,.55)}
+.trhead .tric{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(240,212,138,.8);background:rgba(201,162,75,.16);color:#f0d48a;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:950}
+.trhead h3{margin:0;color:#fff;font-size:18px;letter-spacing:.2px}
+.trbody{padding:12px}
+.trblock{border-radius:18px;padding:11px 10px 9px;border:1px solid}
+.trblock.from{background:linear-gradient(165deg,#fffdf6,#fdf6e0);border-color:#ecdcb0}
+.trblock.to{background:linear-gradient(165deg,#fbfcff,#edf2fc);border-color:#d3def2}
+.trblock>label,.trblock .trlab{font-size:11px;font-weight:950;letter-spacing:1.2px;text-transform:uppercase;color:#8a6d1f;margin:0 2px 5px}
 .trblock.to>label,.trblock.to .trlab{color:#33507e}
 .trblock select{background:#fff;border-color:#d9c98f;font-weight:850;font-size:15px;box-shadow:0 5px 14px rgba(8,26,56,.07)}
 .trblock.to select{border-color:#b9cdee}
 .trblock select:disabled{opacity:.55}
 .trbal{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding:10px 13px;border-radius:13px;background:linear-gradient(140deg,#0d2a57,#06152e);color:#c7d2e6;font-size:12px;font-weight:850;letter-spacing:.4px}
 .trbal b{color:#f0d48a;font-size:16px;font-weight:950;white-space:nowrap}
-.trcardblock{margin-top:12px;padding-top:11px;border-top:1.5px dashed rgba(201,162,75,.55)}
-.trblock.to .trcardblock{border-top-color:rgba(51,80,126,.3)}
-.trarrow{display:flex;justify-content:center;margin:-9px 0;position:relative;z-index:2}
-.trarrow span{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f7e3a1,#c9a24b);border:2px solid #fff;color:#2a1e00;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:950;box-shadow:0 8px 18px rgba(201,162,75,.55)}
-.tramt{margin-top:14px}
-.tramt label{font-size:12px;font-weight:950;letter-spacing:1.6px;text-transform:uppercase;color:var(--navy);text-align:center}
-.tramt input{text-align:center;font-size:21px;font-weight:950;color:var(--navy);padding:14px;border:1.5px solid #d9c98f;background:#fffaf0;border-radius:16px}
-.trwarn{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff1f0;border:1px solid #f0c4bf;color:var(--red);font-size:12.5px;font-weight:850;text-align:center}
-.trbtn{width:100%;margin-top:13px;padding:15px;font-size:16px;font-weight:950;border-radius:16px}
-@media (prefers-reduced-motion:reduce){.trpick .lpcheck{transition:none}}
+.trcardblock{margin-top:9px;padding-top:9px;border-top:1px dashed rgba(201,162,75,.45)}
+.trblock.to .trcardblock{border-top-color:rgba(51,80,126,.25)}
+.trarrow{display:flex;justify-content:center;margin:-8px 0;position:relative;z-index:2}
+.trarrow span{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f7e3a1,#d9ae4e);border:1px solid #fff;color:#2a1e00;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:950;box-shadow:0 5px 12px rgba(201,162,75,.45)}
+.tramt{margin-top:12px}
+.tramt label{font-size:11px;font-weight:950;letter-spacing:1.2px;text-transform:uppercase;color:var(--navy);text-align:center}
+.tramt input{text-align:center;font-size:20px;font-weight:950;color:var(--navy);padding:11px;border:1px solid #e3d3a2;background:#fffdf6;border-radius:14px}
+.trwarn{margin:9px 0 0;padding:9px 11px;border-radius:12px;background:#fff1f0;border:1px solid #f0c4bf;color:var(--red);font-size:12.5px;font-weight:850;text-align:center}
+.trbtn{width:100%;margin-top:11px;padding:13px;font-size:15.5px;font-weight:950;border-radius:14px}
+/* Monthly Transfer gol circles: circle CHHOTA hai, us ke andar sirf
+   icon + naam hai, aur Balance / Available / Estimate price circle ke
+   NEECHE bahir likhi hai. Circle par click karke select hota hai
+   (From account, Monthly Card, us ke andar ke cards sab isi tarah).
+   Har row EK hi line mein hai: circles neeche dusri line mein nahi
+   girte, ungli se aage-peeche (left-right) scroll karke select karte
+   hain. Jo circles line mein fit ho jayein woh center mein rehte
+   hain, zyada hon to row shuru se scroll hoti hai aur agla circle
+   kinare se jhalakta hai. Lines patli (1px) aur rang naram hain. */
+.trcircles{position:relative;display:flex;flex-wrap:nowrap;justify-content:flex-start;justify-content:safe center;align-items:flex-start;gap:12px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-left:3px;scrollbar-width:none;padding:5px 3px 7px}
+.trcircles::-webkit-scrollbar{display:none}
+.trcirc{flex:0 0 auto;width:104px;scroll-snap-align:start;border:0;background:none;color:var(--navy);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;text-align:center;-webkit-tap-highlight-color:transparent}
+.trcirc .ccirc{position:relative;width:clamp(80px,22vw,92px);aspect-ratio:1;border-radius:50%;border:1px solid #e0cd96;background:radial-gradient(circle at 35% 26%,#fff,#fff8e6 80%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 5px;box-shadow:0 4px 11px rgba(8,26,56,.09),inset 0 1px 0 #fff;transition:transform .16s ease,box-shadow .16s ease}
+.trblock.to .trcirc .ccirc{border-color:#bccfee;background:radial-gradient(circle at 35% 26%,#fff,#eef3fd 80%)}
+.trcirc:active .ccirc{transform:scale(.96)}
+.trcirc .cicon{font-size:29px;line-height:1.12}
+.trcirc .cname{max-width:100%;font-size:12.5px;letter-spacing:-.2px;font-weight:950;line-height:1.16;color:var(--navy);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trcirc .cbelow{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.25;max-width:104px}
+.trcirc .clab{font-size:9px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#8a6d1f;text-align:center}
+.trblock.to .trcirc .clab{color:#33507e}
+.trcirc .cprice{font-size:13.5px;font-weight:950;color:#8a6d1f;white-space:nowrap;padding:2px 10px;border-radius:99px}
+.trblock.to .trcirc .cprice{color:#1d3a66}
+.trblock .trcirc.sel .ccirc{background:radial-gradient(circle at 35% 24%,#1c447e,#081a38 78%);border-color:rgba(201,162,75,.85);color:#fff;box-shadow:0 8px 18px rgba(8,26,56,.32)}
+.trcirc.sel .cname{color:#fff}
+.trcirc.sel .clab{color:#8a6d1f}
+.trblock.to .trcirc.sel .clab{color:#33507e}
+.trcirc.sel .cprice{background:linear-gradient(135deg,#f7e3a1,#e3c26a);color:#4a3800;box-shadow:0 3px 8px rgba(201,162,75,.4)}
+.trblock.to .trcirc.sel .cprice{color:#4a3800}
+.trcirc .ccheck{position:absolute;top:-1px;right:1px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:950;color:#fff;background:linear-gradient(140deg,#2e9e57,#1d7a3a);box-shadow:0 3px 8px rgba(29,122,58,.4);opacity:0;transform:scale(.6);transition:opacity .16s ease,transform .16s ease}
+.trcirc.sel .ccheck{opacity:1;transform:scale(1)}
+.trcirc:disabled{opacity:.42;filter:grayscale(.7);cursor:not-allowed}
+.trcirc:disabled .ccirc{box-shadow:none}
+.trcirc:focus-visible{outline:none}
+.trcirc:focus-visible .ccirc{outline:2px solid rgba(201,162,75,.7);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.trpick .lpcheck,.trcirc .ccheck,.trcirc .ccirc{transition:none}.trcirc:active .ccirc{transform:none}}
 .histcard{padding:0;overflow:hidden}
 .histhead{display:flex;align-items:center;gap:9px;padding:12px 13px 10px}
 .histhead h3{margin:0;font-size:15px}
@@ -561,7 +597,7 @@ const save=()=>{if(typeof role!=="undefined"&&role==="user")return false;
  try{localStorage.setItem("hfm_zero_20261229","1")}catch(e){}
  if(!ok)showMsg("Storage full hai — photo chhoti rakhein aur Settings se Backup download kar lein.");
  return ok};
-let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTab="head",meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTab="head",selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null;
+let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTab="head",meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTab="head",selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null;
 const userById=id=>S.users.find(u=>u.id===id);
 const monthObj=id=>S.months.find(m=>m.id===id);
 const paysOf=(mid,uid2)=>S.payments.filter(p=>p.month===mid&&(!uid2||p.userId===uid2));
@@ -1383,7 +1419,7 @@ function captureTr(){const a=document.getElementById("trAmt");if(a)trAmtVal=a.va
 function monStripSet(x){captureInc();captureTr();
  if(monStrip!==x){monStrip=x;monFormOpen=false}
  incOpen=monStrip==="income"&&monFormOpen;
- if(monStrip==="transfer"&&(!trMonth||!monthObj(trMonth)))trMonth=selMonth;render()}
+ if(monStrip==="transfer")trMonth=selMonth;render()}
 function monFormToggle(){captureInc();captureTr();monFormOpen=!monFormOpen;
  incOpen=monStrip==="income"&&monFormOpen;render()}
 function monArrowHTML(closed){if(!monStrip)return"";
@@ -1392,65 +1428,87 @@ function monArrowHTML(closed){if(!monStrip)return"";
   :(isInc?"Income":"Transfer")+" Form "+(monFormOpen?"Band Karein":"Kholein");
  const btn=`<button class="formarrow ${monFormOpen?"open":""}" aria-expanded="${monFormOpen}" aria-label="${label}" onclick="monFormToggle()"><span class="facirc"><span class="chev">▾</span></span>${label}</button>`;
  return `<div class="arrowrow"><div class="ahalf">${isInc?btn:""}</div><div class="ahalf">${isInc?"":btn}</div></div>`}
-function trSetMonth(m){captureTr();trMonth=m;trCard=null;render()}
-const innerCardsOfMonth=mid=>monthCardsOf(mid).flatMap(p=>childCardsOf(p.id).map(c=>({card:c,parent:p})));
-/* Monthly Transfer form = Monthly Management Transfer form jaisa hi:
-   From account select + samne balance, Liability select ho to neeche
-   scroll cards + select card ka Available Balance, To mein Month select
-   + samne Available Balance, neeche us month ke cards scroll mein,
-   card select par Available Balance, aakhir mein Amount.
-   Hisaab Monthly wala hi hai: amount Month ke inner card (maslan Rashan)
-   mein jata hai aur sirf ek dafa minus hota hai. */
+/* Monthly Transfer form gol circles mein hai: har circle mein naam upar
+   aur price/balance neeche. Form mein sirf DO linein hain — pehli line
+   Transfer From ke account circles (Cash/Bank/Saving/Liabilities —
+   neeche mojood balance), doosri line Transfer To mein Head ke Monthly
+   block ke Monthly Card circles (upar select kiye hue month ke cards).
+   Har line ek hi row mein hai, ungli se aage-peeche scroll karke select
+   karte hain. Jab kisi Monthly Card par click karein to us ke andar
+   bane hue cards (maslan Rashan) teesri line mein show hote hain, naam
+   ke neeche Estimate price likhi hoti hai; click na karein to teesri
+   line show nahi hoti, aur usi card par dobara click karne se line
+   band ho jati hai. Isi tarah From mein Liabilities click ho to us ke
+   card circles ki line banti hai. Card circle select karke neeche
+   Amount likhein to amount usi card mein transfer ho jata hai.
+   Hisaab Monthly wala hi hai: amount Monthly Card ke inner card mein
+   jata hai aur sirf ek dafa minus hota hai. */
+function monTrParentChange(id){captureTr();trParent=trParent===id?null:(id||null);trCard=null;render()}
 function monTrPickLiab(id){trLiab=id;
- document.querySelectorAll("[data-mliab]").forEach(el=>el.classList.toggle("sel",el.dataset.mliab===id));
+ document.querySelectorAll("[data-mliab]").forEach(el=>{const on=el.dataset.mliab===id;
+  el.classList.toggle("sel",on);el.setAttribute("aria-pressed",on)});
  updTrPreview()}
 function monTrPickCard(id){trCard=id;
- document.querySelectorAll("[data-mcard]").forEach(el=>el.classList.toggle("sel",el.dataset.mcard===id));
+ document.querySelectorAll("[data-mcard]").forEach(el=>{const on=el.dataset.mcard===id;
+  el.classList.toggle("sel",on);el.setAttribute("aria-pressed",on)});
  updTrPreview()}
-function monTrFromChange(a){captureTr();trFrom=a;updTrPreview()}
+function monTrFromChange(a){captureTr();trFrom=a;render();updTrPreview()}
 function transferPanelHTML(closed){ensureFields();
  const b=selMonth&&!closed?manageMonthBalances(selMonth):finishBal(zeroBal());
- if(!trMonth||!monthObj(trMonth))trMonth=selMonth;
- const inners=trMonth?innerCardsOfMonth(trMonth):[];
+ /* To mein alag Month line nahi — upar select kiya hua month hi target
+    hai, usi month ke Monthly Cards ek line mein show hote hain. */
+ trMonth=selMonth;
+ const parents=trMonth?monthCardsOf(trMonth):[];
+ if(trParent&&!parents.some(p=>p.id===trParent)){trParent=null;trCard=null}
+ /* Monthly Card khud select nahi hota — andar ke cards ki line sirf
+    tab banti hai jab user Monthly Card par click kare. */
+ const selParent=trParent?parents.find(p=>p.id===trParent):null;
+ const inners=selParent?childCardsOf(selParent.id).map(c=>({card:c,parent:selParent})):[];
  if(trCard&&!inners.some(x=>x.card.id===trCard))trCard=null;
  const liabs=liabOpenList().slice().sort((x,y)=>liabAvail(y)-liabAvail(x));
  if(trLiab&&!liabs.some(l=>l.id===trLiab))trLiab=null;
  const fromLiab=trFrom==="liabilities";
  const selLiab=fromLiab&&trLiab?liabById(trLiab):null;
  const selCard=trCard?inners.find(x=>x.card.id===trCard):null;
- const monthAvail=inners.reduce((a,x)=>a+headRemaining(x.card),0);
- const multiParent=new Set(inners.map(x=>x.parent.id)).size>1;
- const liabCard=l=>{const av=liabAvail(l);return `<button type="button" class="liabpick trpick ${l.id===trLiab?"sel":""}" data-mliab="${l.id}" ${av>0?`onclick="monTrPickLiab('${l.id}')"`:"disabled"}>
-  <span class="lpav">🤝</span><span class="lpinfo"><span class="lpname">${esc(l.lender)}</span>
-  <span class="lpmeta"><span><i>Available Balance</i> ${rs(av)}</span></span></span>
-  <span class="lpcheck">✓</span></button>`};
- const innerCard=({card:c,parent:p})=>`<button type="button" class="liabpick trpick ${c.id===trCard?"sel":""}" data-mcard="${c.id}" onclick="monTrPickCard('${c.id}')">
-  <span class="lpav">${esc(c.icon||"🪪")}</span><span class="lpinfo"><span class="lpname">${esc(c.name)}</span>
-  <span class="lpmeta"><span><i>Available Balance</i> ${rs(headRemaining(c))}</span>${multiParent?`<span>${esc(p.name)}</span>`:""}</span></span>
-  <span class="lpcheck">✓</span></button>`;
+ /* To ke Monthly Card ke neeche Available nahi — us ke andar bane
+    cards ka TOTAL Estimated Balance show hota hai (sab inner cards ke
+    Estimate jama karke). */ const parentEstOf=par=>childCardsOf(par.id).reduce((a,c)=>a+headEstimated(c),0);
+ /* Chhota gol circle: andar icon + naam, balance/price circle ke
+    neeche bahir. */
+ const circ=(attrs,icon,name,lab,price,sel,dis)=>`<button type="button" class="trcirc ${sel?"sel":""}" aria-pressed="${!!sel}" ${attrs} ${dis?"disabled":""}>
+  <span class="ccirc"><span class="ccheck">✓</span><span class="cicon">${icon}</span><span class="cname">${esc(name)}</span></span>
+  <span class="cbelow"><span class="clab">${lab}</span><span class="cprice">${price}</span></span></button>`;
+ const fromCircs=[["cash","💵","Cash","Balance",b.cash],["bank","🏦","Bank","Balance",b.bank],
+  ["saving","🐷","Saving","Balance",b.saving],["liabilities","🤝","Liabilities","Available",liabAvailTotal()]]
+  .map(([a,ic,nm,lab,amt])=>circ(`onclick="monTrFromChange('${a}')"`,ic,nm,lab,rs(amt),trFrom===a)).join("");
+ const liabCard=l=>{const av=liabAvail(l);
+  return circ(`data-mliab="${l.id}" ${av>0?`onclick="monTrPickLiab('${l.id}')"`:""}`,"🤝",l.lender,"Available",rs(av),l.id===trLiab,!(av>0))};
+ /* Monthly Card ke andar ke cards: naam upar, Estimate price neeche. */
+ const innerCard=({card:c})=>circ(`data-mcard="${c.id}" onclick="monTrPickCard('${c.id}')"`,
+  esc(c.icon||"🪪"),c.name,"Estimate",rs(headEstimated(c)),c.id===trCard);
  const selBal=(name,amt)=>`<span class="sbname">${esc(name)}</span><span class="sbbal"><i>Available Balance</i><b>${rs(amt)}</b></span>`;
  return `<div class="card trpage">
  <div class="trhead"><span class="tric">⇄</span><h3>Transfer</h3></div>
  <div class="trbody">
- <div class="trblock from"><label for="mtrFrom">From</label>
- <div class="trselrow"><select id="mtrFrom" onchange="monTrFromChange(this.value)">${accOptions(trFrom,true)}</select>
- <div class="tramtbox" id="mtrFromBal"><span>${fromLiab?"Available Balance":"Balance"}</span><b>${rs(fromLiab?liabAvailTotal():b[trFrom])}</b></div></div>
- <div id="mtrFromLiabWrap" class="trcardblock" style="display:${fromLiab?"block":"none"}">
- <div class="trlab">Card</div>
- ${liabs.length?`<div class="trscroll">${liabs.map(liabCard).join("")}</div>
+ <div class="trblock from"><div class="trlab">From — Account Select Karein</div>
+ <div class="trcircles">${fromCircs}</div>
+ ${fromLiab?`<div class="trcardblock">
+ <div class="trlab">Liability Card Select Karein</div>
+ ${liabs.length?`<div class="trcircles">${liabs.map(liabCard).join("")}</div>
  <div class="trselbal" id="mtrFromCardBal" style="display:${selLiab?"flex":"none"}">${selLiab?selBal(selLiab.lender,liabAvail(selLiab)):""}</div>`:'<div class="empty">Koi card nahi.</div>'}
- </div></div>
+ </div>`:""}</div>
  <div class="trarrow"><span>↓</span></div>
- <div class="trblock to"><label for="mtrMonth">To — Month</label>
- <div class="trselrow"><select id="mtrMonth" onchange="trSetMonth(this.value)">${S.months.length?S.months.slice().sort((a,b2)=>a.id<b2.id?1:-1).map(x=>`<option value="${x.id}" ${x.id===trMonth?"selected":""}>${mName(x.id)}${x.closed?" 🔒 Closed":""}</option>`).join(""):'<option value="">Koi month nahi</option>'}</select>
- <div class="tramtbox" id="mtrMonthBal"><span>Available Balance</span><b>${rs(monthAvail)}</b></div></div>
- <div class="trcardblock">
- <div class="trlab">Card</div>
- ${inners.length?`<div class="trscroll">${inners.map(innerCard).join("")}</div>
+ <div class="trblock to"><div class="trlab">To — Monthly Card Select Karein</div>
+ ${parents.length?`<div class="trcircles">${parents.map(par=>circ(`onclick="monTrParentChange('${par.id}')"`,
+   esc(par.icon||"🪪"),par.name,"Estimated<br>Balance",rs(parentEstOf(par)),par.id===trParent)).join("")}</div>`
+  :`<div class="empty">${trMonth?mName(trMonth):"Is month"} ka abhi koi Monthly Card nahi. Head &gt; Monthly mein pehle Monthly Card banayein, phir us ke andar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
+ ${selParent?`<div class="trcardblock">
+ <div class="trlab">Card Select Karein — Neeche Estimate Price Hai</div>
+ ${inners.length?`<div class="trcircles">${inners.map(innerCard).join("")}</div>
  <div class="trselbal" id="mtrCardBal" style="display:${selCard?"flex":"none"}">${selCard?selBal(selCard.card.name,headRemaining(selCard.card)):""}</div>`
- :`<div class="empty">${trMonth?mName(trMonth):"Is month"} ke andar abhi koi card nahi. Head &gt; Monthly mein month card kholein aur upar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
- </div></div>
- <div class="tramt"><label for="trAmt">Amount (Rs)</label>
+ :`<div class="empty">"${esc(selParent.name)}" ke andar abhi koi card nahi. Head &gt; Monthly mein ye card kholein aur upar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
+ </div>`:""}</div>
+ <div class="tramt"><label for="trAmt">Amount Likhein (Rs)</label>
  <input id="trAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0" value="${esc(trAmtVal)}" oninput="updTrPreview()"></div>
  <p class="trwarn" id="trPreview" style="display:none"></p>
  <button class="btn gold trbtn" ${closed||!selMonth?"disabled":""} onclick="doMonTransfer()">⇄ Transfer Karein</button>
@@ -1459,15 +1517,8 @@ function transferPanelHTML(closed){ensureFields();
 function updTrPreview(){captureTr();
  const amt=+trAmtVal||0,fromLiab=trFrom==="liabilities";
  const b=selMonth?manageMonthBalances(selMonth):zeroBal();
- const balHTML=(label,amt2)=>"<span>"+label+"</span><b>"+rs(amt2)+"</b>";
  const selBalHTML=(name,amt2)=>'<span class="sbname">'+esc(name)+'</span><span class="sbbal"><i>Available Balance</i><b>'+rs(amt2)+"</b></span>";
- /* Select ke samne amount: Liability select ho to total Available Balance,
-    warna us account ka Balance. */
- const fromBal=document.getElementById("mtrFromBal");
- if(fromBal)fromBal.innerHTML=fromLiab?balHTML("Available Balance",liabAvailTotal()):balHTML("Balance",b[trFrom]||0);
- const wrap=document.getElementById("mtrFromLiabWrap");
- if(wrap)wrap.style.display=fromLiab?"block":"none";
- /* Scroll cards mein se select card ka Available Balance neeche saaf show */
+ /* Gol circles mein se select card ka Available Balance neeche saaf show */
  const selLiab=fromLiab&&trLiab?liabById(trLiab):null;
  const fromCardBal=document.getElementById("mtrFromCardBal");
  if(fromCardBal){fromCardBal.style.display=selLiab?"flex":"none";
@@ -1484,17 +1535,19 @@ function updTrPreview(){captureTr();
 function doMonTransfer(){ensureFields();captureTr();
  if(!selMonth)return showMsg("Pehle month create/select karein.");
  if(isClosedMonth(selMonth))return showMsg("Ye month close hai — transfer nahi ho sakta.");
- if(!trMonth||!monthObj(trMonth))return showMsg("To mein Month select karein.");
- if(isClosedMonth(trMonth))return showMsg(mName(trMonth)+" close hai — is month ke card mein transfer nahi ho sakta.");
+ trMonth=selMonth;
+ const parent=S.heads.find(h=>h.id===trParent);
+ if(!parent||parent.scope!=="monthly"||parent.parentId||parent.monthId!==trMonth)
+  return showMsg("To mein Monthly Card ke circle par click karein — us ke andar ke cards teesri line mein show ho jayenge.");
  const head=S.heads.find(h=>h.id===trCard);
- if(!head||head.scope!=="monthly"||!head.parentId||head.monthId!==trMonth)
-  return showMsg("To mein card select karein — Month select karke neeche scroll cards mein se card select karein, phir transfer hoga. Card na ho to pehle Head > Monthly mein "+mName(trMonth)+" card ke andar Rashan jaisa card banayein.");
+ if(!head||head.scope!=="monthly"||head.parentId!==parent.id||head.monthId!==trMonth)
+  return showMsg("Monthly Card select ho gaya hai — ab neeche us ke andar ke gol circles mein se card select karein, phir transfer hoga. Card na ho to pehle Head > Monthly mein \""+parent.name+"\" kholein aur + Create Card se Rashan jaisa card banayein.");
  const amt=+trAmtVal||0;
  if(!(amt>0))return showMsg("Amount likhein.");
  const date=today().slice(0,7)===selMonth?today():selMonth+"-01",transferId=uid(),expId=uid();
  let liab=null;
  if(trFrom==="liabilities"){liab=trLiab?liabById(trLiab):null;
-  if(!liab||liabClosed(liab))return showMsg("Pehle From mein Liability card select karein — scroll cards mein se jis card mein Available Balance ho, woh card select karein, phir transfer hoga.");
+  if(!liab||liabClosed(liab))return showMsg("Pehle From mein Liability card select karein — gol circles mein se jis card mein Available Balance ho, woh card select karein, phir transfer hoga.");
   if(amt>liabAvail(liab))return showMsg("Liability card ("+liab.lender+") mein sirf "+rs(liabAvail(liab))+" mojood hai — "+rs(amt)+" transfer nahi ho sakta. Transfer nahi hua.");
   if(!Array.isArray(liab.borrowTranches))liab.borrowTranches=[];
   liab.borrowTranches.push({id:uid(),expenseId:expId,amount:amt,account:"cash",scope:"manage",date,fromAvail:true})}
@@ -1509,7 +1562,7 @@ function doMonTransfer(){ensureFields();captureTr();
     foran nazar aaye — upar wale arrow se hide hoga. Selection clear,
     taake agla transfer naye card select karke ho. */
  trAmtVal="";trLiab=null;trCard=null;monStrip="transfer";monFormOpen=true;save();render();
- showMsg("Transfer ho gaya — "+rs(amt)+" "+(liab?"Liabilities ("+liab.lender+")":cap(trFrom))+" se \""+head.name+"\" card ("+mName(trMonth)+") mein chala gaya. Neeche Transfer History mein ye entry aa gayi hai. Card par Transfer Amount "+rs(headTransferTotal(head))+" aur Remaining "+rs(headRemaining(head))+" show ho raha hai.")}
+ showMsg("Transfer ho gaya — "+rs(amt)+" "+(liab?"Liabilities ("+liab.lender+")":cap(trFrom))+" se \""+head.name+"\" card (\""+parent.name+"\" ke andar • "+mName(trMonth)+") mein chala gaya. Neeche Transfer History mein ye entry aa gayi hai. Card par Transfer Amount "+rs(headTransferTotal(head))+" aur Remaining "+rs(headRemaining(head))+" show ho raha hai.")}
 function receiptMemberGroups(items){
  const map=new Map();
  items.forEach(p=>{const k=p.userId||p.assetId||payName(p);
@@ -3023,13 +3076,20 @@ function changeClosePw(){if($("#curPw").value!==(S.closePw||"1234"))return showM
 /* ---------- SHELL ---------- */
 function navHTML(){let items=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["manage","🎛️","Monthly"],["purchasing","🛒","Purchasing"]];if(role==="user"){const a=currentAccess();items=items.filter(i=>a.includes(i[0]==="purchasing"?"manage":i[0]))}
  return drawerHTML()+`<nav>${items.map(i=>`<button class="${((mod===i[0]&&!(i[0]==="manage"&&manageTab==="purchasing"))||(i[0]==="purchasing"&&mod==="manage"&&manageTab==="purchasing"))?"sel":""}" onclick="goMod('${i[0]}')"><b>${i[1]}</b>${i[2]}</button>`).join("")}<button onclick="toggleDrawer(true)"><b>☰</b>Modules</button></nav>`}
+/* Transfer ki ek-line wali circle rows mein select circle nazar aata
+   rahe: render ke baad har row ko sirf andar hi andar scroll karke
+   select circle darmiyan mein le aao (page upar-neeche nahi hilta). */
+function scrollTrSelected(){document.querySelectorAll(".trcircles").forEach(row=>{
+ const sel=row.querySelector(".trcirc.sel");
+ if(!sel||row.scrollWidth<=row.clientWidth+1)return;
+ row.scrollLeft=Math.max(0,sel.offsetLeft-(row.clientWidth-sel.offsetWidth)/2)})}
 function render(){closeModal();role="admin";view="admin";const keepY=window.scrollY||0,toTop=navTop;navTop=false;
  ({dashboard:renderDashboard,users:renderUsers,manage:renderManage,income:renderManage,inventory:renderInventory,purchasing:renderManage,expenses:renderMonthlyExpenses,finance:renderFinance,yearly:renderYearly,savings:renderSavings,reports:renderReports,history:renderHistory,settings:renderSettings}[mod]||renderDashboard)();
- applyViewOnly(document);window.scrollTo(0,toTop?0:keepY)}
+ applyViewOnly(document);window.scrollTo(0,toTop?0:keepY);scrollTrSelected()}
 ensureFields();render();
 /* Page band/background hone par bhi data foran save ho jaye. */
 window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 20:29 PKT -->
+<!-- Household Financial Admin update 2026-12-30 21:13 PKT -->
