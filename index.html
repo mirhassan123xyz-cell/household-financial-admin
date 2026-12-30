@@ -247,8 +247,22 @@ img{max-width:100%}
 /* Liabilities professional one-block card + Manage Add Income panel */
 .liabtot{margin-top:14px}.liabtot .l{font-size:10.5px;font-weight:850;letter-spacing:.08em;color:#e9d9ae}
 .liabtot .v{font-size:27px;font-weight:900;line-height:1.15}.liabtot .v span{color:#f0d48a}
-.liabprog{height:7px;border-radius:99px;background:rgba(255,255,255,.16);margin:9px 0 6px;overflow:hidden}
-.liabprog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c9a24b,#f7e3a1)}
+.liabprog{height:9px;border-radius:99px;background:rgba(255,255,255,.14);margin:11px 0 7px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.liabprog i{display:block;height:100%;min-width:0;border-radius:99px;background:linear-gradient(90deg,#b98a2e,#e8c766 55%,#f7e3a1);box-shadow:0 0 10px rgba(240,212,138,.55);transition:width .55s ease}
+.liabprog.full i{background:linear-gradient(90deg,#c9a24b,#f0d48a 45%,#7fd79a)}
+/* Liability selector: khoobsurat gold card (pehle chhota peela card ajeeb lagta tha) */
+.liabpick{position:relative;flex:1 1 205px;min-width:min(205px,100%);display:flex;align-items:center;gap:11px;text-align:left;background:#fff;border:1.5px solid #ead9a8;border-radius:19px;padding:11px 13px;cursor:pointer;box-shadow:0 7px 18px rgba(8,26,56,.08);overflow:hidden}
+.liabpick:before{content:"";position:absolute;inset:0;background:radial-gradient(150px 80px at 108% -30%,rgba(240,212,138,.55),transparent 65%);pointer-events:none}
+.liabpick.sel{background:linear-gradient(135deg,#fff9e8,#fdf0c4 58%,#f9e2a0);border-color:#d9ae4e;box-shadow:0 10px 24px rgba(201,162,75,.32),inset 0 1px 0 #fff}
+.liabpick .lpav{position:relative;flex:none;width:47px;height:47px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:radial-gradient(circle at 35% 28%,#1c447e,#081a38 72%);border:2px solid var(--gold2);box-shadow:0 5px 13px rgba(8,26,56,.3)}
+.liabpick .lpinfo{position:relative;flex:1;min-width:0}
+.liabpick .lpname{display:block;font-size:14.5px;font-weight:950;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.liabpick .lpmeta{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.liabpick .lpmeta span{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:850;color:#5c4a12;background:rgba(255,255,255,.72);border:1px solid rgba(217,174,78,.5);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.liabpick .lpmeta i{font-style:normal;font-weight:750;color:#97803f}
+.liabpick .lpmeta .due{color:var(--red)}
+.liabpick .lpmeta .closed{color:#1d7a3a}
+.liabpick .lpcheck{position:relative;flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:950;color:#fff;background:linear-gradient(140deg,#2e9e57,#1d7a3a);box-shadow:0 4px 10px rgba(29,122,58,.35)}
 .liabone{margin-top:13px;border-top:1px solid rgba(240,212,138,.35);border-bottom:1px solid rgba(240,212,138,.35)}
 .liabgrid{display:grid;grid-template-columns:1fr 1fr}
 .liabcell{display:flex;gap:9px;align-items:flex-start;padding:11px 8px 11px 2px;min-width:0;border-bottom:1px solid rgba(255,255,255,.13)}
@@ -267,12 +281,25 @@ img{max-width:100%}
 .liabtot .liabavailmini .l{font-size:9px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#e9d9ae;line-height:1.25}
 .liabtot .liabavailmini .v{font-size:clamp(13px,4.2vw,16px);font-weight:900;color:#f0d48a;white-space:nowrap;line-height:1.2;margin-top:1px}
 .liabgrid .liabcell:nth-child(n+3){border-bottom:0}
-.liabcompletebtn{width:100%;border:0;border-radius:16px;padding:16px 14px;font:inherit;cursor:pointer;margin-top:14px;color:#12351f;background:linear-gradient(135deg,#ffe9a8,#f0c75e 45%,#7fd08a);box-shadow:0 10px 24px rgba(46,125,50,.28),inset 0 1px 0 rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
-.liabcompletebtn .ic{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.65);box-shadow:inset 0 0 0 1.5px rgba(18,53,31,.18)}
-.liabcompletebtn b{display:block;font-size:16.5px;font-weight:950;line-height:1.2}
-.liabcompletebtn span{display:block;font-size:11.5px;font-weight:750;color:#2c5a38;margin-top:2px;line-height:1.35}
-.liabclosedbanner{margin-top:14px;border:1px solid #bfe3c6;background:#eefaf0;color:#1d5c2e;border-radius:16px;padding:14px;text-align:center;font-weight:900}
-.liabclosedbanner span{display:block;font-size:11.5px;font-weight:750;color:#3d7a4c;margin-top:3px}
+.liabcompletebtn{width:100%;border:0;border-radius:999px;padding:15px 18px;font:inherit;font-size:16px;font-weight:950;letter-spacing:.01em;cursor:pointer;margin-top:14px;color:#fff;background:linear-gradient(135deg,#2e9e57,#1d7a3a 55%,#14632e);box-shadow:0 12px 26px rgba(29,122,58,.35),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;transition:transform .15s ease,box-shadow .15s ease}
+.liabcompletebtn:active{transform:scale(.98);box-shadow:0 6px 16px rgba(29,122,58,.3),inset 0 1px 0 rgba(255,255,255,.45)}
+.liabcompletebtn .ic{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:950;color:#14632e;background:linear-gradient(140deg,#ffe9a8,#f0c75e);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.liabclosedbanner{margin-top:14px;border:1px solid #bfe3c6;background:linear-gradient(135deg,#eefaf0,#e2f5e6);color:#1d5c2e;border-radius:999px;padding:13px 16px;text-align:center;font-weight:950;font-size:15px}
+.rcpt{border:1px solid #ecdfc0;border-radius:15px;background:linear-gradient(180deg,#fffdf7,#fff);box-shadow:0 3px 10px rgba(8,26,56,.06);margin-bottom:9px;overflow:hidden}
+.rcptline{width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.rcptline:active{background:#fdf6e0}
+.rcpt .ric{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:radial-gradient(circle at 35% 30%,#fff3cf,#f3dfa4);border:1.5px solid #e3c878;box-shadow:0 3px 8px rgba(201,162,75,.3)}
+.rcpt .rt{flex:1;min-width:0;font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcpt .rt small{display:block;font-size:11px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.rcpt .ramt{flex:none;font-size:14px;font-weight:950;white-space:nowrap}
+.rcpt .ramt.neg{color:var(--red)}.rcpt .ramt.pos{color:#1d7a3a}
+.rcpt .chev{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:950;color:#8a6d1f;background:#fdf3d7;transition:transform .2s ease}
+.rcpt.open .chev{transform:rotate(180deg)}
+.rcptdetail{display:none;border-top:1.5px dashed #ecdfc0;background:#fffdf7;padding:10px 14px 12px}
+.rcpt.open .rcptdetail{display:block}
+.rcptdetail .drow{display:flex;justify-content:space-between;gap:14px;padding:5px 0;font-size:12.5px}
+.rcptdetail .drow span{color:var(--mute);font-weight:700;flex:none}
+.rcptdetail .drow b{text-align:right;font-weight:900;overflow-wrap:anywhere}
 .liabdel{width:100%;border:1px solid rgba(255,138,128,.55);background:rgba(183,28,28,.28);color:#ff9d94;border-radius:14px;padding:12px;font:inherit;font-weight:900;cursor:pointer;margin-top:2px}
 .incpanel{border:1px solid #ecd9a4;background:linear-gradient(180deg,#fffdf6,#fff)}
 .incpanel .tabs{margin-bottom:10px}
@@ -341,6 +368,59 @@ html{overflow-anchor:none}body{overflow-anchor:none}
 .fromrow button span{display:block;font-size:11px;color:var(--mute);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fromrow button.sel{background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;border-color:#0d2a57;box-shadow:0 8px 18px rgba(8,26,56,.25)}
 .fromrow button.sel span{color:#f0d48a}
+/* Transfer page: From/Head select ke samne amount, neeche scroll cards,
+   select card ka Available Balance alag saaf bar mein, aakhir mein Amount */
+.trpickgrid{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 2px}
+.trselrow{display:flex;gap:8px;align-items:stretch}
+.trselrow select{flex:1 1 auto;min-width:0;width:auto}
+.tramtbox{flex:0 0 auto;min-width:112px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:1px;padding:7px 12px;border-radius:14px;background:linear-gradient(140deg,#0d2a57,#06152e);border:1.5px solid #c9a24b;color:#c7d2e6;font-size:9.5px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;text-align:right}
+.tramtbox b{color:#f0d48a;font-size:16px;font-weight:950;letter-spacing:0;text-transform:none;white-space:nowrap;line-height:1.15}
+.trscroll{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;padding:5px 2px 11px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.trscroll::-webkit-scrollbar{display:none}
+.trscroll .trpick{flex:0 0 min(86%,242px);min-width:0;scroll-snap-align:start}
+.trscroll .lpav{width:42px;height:42px;font-size:19px}
+.trscroll .lpcheck{width:22px;height:22px}
+.trscroll .lpmeta span{font-size:10px;padding:2px 7px}
+.trselbal{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;padding:11px 13px;border-radius:14px;background:#fff;border:1.5px solid #d9ae4e;box-shadow:0 7px 18px rgba(201,162,75,.25);font-size:12px;font-weight:850;color:#7a5c10}
+.trselbal .sbname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy);font-size:13.5px;font-weight:950}
+.trselbal .sbbal{flex:none;text-align:right}
+.trselbal .sbbal i{display:block;font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:#97803f}
+.trselbal .sbbal b{color:var(--navy);font-size:16px;font-weight:950;white-space:nowrap}
+.trblock.to .trselbal{border-color:#9db8e4;box-shadow:0 7px 18px rgba(51,80,126,.16);color:#33507e}
+.trblock.to .trselbal .sbbal i{color:#5b76a3}
+label.trradiocard{cursor:pointer}
+.trradiocard input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.trradiocard:has(input:checked){background:linear-gradient(135deg,#fff9e8,#fdf0c4 58%,#f9e2a0);border-color:#d9ae4e;box-shadow:0 10px 24px rgba(201,162,75,.32),inset 0 1px 0 #fff}
+.trradiocard:has(input:checked) .lpcheck{opacity:1;transform:scale(1)}
+button.trpick{font:inherit;color:inherit}
+.trpick .lpcheck{opacity:0;transform:scale(.6);transition:opacity .18s ease,transform .18s ease}
+.trpick.sel .lpcheck{opacity:1;transform:scale(1)}
+.trpick:disabled{opacity:.42;filter:grayscale(.7);cursor:not-allowed;box-shadow:none}
+.trpage{padding:0;overflow:hidden;border:1.5px solid #e6cf8f}
+.trhead{display:flex;align-items:center;gap:11px;padding:15px 16px;background:radial-gradient(260px 120px at 112% -40%,rgba(201,162,75,.6),transparent 60%),linear-gradient(140deg,#0d2a57,#06152e);border-bottom:2px solid #c9a24b}
+.trhead .tric{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold2);background:rgba(201,162,75,.18);color:#f0d48a;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:950}
+.trhead h3{margin:0;color:#fff;font-size:19px;letter-spacing:.2px}
+.trbody{padding:14px}
+.trblock{border-radius:18px;padding:13px;border:1.5px solid}
+.trblock.from{background:linear-gradient(160deg,#fffaf0,#fdf3d8);border-color:#e6cf8f}
+.trblock.to{background:linear-gradient(160deg,#f4f8ff,#e7eefb);border-color:#c3d2ee}
+.trblock>label,.trblock .trlab{font-size:12px;font-weight:950;letter-spacing:1.6px;text-transform:uppercase;color:#8a6d1f;margin:0 0 7px}
+.trblock.to>label,.trblock.to .trlab{color:#33507e}
+.trblock select{background:#fff;border-color:#d9c98f;font-weight:850;font-size:15px;box-shadow:0 5px 14px rgba(8,26,56,.07)}
+.trblock.to select{border-color:#b9cdee}
+.trblock select:disabled{opacity:.55}
+.trbal{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding:10px 13px;border-radius:13px;background:linear-gradient(140deg,#0d2a57,#06152e);color:#c7d2e6;font-size:12px;font-weight:850;letter-spacing:.4px}
+.trbal b{color:#f0d48a;font-size:16px;font-weight:950;white-space:nowrap}
+.trcardblock{margin-top:12px;padding-top:11px;border-top:1.5px dashed rgba(201,162,75,.55)}
+.trblock.to .trcardblock{border-top-color:rgba(51,80,126,.3)}
+.trarrow{display:flex;justify-content:center;margin:-9px 0;position:relative;z-index:2}
+.trarrow span{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f7e3a1,#c9a24b);border:2px solid #fff;color:#2a1e00;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:950;box-shadow:0 8px 18px rgba(201,162,75,.55)}
+.tramt{margin-top:14px}
+.tramt label{font-size:12px;font-weight:950;letter-spacing:1.6px;text-transform:uppercase;color:var(--navy);text-align:center}
+.tramt input{text-align:center;font-size:21px;font-weight:950;color:var(--navy);padding:14px;border:1.5px solid #d9c98f;background:#fffaf0;border-radius:16px}
+.trwarn{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff1f0;border:1px solid #f0c4bf;color:var(--red);font-size:12.5px;font-weight:850;text-align:center}
+.trbtn{width:100%;margin-top:13px;padding:15px;font-size:16px;font-weight:950;border-radius:16px}
+@media (prefers-reduced-motion:reduce){.trpick .lpcheck{transition:none}}
 .histcard{padding:0;overflow:hidden}
 .histhead{display:flex;align-items:center;gap:9px;padding:12px 13px 10px}
 .histhead h3{margin:0;font-size:15px}
@@ -1138,18 +1218,27 @@ function liabDetailHTML(l){ensureFields();const paid=liabPaid(l),rem=liabRemaini
  const mid=memYear+"-"+String(memMi+1).padStart(2,"0");
  const allPays=(l.payments||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
  const paidMonth=allPays.filter(x=>x.date.slice(0,7)===mid).reduce((a,x)=>a+x.amount,0);
- const pct=l.amount?Math.min(100,Math.round(paid/l.amount*100)):0;
+ /* Line Available Balance ki percentage se fill hoti hai:
+    Available jitna Total Liability ka hissa hai, line utni hi fill,
+    aur neeche percentage bhi utni hi show hoti hai. */
+ const pct=l.amount?Math.max(0,Math.min(100,Math.round(avail/l.amount*100))):0;
  let run=+l.amount||0;
+ const rcpt=(ic,title,sub,amt,cls,rows)=>`<div class="rcpt"><button type="button" class="rcptline" onclick="this.parentNode.classList.toggle('open')"><span class="ric">${ic}</span><span class="rt">${title}<small>${sub}</small></span><span class="ramt ${cls}">${amt}</span><span class="chev">▾</span></button><div class="rcptdetail">${rows.map(r=>`<div class="drow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")}</div></div>`;
  const histRows=allPays.map((x,i)=>{run=Math.max(0,run-x.amount);
-  return `<div class="listrow"><div class="incnum">${i+1}</div><div class="grow"><b>🧾 Receipt — Installment Payment</b><div class="small muted">${x.date} • ${esc(x.fromLabel||METHOD[x.from]||x.from)} • Remaining ${rs(run)}</div></div><span class="amt neg">− ${rs(x.amount)}</span><span class="badge g">Paid</span></div>`}).join("");
+  return rcpt("💸","Installment Payment "+(i+1),esc(x.date||""),"− "+rs(x.amount),"neg",
+   [["Date",esc(x.date||"—")],["Kahan se di",esc(x.fromLabel||METHOD[x.from]||x.from||"—")],["Amount","− "+rs(x.amount)],["Is ke baad Remaining",rs(run)],["Status","✓ Paid"]])}).join("");
+ let trun=+l.amount||0;
+ const trRows=(l.borrowTranches||[]).slice().sort((a,b)=>a.date<b.date?-1:1).map(t=>{trun=Math.max(0,trun-(+t.amount||0));const e=S.expenses.find(x=>x.id===t.expenseId);
+  return rcpt("⇄","Liability Account se transfer"+(e?" — "+esc(e.headName)+" Card":""),esc(t.date||""),"− "+rs(t.amount),"neg",
+   [["Date",esc(t.date||"—")],["Kahan transfer hua",e?esc(e.headName)+" Card":"—"],["Amount","− "+rs(t.amount)],["Liability Account mein baqi",rs(trun)]])}).join("");
  return `<div class="memcard"><div class="row" style="align-items:flex-start"><div class="avatar" style="width:64px;height:64px">🤝</div>
  <div class="grow" style="min-width:0"><div class="mname">${esc(l.lender)}</div>
  <div class="mdet">🤝 Liability (Qarz) ${liabClosed(l)?'<span class="badge g">🔒 Closed — Complete</span>':rem>0?'<span class="badge y">● Active</span>':'<span class="badge g">✓ Complete</span>'}</div></div>
  ${liabClosed(l)?"":`<button class="editpill" onclick="liabForm('${l.id}')">✏️ Edit</button>`}</div>
  <div class="liabtot"><div class="liabtotrow"><div class="liabtotmain"><div class="l">TOTAL LIABILITY</div><div class="v"><span>Rs.</span> ${Math.round(l.amount).toLocaleString("en-PK")}</div></div>
  <div class="liabavailmini"><div class="ic">🤝</div><div style="min-width:0"><div class="l">Available Balance</div><div class="v">${rs(avail)}</div></div></div></div>
- <div class="liabprog"><i style="width:${pct}%"></i></div>
- <div class="row between" style="font-size:11.5px;color:#c7d2e6"><span>Paid ${rs(paid)} of ${rs(l.amount)}</span><b style="color:#f0d48a">${pct}% Paid</b></div></div>
+ <div class="liabprog${pct>=100?" full":""}"><i style="width:${pct}%"></i></div>
+ <div class="row between" style="font-size:11.5px;color:#c7d2e6"><span>Available ${rs(avail)} of ${rs(l.amount)}</span><b style="color:#f0d48a">${pct}% Available</b></div></div>
  <div class="liabone"><div class="liabgrid">
  <div class="liabcell"><div class="ic">👥</div><div><div class="l">Kis se li</div><div class="v">${esc(l.lender)}</div></div></div>
  <div class="liabcell"><div class="ic">📝</div><div><div class="l">Kyun li</div><div class="v">${esc(l.reason)}</div></div></div>
@@ -1162,14 +1251,16 @@ function liabDetailHTML(l){ensureFields();const paid=liabPaid(l),rem=liabRemaini
  <div class="mblock"><div class="l">⏳ Total Remaining</div><div class="v gold">${rs(remBox)}</div><div class="s">(Total − Available)</div></div></div>
  <button class="liabdel" onclick="delLiab('${l.id}')">🗑 Delete</button></div>
  <div class="card"><h3>🧾 Liability History — Receipts</h3>
- <div class="listrow"><div class="ico">🧾</div><div class="grow"><b>Receipt — Liability li — ${esc(l.lender)}</b><div class="small muted">${esc(l.borrowDate||"")} • ${esc(l.reason)} • Closing ${esc(l.closingDate||"—")}${l.installment?" • Installment "+rs(l.installment)+(l.installmentCount?" × "+l.installmentCount+" months":" / month"):""} • Liability Account mein jama • Adaigi ${liabRepayLabel(liabRepayScope(l))} se hogi</div></div><span class="amt">${rs(l.amount)}</span></div>
- ${(l.borrowTranches||[]).slice().sort((a,b)=>a.date<b.date?-1:1).map(t=>{const e=S.expenses.find(x=>x.id===t.expenseId);return `<div class="listrow"><div class="ico">🧾</div><div class="grow"><b>Receipt — Liability Account se transfer${e?" — "+esc(e.headName)+" Card":""}</b><div class="small muted">${t.date||""} • Liability Account mein baqi ${rs(liabAvail(l))}</div></div><span class="amt neg">− ${rs(t.amount)}</span></div>`}).join("")}
+ ${rcpt("🤝","Liability li — "+esc(l.lender),esc(l.borrowDate||""),rs(l.amount),"pos",
+   [["Kis se li",esc(l.lender)],["Kyun li",esc(l.reason)],["Kitni li",rs(l.amount)],["Lene ki Date",esc(l.borrowDate||"—")],["Closing Date",esc(l.closingDate||"—")],...(l.installment?[["Installment",rs(l.installment)+(l.installmentCount?" × "+l.installmentCount+" months":" / month")]]:[]),["Jama kahan hui","Liability Account"],["Adaigi kahan se hogi",liabRepayLabel(liabRepayScope(l))]])}
+ ${trRows}
  ${histRows}
- ${liabClosed(l)?`<div class="listrow"><div class="ico">🔒</div><div class="grow"><b>Receipt — Liability Closed — Complete</b><div class="small muted">${esc(l.closedDate||"")} ko close hui • Card aur receipts yahan mojood hain</div></div><span class="badge g">Closed</span></div>`:""}
- ${liabClosed(l)?`<div class="liabclosedbanner">🔒 Liability Closed — Complete<span>${esc(l.closedDate||"")} ko close hui. Liability card aur receipts yahan mojood hain.</span></div>`
- :liabCompleteReady(l)?`<button class="liabcompletebtn" onclick="closeLiability('${l.id}')"><span class="ic">✅</span><span><b>Complete Liability — Close Karein</b><span>Liability Account mein mojood ${rs(avail)}${paid>0?" + Paid "+rs(paid):""} — jitni liability li thi (${rs(l.amount)}) utni poori raqam mojood hai. Close karne se liability band ho jayegi, card aur receipts yahan rahenge.</span></span></button>`:""}</div>`}
+ ${liabClosed(l)?rcpt("🔒","Liability Closed — Complete",esc(l.closedDate||""),"✓ Closed","pos",
+   [["Close Date",esc(l.closedDate||"—")],["Total Liability",rs(l.amount)],["Total Paid",rs(paid)],["Status","🔒 Closed — Complete"]]):""}
+ ${liabClosed(l)?`<div class="liabclosedbanner">🔒 Liability Closed</div>`
+ :remBox<=0.001?`<button class="liabcompletebtn" onclick="closeLiability('${l.id}')"><span class="ic">✓</span>Complete Liability</button>`:""}</div>`}
 function closeLiability(id){ensureFields();const l=liabById(id);if(!l||liabClosed(l))return;
- if(!liabCompleteReady(l))return showMsg("Abhi Liability Account mein poori raqam mojood nahi hai — Available "+rs(liabAvail(l))+" + Paid "+rs(liabPaid(l))+" = "+rs(liabAvail(l)+liabPaid(l))+", jabke liability "+rs(l.amount)+" hai. Poori raqam jama hone par Complete Liability button nazar aayega.");
+ if(Math.max(0,(+l.amount||0)-liabAvail(l))>0.001)return showMsg("Abhi Total Remaining "+rs(Math.max(0,(+l.amount||0)-liabAvail(l)))+" hai. Jab Remaining zero ho jayega tab Complete Liability button nazar aayega.");
  if(!askPakka("Liability Complete karke close karein?\n\n"+l.lender+" — "+rs(l.amount)+"\nLiability close ho jayegi, lekin liability card aur poori history yahan mojood rahegi."))return;
  l.closed=true;l.closedDate=today();save();render();
  showMsg("✅ Liability Complete — "+l.lender+" ki liability close ho gayi hai. Liability card aur poori history yahan mojood hai.")}
@@ -1204,7 +1295,7 @@ function renderUsers(){ensureFields();
  const u=selUser?userById(selUser):null,a=selAsset?assetById(selAsset):null,l=selLiab?liabById(selLiab):null;
  let body="";
  if(memTab==="assets")body=`<div class="scroll">${S.assets.length?S.assets.map(x=>`<div class="member ${selAsset===x.id?"sel":""}" onclick="selAsset='${x.id}';render()"><div class="avatar" style="width:56px;height:56px">🏪</div><div class="small"><b>${esc(x.name)}</b></div><div class="small muted">${rs(x.monthlyIncome)}/month</div></div>`).join(""):'<div class="empty">Koi asset account nahi — upar Create Asset dabayein.</div>'}</div>${a?assetProfileHTML(a):""}`;
- else if(memTab==="liabilities")body=`<div class="scroll">${S.liabilities.length?S.liabilities.map(x=>`<div class="member ${selLiab===x.id?"sel":""}" onclick="selLiab='${x.id}';render()"><div class="avatar" style="width:56px;height:56px">🤝</div><div class="small"><b>${esc(x.lender)}</b></div><div class="small" style="color:${liabClosed(x)?"var(--green,#1d7a3a)":"var(--red)"};font-weight:800">${liabClosed(x)?"🔒 Closed — Complete":rs(liabRemaining(x))+" due • "+rs(liabAvail(x))+" mojood"}</div></div>`).join(""):'<div class="empty">Koi liability account nahi — upar Create Liability dabayein.</div>'}</div>${l?liabDetailHTML(l):""}`;
+ else if(memTab==="liabilities")body=`<div class="scroll">${S.liabilities.length?S.liabilities.map(x=>`<div class="liabpick ${selLiab===x.id?"sel":""}" onclick="selLiab='${x.id}';render()"><div class="lpav">🤝</div><div class="lpinfo"><span class="lpname">${esc(x.lender)}</span><span class="lpmeta">${liabClosed(x)?'<span class="closed">🔒 Closed — Complete</span>':`<span class="due"><i>Due</i> ${rs(liabRemaining(x))}</span><span><i>Mojood</i> ${rs(liabAvail(x))}</span>`}</span></div>${selLiab===x.id?'<span class="lpcheck">✓</span>':""}</div>`).join(""):'<div class="empty">Koi liability account nahi — upar Create Liability dabayein.</div>'}</div>${l?liabDetailHTML(l):""}`;
  else body=`<div class="scroll">${S.users.length?S.users.map(x=>`<div class="member ${selUser===x.id?"sel":""}" onclick="selUser='${x.id}';render()">${avatar(x,56)}<div class="small"><b>${esc(x.name.split(" ")[0])}</b></div></div>`).join(""):'<div class="empty">Koi member nahi — upar Create Member dabayein.</div>'}</div>${u?memberCardHTML(u):""}`;
  const createCfg=memTab==="assets"?["Create Asset","🏪 Asset account banayein — seedha form khulega"]
   :memTab==="liabilities"?["Create Liability","🤝 Liability (Qarz) account banayein — seedha form khulega"]
@@ -2224,44 +2315,176 @@ function delExpense(id){ensureFields();const e0=S.expenses.find(x=>x.id===id);
    if(ix>=0)l.payments.splice(ix,1)}}
  S.expenses=S.expenses.filter(x=>x.id!==id);save();render()}
 function accOptions(sel,liab){return ["cash","bank","saving"].map(a=>`<option value="${a}" ${a===sel?"selected":""}>${cap(a)} Balance</option>`).join("")+(liab?`<option value="liabilities" ${sel==="liabilities"?"selected":""}>🤝 Liabilities</option>`:"")}
-function liabSelectListHTML(){ensureFields();return `<div id="tLiabList" style="display:none;margin-top:10px"><label>Liability Account Select Karein</label>${liabOpenList().length?liabOpenList().map((l,i)=>`<label class="listrow" style="cursor:pointer"><input type="radio" name="tLiab" value="${l.id}" ${i===0?"checked":""} style="width:auto;flex:none"><div class="ico">🤝</div><div class="grow"><b>${esc(l.lender)}</b><div class="small muted">${esc(l.reason)} • Adaigi ${liabRepayLabel(liabRepayScope(l))} se hogi</div></div><span class="amt neg">${rs(liabRemaining(l))} remaining</span></label>`).join(""):'<div class="empty">Koi liability account nahi — Members se Create Account karein.</div>'}</div>`}
-function yearlyTransferHTML(){ensureFields();const b=mod==="yearly"?yearlyBalances():monthlyBalances();
- return `<div class="card"><h3>⇄ Transfer</h3><p class="muted small">Cash ${rs(b.cash)} • Bank ${rs(b.bank)} • Saving ${rs(b.saving)} • Liabilities ${rs(liabilitiesTotal())} remaining</p>
- <div class="row"><div class="field"><label>From</label><select id="tFrom" onchange="updTransferBal()">${accOptions("cash")}</select>
- <div class="small muted" id="tFromBal" style="margin-top:6px;font-weight:800">💵 Cash Balance: ${rs(b.cash)}</div></div>
- <div class="field"><label>To</label><select id="tTo" onchange="updTransferBal()">${accOptions("bank",true)}</select>
- <div class="small muted" id="tToBal" style="margin-top:6px;font-weight:800">🏦 Bank Balance: ${rs(b.bank)}</div></div></div>
+function liabSelectListHTML(){ensureFields();return `<div id="tLiabList" class="trcardblock" style="display:none"><div class="trlab">Card</div>${liabOpenList().length?`<div class="trscroll">${liabOpenList().map((l,i)=>`<label class="liabpick trpick trradiocard"><input type="radio" name="tLiab" value="${l.id}" ${i===0?"checked":""} onchange="updTransferBal()"><span class="lpav">🤝</span><span class="lpinfo"><span class="lpname">${esc(l.lender)}</span><span class="lpmeta"><span><i>Remaining</i> ${rs(liabRemaining(l))}</span></span></span><span class="lpcheck">✓</span></label>`).join("")}</div><div class="trselbal" id="tToCardBal" style="display:none"></div>`:'<div class="empty">Koi card nahi.</div>'}</div>`}
+/* Monthly Management aur Yearly Management (All Finance) Transfer setting:
+   From mein Liability select karein to neeche Liability ke cards aur un ka
+   balance show hota hai. Card select karein to To mein banaye hue Heads
+   show hote hain. Head select karein to neeche us Head ke cards (sub-heads)
+   show hote hain — amount Liability card se usi Head card mein jata hai. */
+let mgmtTrLiab=null,mgmtTrHead=null,mgmtTrCard=null;
+const headCardAvail=(h,cardId)=>{if(!h)return 0;
+ if(cardId==="__head")return headRemaining(h);
+ const t=subheadTotals(h,cardId);
+ return (h.transfers||[]).filter(x=>x.subheadId===cardId).reduce((a,x)=>a+(+x.amount||0),0)-t.exp};
+const headCardName=(h,cardId)=>{if(!h)return"";
+ if(cardId==="__head")return h.name+" Card";
+ const sh=(h.subheads||[]).find(x=>x.id===cardId);return sh?sh.name:""};
+function mgmtTrPickLiab(id){mgmtTrLiab=id;
+ document.querySelectorAll("[data-liab]").forEach(el=>el.classList.toggle("sel",el.dataset.liab===id));
+ updTransferBal()}
+function mgmtTrHeadChange(){const hs=document.getElementById("tHead");
+ mgmtTrHead=hs&&hs.value?hs.value:null;mgmtTrCard=null;
+ document.querySelectorAll("[data-headcard]").forEach(el=>el.classList.remove("sel"));
+ updTransferBal()}
+function mgmtTrPickCard(headId,cardId){mgmtTrHead=headId;mgmtTrCard=cardId;
+ document.querySelectorAll("[data-headcard]").forEach(el=>el.classList.toggle("sel",el.dataset.headcard===headId+":"+cardId));
+ updTransferBal()}
+function yearlyTransferHTML(){ensureFields();mgmtTrLiab=null;mgmtTrHead=null;mgmtTrCard=null;
+ const isYear=mod==="yearly",b=isYear?yearlyBalances():monthlyBalances();
+ const headScope=isYear?"allfinance":"yearly",heads=headsForScope(headScope),
+  liabs=liabOpenList().slice().sort((x,y)=>liabAvail(y)-liabAvail(x));
+ const liabCard=l=>{const av=liabAvail(l);return `<button type="button" class="liabpick trpick" data-liab="${l.id}" ${av>0?`onclick="mgmtTrPickLiab('${l.id}')"`:"disabled"}>
+  <span class="lpav">🤝</span><span class="lpinfo"><span class="lpname">${esc(l.lender)}</span>
+  <span class="lpmeta"><span><i>Available Balance</i> ${rs(av)}</span></span></span>
+  <span class="lpcheck">✓</span></button>`};
+ const headCards=h=>`<div class="tHeadCards trcardblock" id="tHeadCards-${h.id}" style="display:none">
+  <div class="trlab">Card</div>
+  <div class="trscroll">${h.subheads.length?h.subheads.map(sh=>
+   `<button type="button" class="liabpick trpick" data-headcard="${h.id}:${sh.id}" onclick="mgmtTrPickCard('${h.id}','${sh.id}')">
+   <span class="lpav">${esc(sh.icon||"🏷️")}</span><span class="lpinfo"><span class="lpname">${esc(sh.name)}</span>
+   <span class="lpmeta"><span><i>Available Balance</i> ${rs(headCardAvail(h,sh.id))}</span></span></span>
+   <span class="lpcheck">✓</span></button>`).join("")
+  :`<button type="button" class="liabpick trpick" data-headcard="${h.id}:__head" onclick="mgmtTrPickCard('${h.id}','__head')">
+   <span class="lpav">${esc(h.icon||"🏷️")}</span><span class="lpinfo"><span class="lpname">${esc(h.name)} Card</span>
+   <span class="lpmeta"><span><i>Available Balance</i> ${rs(headRemaining(h))}</span></span></span>
+   <span class="lpcheck">✓</span></button>`}</div></div>`;
+ return `<div class="card trpage">
+ <div class="trhead"><span class="tric">⇄</span><h3>Transfer</h3></div>
+ <div class="trbody">
+ <div class="trblock from"><label for="tFrom">From</label>
+ <div class="trselrow"><select id="tFrom" onchange="updTransferBal()">${accOptions("cash",true)}</select>
+ <div class="tramtbox" id="tFromBal"><span>Balance</span><b>${rs(b.cash)}</b></div></div>
+ <div id="tFromLiabWrap" class="trcardblock" style="display:none">
+ <div class="trlab">Card</div>
+ ${liabs.length?`<div class="trscroll">${liabs.map(liabCard).join("")}</div>
+ <div class="trselbal" id="tFromCardBal" style="display:none"></div>`:'<div class="empty">Koi card nahi.</div>'}
+ </div></div>
+ <div class="trarrow"><span>↓</span></div>
+ <div class="trblock to">
+ <div id="tToAccWrap"><label for="tTo">To</label>
+ <div class="trselrow"><select id="tTo" onchange="updTransferBal()">${accOptions("bank",true)}</select>
+ <div class="tramtbox" id="tToBal"><span>Balance</span><b>${rs(b.bank)}</b></div></div></div>
+ <div id="tToHeadWrap" style="display:none"><label for="tHead">To — Head</label>
+ <div class="trselrow"><select id="tHead" onchange="mgmtTrHeadChange()">
+ <option value="">${heads.length?"🏷️ Head Select Karein":"Koi Head nahi"}</option>
+ ${heads.map(h=>`<option value="${h.id}">${esc(h.icon||"🏷️")} ${esc(h.name)}</option>`).join("")}</select>
+ <div class="tramtbox" id="tHeadBal"><span>Available Balance</span><b>—</b></div></div>
+ ${heads.map(headCards).join("")}
+ <div class="trselbal" id="tHeadCardBal" style="display:none;margin-top:11px"></div></div>
  ${liabSelectListHTML()}
- <div class="field" style="margin-top:12px"><label>Amount (Rs)</label><input id="tAmt" type="number"></div>
- <button class="btn gold" style="width:100%" onclick="doTransfer()">⇄ Transfer Karein</button></div>`}
+ </div>
+ <div class="tramt"><label for="tAmt">Amount (Rs)</label>
+ <input id="tAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0" oninput="updTransferBal()"></div>
+ <p class="trwarn" id="tPreview" style="display:none"></p>
+ <button class="btn gold trbtn" onclick="doTransfer()">⇄ Transfer Karein</button>
+ </div></div>`}
 let transferScope="monthly";
 function transferWindow(){transferScope=monthlyBalances().grand>0?"monthly":"yearly";
  const b=transferScope==="yearly"?yearlyBalances():monthlyBalances();
- modal(`<div class="row between"><h3>Transfer</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
- <p class="muted small">Cash ${rs(b.cash)} • Bank ${rs(b.bank)} • Saving ${rs(b.saving)}</p>
- <div class="row"><div class="field"><label>From</label><select id="tFrom" onchange="updTransferBal()">${accOptions("cash")}</select>
- <div class="small muted" id="tFromBal" style="margin-top:6px;font-weight:800">💵 Cash Balance: ${rs(b.cash)}</div></div>
- <div class="field"><label>To</label><select id="tTo" onchange="updTransferBal()">${accOptions("bank",true)}</select>
- <div class="small muted" id="tToBal" style="margin-top:6px;font-weight:800">🏦 Bank Balance: ${rs(b.bank)}</div></div></div>
- ${liabSelectListHTML()}
- <div class="field" style="margin-top:12px"><label>Amount (Rs)</label><input id="tAmt" type="number"></div>
- <button class="btn gold" style="width:100%" onclick="doTransfer()">⇄ Transfer Karein</button>
+ modal(`<div class="row between"><h3>⇄ Transfer</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
+ <div class="trblock from"><label for="tFrom">From</label>
+ <div class="trselrow"><select id="tFrom" onchange="updTransferBal()">${accOptions("cash")}</select>
+ <div class="tramtbox" id="tFromBal"><span>Balance</span><b>${rs(b.cash)}</b></div></div></div>
+ <div class="trarrow"><span>↓</span></div>
+ <div class="trblock to"><label for="tTo">To</label>
+ <div class="trselrow"><select id="tTo" onchange="updTransferBal()">${accOptions("bank",true)}</select>
+ <div class="tramtbox" id="tToBal"><span>Balance</span><b>${rs(b.bank)}</b></div></div>
+ ${liabSelectListHTML()}</div>
+ <div class="tramt"><label for="tAmt">Amount (Rs)</label>
+ <input id="tAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0"></div>
+ <button class="btn gold trbtn" onclick="doTransfer()">⇄ Transfer Karein</button>
  <h3 style="margin-top:16px">Transfer History</h3>
  ${S.transfers.length?S.transfers.slice().sort((a,b)=>a.date<b.date?1:-1).map(t=>`<div class="listrow">
  <div class="ico">⇄</div><div class="grow"><b>${cap(t.from)} → ${cap(t.to)}</b><div class="small muted">${t.date}</div></div>
  <span class="amt">${rs(t.amount)}</span></div>`).join(""):'<div class="empty">Koi transfer nahi.</div>'}`)}
-function updTransferBal(){ensureFields();const b=mod==="yearly"?yearlyBalances():mod==="finance"?monthlyBalances():(transferScope==="yearly"?yearlyBalances():monthlyBalances()),ic={cash:"💵",bank:"🏦",saving:"🐷"};
- const f=$("#tFrom").value,t=$("#tTo").value;
- $("#tFromBal").textContent=ic[f]+" "+cap(f)+" Balance: "+rs(b[f]);
- $("#tToBal").textContent=t==="liabilities"?"🤝 Liabilities Remaining: "+rs(liabilitiesTotal()):ic[t]+" "+cap(t)+" Balance: "+rs(b[t]);
- const ll=document.getElementById("tLiabList");if(ll)ll.style.display=t==="liabilities"?"block":"none"}
-function doTransfer(){ensureFields();const from=$("#tFrom").value,to=$("#tTo").value,amt=+$("#tAmt").value;
+function updTransferBal(){ensureFields();const b=mod==="yearly"?yearlyBalances():mod==="finance"?monthlyBalances():(transferScope==="yearly"?yearlyBalances():monthlyBalances());
+ const modalEl=document.getElementById("modal"),root=modalEl&&modalEl.querySelector("#tFrom")?modalEl:document,q=id=>root.querySelector("#"+id);
+ const fEl=q("tFrom");if(!fEl)return;
+ const f=fEl.value,tEl=q("tTo"),t=tEl?tEl.value:"",fromLiab=f==="liabilities";
+ const selLiab=fromLiab&&mgmtTrLiab?liabById(mgmtTrLiab):null;
+ const balHTML=(label,amt)=>"<span>"+label+"</span><b>"+rs(amt)+"</b>";
+ const selBalHTML=(name,label,amt)=>'<span class="sbname">'+esc(name)+'</span><span class="sbbal"><i>'+label+"</i><b>"+rs(amt)+"</b></span>";
+ /* Select ke samne amount: Liability select ho to total Available Balance,
+    warna us account ka Balance. */
+ q("tFromBal").innerHTML=fromLiab?balHTML("Available Balance",liabAvailTotal()):balHTML("Balance",b[f]);
+ const toAcc=q("tToAccWrap"),toHead=q("tToHeadWrap"),fromWrap=q("tFromLiabWrap");
+ if(toAcc)toAcc.style.display=fromLiab?"none":"";
+ if(toHead)toHead.style.display=fromLiab?"":"none";
+ if(fromWrap)fromWrap.style.display=fromLiab?"block":"none";
+ /* Scroll cards mein se select card ka Available Balance neeche saaf show */
+ const fromCardBal=q("tFromCardBal");
+ if(fromCardBal){fromCardBal.style.display=selLiab?"flex":"none";
+  if(selLiab)fromCardBal.innerHTML=selBalHTML(selLiab.lender,"Available Balance",liabAvail(selLiab))}
+ /* Head select ke samne Head ka Available Balance, neeche us ke scroll cards,
+    card select par us card ka Available Balance */
+ const head=mgmtTrHead?headById(mgmtTrHead):null,headBal=q("tHeadBal");
+ if(headBal)headBal.innerHTML=head?balHTML("Available Balance",headRemaining(head)):"<span>Available Balance</span><b>—</b>";
+ document.querySelectorAll(".tHeadCards").forEach(el=>el.style.display=fromLiab&&mgmtTrHead&&el.id==="tHeadCards-"+mgmtTrHead?"block":"none");
+ const headCardBal=q("tHeadCardBal");
+ if(headCardBal){const show=fromLiab&&head&&mgmtTrCard;
+  headCardBal.style.display=show?"flex":"none";
+  if(show)headCardBal.innerHTML=selBalHTML(headCardName(head,mgmtTrCard),"Available Balance",headCardAvail(head,mgmtTrCard))}
+ if(tEl&&q("tToBal"))q("tToBal").innerHTML=t==="liabilities"?balHTML("Remaining",liabilitiesTotal()):balHTML("Balance",b[t]);
+ const ll=q("tLiabList");if(ll)ll.style.display=!fromLiab&&t==="liabilities"?"block":"none";
+ const toCardBal=q("tToCardBal");
+ if(toCardBal){const sel=root.querySelector('input[name="tLiab"]:checked'),
+   tl=!fromLiab&&t==="liabilities"&&sel?liabById(sel.value):null;
+  toCardBal.style.display=tl?"flex":"none";
+  if(tl)toCardBal.innerHTML=selBalHTML(tl.lender,"Remaining",liabRemaining(tl))}
+ const pv=q("tPreview");
+ if(pv){const amt=+(q("tAmt")||{}).value||0;
+  if(fromLiab&&selLiab&&amt>liabAvail(selLiab)){
+   pv.style.display="block";
+   pv.textContent="⚠️ "+selLiab.lender+" — Available Balance sirf "+rs(liabAvail(selLiab))+" hai."}
+  else{pv.style.display="none";pv.textContent=""}}}
+function doTransfer(){ensureFields();const modalEl=document.getElementById("modal"),root=modalEl&&modalEl.querySelector("#tFrom")?modalEl:document,q=id=>root.querySelector("#"+id);
+ const from=q("tFrom").value,to=q("tTo")?q("tTo").value:"",amt=+q("tAmt").value;
+ const scope=mod==="yearly"?"yearly":mod==="finance"?"monthly":transferScope;
+ if(from==="liabilities"){
+  /* Liability card se Head card mein transfer — hisaab Expenses wale
+     Liability -> Head tareeqe se hi: Liability Available Balance minus,
+     Head Transfer Amount plus, pool Cash/Bank/Saving bilkul nahi badalta,
+     is liye koi amount double nahi hota. Delete par dono wapas ho jate hain. */
+  if(!(amt>0))return showMsg("Amount likhein.");
+  const l=mgmtTrLiab?liabById(mgmtTrLiab):null;
+  if(!l||liabClosed(l))return showMsg("Pehle neeche Liability card select karein — card select karte hi To mein Heads show ho jayenge.");
+  if(amt>liabAvail(l))return showMsg("Liability card ("+l.lender+") mein sirf "+rs(liabAvail(l))+" mojood hai — "+rs(amt)+" transfer nahi ho sakta. Transfer nahi hua.");
+  const headScope=scope==="yearly"?"allfinance":"yearly";
+  const head=mgmtTrHead?headById(mgmtTrHead):null;
+  if(!head)return showMsg("To mein Head select karein — Head select karte hi us ke cards neeche show ho jayenge.");
+  if(head.scope!==headScope)return showMsg("Ye Head "+headScopeLabel(headScope)+" ka nahi hai. Transfer nahi hua.");
+  const sub=mgmtTrCard&&mgmtTrCard!=="__head"?(head.subheads||[]).find(x=>x.id===mgmtTrCard)||null:null;
+  if(!mgmtTrCard||(mgmtTrCard!=="__head"&&!sub)||(mgmtTrCard==="__head"&&(head.subheads||[]).length))
+   return showMsg("Head select ho gaya hai — ab neeche us Head ka card select karein, phir transfer hoga.");
+  const transferId=uid(),expId=uid(),date=today();
+  S.expenses.push({id:expId,headId:head.id,headName:head.name,amount:amt,date,account:"cash",
+   note:head.name+(sub?" — "+sub.name:"")+" card transfer",assetId:"",transferId,
+   headTransferRecorded:true,scope,poolYear:scope==="yearly"?(latestClosedYear()||+date.slice(0,4)):null,
+   fromAccount:"liabilities",liabId:l.id,liabName:l.lender,liabBorrow:true,
+   subheadId:sub?sub.id:"",subheadName:sub?sub.name:""});
+  if(!Array.isArray(l.borrowTranches))l.borrowTranches=[];
+  l.borrowTranches.push({id:uid(),expenseId:expId,amount:amt,account:"cash",scope,date,fromAvail:true});
+  head.transfers.push({id:transferId,amount:amt,date,source:headScope,fromAccount:"liabilities",
+   liabId:l.id,subheadId:sub?sub.id:"",subheadName:sub?sub.name:""});
+  mgmtTrLiab=null;mgmtTrHead=null;mgmtTrCard=null;
+  save();closeModal();render();
+  showMsg("Transfer ho gaya — "+rs(amt)+" Liability card ("+l.lender+") se Head \""+head.name+"\""+(sub?" ke \""+sub.name+"\" card":" card")+" mein chala gaya. Liability card mein ab "+rs(liabAvail(l))+" mojood hai, Head par Transfer Amount "+rs(headTransferTotal(head))+" aur Remaining "+rs(headRemaining(head))+" show ho raha hai.");
+  return}
  if(from===to)return showMsg("From aur To alag select karein.");
  if(!(amt>0))return showMsg("Amount likhein.");
- const scope=mod==="yearly"?"yearly":mod==="finance"?"monthly":transferScope;
  const bal=(scope==="yearly"?yearlyBalances():monthlyBalances())[from];
  if(amt>bal)return showMsg(cap(from)+" mein itni amount mojood nahi hai. Mojood balance: "+rs(bal)+". Transfer nahi hua.");
- if(to==="liabilities"){const sel=document.querySelector('input[name="tLiab"]:checked');
+ if(to==="liabilities"){const sel=root.querySelector('input[name="tLiab"]:checked');
   if(!sel)return showMsg("Liability account select karein.");
   const l=liabById(sel.value);if(!l)return showMsg("Liability account select karein.");
   if(liabRepayScope(l)!==scope)return showMsg("Ye Liability ("+l.lender+") "+liabRepayLabel(liabRepayScope(l))+" se ada hogi — Liability banate waqt ye management select ki gayi thi. Wahan se transfer karein, ya Members mein Edit Liability se management badal dein. Transfer nahi hua.");
@@ -2764,4 +2987,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 15:18 PKT -->
+<!-- Household Financial Admin update 2026-12-30 15:53 PKT -->
