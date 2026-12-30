@@ -2205,7 +2205,7 @@ function headPanelHTML(scope="monthly"){ensureFields();const list=headsForScope(
     Monthly Management / Head > All Finance mein hain — ek hi list,
     ek hi balance. Card par click karne se Head mein wohi card khulta hai. */
  return `<div class="card"><div class="row between"><h3>🏷️ Create Head — ${headScopeLabel(scope)}</h3><span class="badge y">${list.length} Heads</span></div>
- <p class="muted small">Ye wohi heads/cards hain jo <b>Head &gt; ${headScopeLabel(scope)}</b> mein hain — yahan banaya card wahan aur wahan banaya card yahan show hoga. Transfer tab se Cash, Bank, Saving ya Liabilities se amount bhejein, wohi amount card ke Transfer Amount aur Available Balance mein aa jayega. Assets sirf Members module se create hote hain.</p>
+ <p class="muted small">Ye wohi heads/cards hain jo <b>Head &gt; ${headScopeLabel(scope)}</b> mein hain — yahan banaya card wahan aur wahan banaya card yahan show hoga. Transfer tab se Cash, Bank, Saving ya Liabilities se amount bhejein, wohi amount card ke Transfer Amount aur Remaining Amount mein aa jayega. Assets sirf Members module se create hote hain.</p>
  <div class="field"><label>Head Name</label><input id="hName" placeholder="New head naam likhein"></div>
  <button class="btn gold" style="width:100%" onclick="addHead('${scope}')">+ Create Head</button>
  <div class="row between" style="margin:16px 0 10px"><h3 style="margin:0">Created Heads — ${headScopeLabel(scope)}</h3>
@@ -2283,7 +2283,7 @@ function doYearlyExpenses(){ensureFields();
   document.getElementById("yeNote").value.trim(),document.getElementById("yeDate").value||today());
  if(total==null){if(!(+document.getElementById("ye_cash").value||+document.getElementById("ye_bank").value||+document.getElementById("ye_saving").value||+document.getElementById("ye_liabilities").value))showMsg("Kisi account mein amount likhein.");return}
  const h=headId?headById(headId):null;
- save();render();showMsg("Expenses ho gaye — Total "+rs(total)+" accounts se minus ho gaya."+(h?" Head > All Finance ke \""+h.name+"\" card par Transfer Amount "+rs(headTransferTotal(h))+" aur Available Balance "+rs(headRemaining(h))+" show ho raha hai.":""))}
+ save();render();showMsg("Expenses ho gaye — Total "+rs(total)+" accounts se minus ho gaya."+(h?" Head > All Finance ke \""+h.name+"\" card par Transfer Amount "+rs(headTransferTotal(h))+" aur Remaining Amount "+rs(headRemaining(h))+" show ho raha hai.":""))}
 function renderYearly(){ensureFields();
  const list=S.yearlyClosings.slice().sort((a,b)=>b.year-a.year);
  const b=yearlyBalances();
@@ -2414,7 +2414,7 @@ function addExpense(){ensureFields();
   document.getElementById("meNote").value.trim(),document.getElementById("meDate").value||today());
  if(total==null){if(!(+document.getElementById("me_cash").value||+document.getElementById("me_bank").value||+document.getElementById("me_saving").value||+document.getElementById("me_liabilities").value))showMsg("Kisi account mein amount likhein.");return}
  const h=headId?headById(headId):null;
- save();closeModal();render();showMsg("Expenses ho gaye — Total "+rs(total)+" accounts se minus ho gaya."+(h?" Head > Monthly Management ke \""+h.name+"\" card par Transfer Amount "+rs(headTransferTotal(h))+" aur Available Balance "+rs(headRemaining(h))+" show ho raha hai.":""))}
+ save();closeModal();render();showMsg("Expenses ho gaye — Total "+rs(total)+" accounts se minus ho gaya."+(h?" Head > Monthly Management ke \""+h.name+"\" card par Transfer Amount "+rs(headTransferTotal(h))+" aur Remaining Amount "+rs(headRemaining(h))+" show ho raha hai.":""))}
 function delExpense(id){ensureFields();const e0=S.expenses.find(x=>x.id===id);
  if(e0&&e0.kind==="assetPurchase")return showMsg("Ye asset purchase hai — delete karne se hisaab bigad jayega. Asset Members se delete karein to purchase bhi wapas ho jayegi.");
  if(!askPakka("Expense delete karein?"))return;
@@ -2638,7 +2638,7 @@ function doTransfer(){ensureFields();const modalEl=document.getElementById("moda
   mgmtTrLiab=null;mgmtTrHead=null;mgmtTrCard=null;mgmtTrAmtVal="";
   save();closeModal();render();
   const srcLeft=l?liabAvail(l):(scope==="yearly"?yearlyBalances():monthlyBalances())[from];
-  showMsg("Transfer ho gaya — "+rs(amt)+" "+(l?"Liability card ("+l.lender+")":cap(from))+" se Head > "+headScopeLabel(headScope)+" ke \""+head.name+"\""+(sub?" ke \""+sub.name+"\" card":" card")+" mein chala gaya. "+(l?"Liability card":""+cap(from))+" mein ab "+rs(srcLeft)+" mojood hai, card par Transfer Amount "+rs(headTransferTotal(head))+" aur Available Balance "+rs(headRemaining(head))+" show ho raha hai.");
+  showMsg("Transfer ho gaya — "+rs(amt)+" "+(l?"Liability card ("+l.lender+")":cap(from))+" se Head > "+headScopeLabel(headScope)+" ke \""+head.name+"\""+(sub?" ke \""+sub.name+"\" card":" card")+" mein chala gaya. "+(l?"Liability card":""+cap(from))+" mein ab "+rs(srcLeft)+" mojood hai, card par Transfer Amount "+rs(headTransferTotal(head))+" aur Remaining Amount "+rs(headRemaining(head))+" show ho raha hai.");
   return}
  if(from===to)return showMsg("From aur To alag select karein.");
  if(!(amt>0))return showMsg("Amount likhein.");
@@ -2780,15 +2780,16 @@ function headSubline(h){const monthly=h.scope==="monthly",inner=monthly&&!!h.par
  return headScopeLabel(h.scope)+" • "+(h.date||"")}
 function headCardHTML(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
  /* Monthly, Monthly Management aur All Finance — sab cards ek jaise:
-    navy card, SELECTED badge, Available Balance, neeche 4 blocks.
-    Pehle (left) box mein Estimated Amount — purane aur naye, har card par. */
+    navy card, SELECTED badge, baray box mein Estimated Amount, neeche
+    4 blocks jinn mein pehla (left) box bhi Estimated Amount hai.
+    Available Balance card par kahin nahi — purane aur naye, har card par. */
  return `<button class="headlistcard vipmonth" onclick="openHead('${h.id}')">
  <div class="row"><div class="ico" style="width:54px;height:54px;font-size:27px">${esc(h.icon||"🏷️")}</div>
  <div class="grow"><span class="vipbadge">SELECTED</span>
  <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
  <div class="small muted">${esc(headSubline(h))}</div></div>
  <span style="font-size:24px;color:var(--gold2)">›</span></div>
- <div class="vipexp"><div class="l">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div>
+ <div class="vipexp"><div class="l">ESTIMATED AMOUNT</div><div class="v"><span>Rs</span> ${Math.round(est).toLocaleString("en-PK")}</div>
  <div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div>
  <div class="headmini"><div><div class="l">Estimated Amount</div><div class="v" style="color:#f0d48a">${rs(est)}</div></div>
  <div><div class="l">Transfer Amount</div><div class="v" style="color:#f0d48a">${rs(tr)}</div></div>
@@ -2983,7 +2984,7 @@ function submitHeadExpenses(){const h=headById(selHead);if(!h)return;
   subheadId:h.subheads[0].id,subheadName:i.name,catName:i.catName,productId:i.productId,
   icon:i.icon,unitName:i.unit,unitPrice:i.price,qty:i.qty,amount:i.price*i.qty,date:i.date}));
  hexpCart=[];openHeadInv=invoiceId;save();render();
- showMsg("Invoice ban gayi — total "+rs(total)+" hai. Neeche Expenses History mein invoice show ho rahi hai, click karke andar ke products show/hide kar sakte hain. Card par Available Balance "+rs(headRemaining(h))+" hai.")}
+ showMsg("Invoice ban gayi — total "+rs(total)+" hai. Neeche Expenses History mein invoice show ho rahi hai, click karke andar ke products show/hide kar sakte hain. Card par Remaining Amount "+rs(headRemaining(h))+" hai.")}
 function hexpReportHTML(){
  if(!hexpCart.length)return `<div class="headreport"><h4>🧾 Expenses List — Invoice Banegi</h4>
  <div class="empty">Product select karke Add (+) dabayen — product yahan Number 1, 2, 3… ki list mein add hota jayega. Submit par yehi list ek Invoice ban jayegi.</div></div>`;
@@ -3111,14 +3112,14 @@ function renderHeadDetail(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem
  const monthly=h.scope==="monthly",inner=monthly&&!!h.parentId,parent=inner?headById(h.parentId):null;
  const kids=monthly&&!inner?childCardsOf(h.id):[];
  /* Sab cards ek jaise dikhte hain — Monthly ho, Monthly Management ho
-    ya All Finance: SELECTED badge, Available Balance, 4 blocks, aur
-    card ke neeche sirf Estimate | Expenses (Head aur Unit nahi). */
+    ya All Finance: SELECTED badge, baray box mein Estimated Amount,
+    4 blocks, aur card ke neeche sirf Estimate | Expenses (Head aur Unit nahi). */
  const cardTop=`<div class="headfull"><div class="headtop"><div class="row"><div class="hicon">${esc(h.icon||"🏷️")}</div>
  <div class="grow"><span class="badge y">SELECTED</span>
  <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
  <div class="hsub">${esc(headSubline(h))}</div></div>
  <button class="editpill" aria-label="Card edit" title="Card edit" onclick="editHead('${h.id}')">✏️</button></div>
- <div class="vipexp"><div class="l">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div><div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div></div>
+ <div class="vipexp"><div class="l">ESTIMATED AMOUNT</div><div class="v"><span>Rs</span> ${Math.round(est).toLocaleString("en-PK")}</div><div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div></div>
  <div class="headblocks">${block("Estimated Amount",est,"gold")}${block("Transfer Amount ↑",tr,"gold")}
  ${block("Expenses",ex)}${block("Remaining Amount",rem,rem<0?"red":"gold","Transfer − Expenses")}</div>
  <div class="headprogress"><i style="width:${est>0?Math.min(100,Math.max(0,tr/est*100)):0}%"></i></div></div>`;
@@ -3164,7 +3165,7 @@ function renderMonthlyExpenses(){ensureFields();
  const list=headsForScope(headScope);
  $("#app").innerHTML=head("Head",headScopeLabel(headScope)+" Heads")+`
  <button class="btn alt" style="margin-bottom:10px" onclick="backToHeadScopes()">← Monthly / Monthly Management / All Finance</button>
- <p class="muted small" style="margin:0 2px 10px">Ye cards <b>${headScopeLabel(headScope)} module</b> se linked hain — wahan ke Head tab mein bhi yehi cards show hote hain, aur wahan ke Transfer se bheja amount inhi cards ke Transfer Amount aur Available Balance mein aata hai.</p>
+ <p class="muted small" style="margin:0 2px 10px">Ye cards <b>${headScopeLabel(headScope)} module</b> se linked hain — wahan ke Head tab mein bhi yehi cards show hote hain, aur wahan ke Transfer se bheja amount inhi cards ke Transfer Amount aur Remaining Amount mein aata hai.</p>
  <button class="addincbtn" onclick="createHeadForm('${headScope}')">+ Create Head — ${headScopeLabel(headScope)}</button>
  <div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">Created Heads — ${headScopeLabel(headScope)}</h3>
  <span class="badge y">${list.length} Heads</span></div>
@@ -3282,4 +3283,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 22:17 PKT -->
+<!-- Household Financial Admin update 2026-12-30 22:19 PKT -->
