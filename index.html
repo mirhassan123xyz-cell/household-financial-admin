@@ -363,12 +363,8 @@ html{overflow-anchor:none}body{overflow-anchor:none}
 .formarrow.open .chev{transform:rotate(180deg)}
 @keyframes arrowPop{from{opacity:0;transform:translateY(-7px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media (prefers-reduced-motion:reduce){.formarrow{animation:none}.formarrow .chev{transition:none}}
-.fromrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
-.fromrow button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 3px;font:inherit;font-weight:850;font-size:12.5px;color:var(--navy);cursor:pointer;min-width:0}
-.fromrow button span{display:block;font-size:11px;color:var(--mute);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fromrow button.sel{background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;border-color:#0d2a57;box-shadow:0 8px 18px rgba(8,26,56,.25)}
-.fromrow button.sel span{color:#f0d48a}
-/* Transfer page: From/Head select ke samne amount, neeche scroll cards,
+/* Transfer page (Monthly, Monthly Management aur Yearly Management — teeno
+   mein ek jaisa form): From/To select ke samne amount, neeche scroll cards,
    select card ka Available Balance alag saaf bar mein, aakhir mein Amount */
 .trpickgrid{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 2px}
 .trselrow{display:flex;gap:8px;align-items:stretch}
@@ -1396,74 +1392,123 @@ function monArrowHTML(closed){if(!monStrip)return"";
   :(isInc?"Income":"Transfer")+" Form "+(monFormOpen?"Band Karein":"Kholein");
  const btn=`<button class="formarrow ${monFormOpen?"open":""}" aria-expanded="${monFormOpen}" aria-label="${label}" onclick="monFormToggle()"><span class="facirc"><span class="chev">▾</span></span>${label}</button>`;
  return `<div class="arrowrow"><div class="ahalf">${isInc?btn:""}</div><div class="ahalf">${isInc?"":btn}</div></div>`}
-function trSetFrom(a){captureTr();trFrom=a;render()}
 function trSetMonth(m){captureTr();trMonth=m;trCard=null;render()}
 const innerCardsOfMonth=mid=>monthCardsOf(mid).flatMap(p=>childCardsOf(p.id).map(c=>({card:c,parent:p})));
+/* Monthly Transfer form = Monthly Management Transfer form jaisa hi:
+   From account select + samne balance, Liability select ho to neeche
+   scroll cards + select card ka Available Balance, To mein Month select
+   + samne Available Balance, neeche us month ke cards scroll mein,
+   card select par Available Balance, aakhir mein Amount.
+   Hisaab Monthly wala hi hai: amount Month ke inner card (maslan Rashan)
+   mein jata hai aur sirf ek dafa minus hota hai. */
+function monTrPickLiab(id){trLiab=id;
+ document.querySelectorAll("[data-mliab]").forEach(el=>el.classList.toggle("sel",el.dataset.mliab===id));
+ updTrPreview()}
+function monTrPickCard(id){trCard=id;
+ document.querySelectorAll("[data-mcard]").forEach(el=>el.classList.toggle("sel",el.dataset.mcard===id));
+ updTrPreview()}
+function monTrFromChange(a){captureTr();trFrom=a;updTrPreview()}
 function transferPanelHTML(closed){ensureFields();
  const b=selMonth&&!closed?manageMonthBalances(selMonth):finishBal(zeroBal());
  if(!trMonth||!monthObj(trMonth))trMonth=selMonth;
  const inners=trMonth?innerCardsOfMonth(trMonth):[];
- if(!trCard||!inners.some(x=>x.card.id===trCard))trCard=inners.length?inners[0].card.id:null;
- return `<div class="card incpanel"><div class="row between"><h3>⇄ Transfer — Card Mein Amount Bhejein</h3>
- <button class="btn alt sm" style="flex:none" onclick="monFormToggle()">✕ Band</button></div>
- <label>1) Transfer From — Account Select Karein (jis account mein paisay mojood hain)</label>
- <div class="fromrow">${[["cash","💵","Cash",rs(b.cash)+" mojood"],["bank","🏦","Bank",rs(b.bank)+" mojood"],
-  ["saving","🐷","Saving",rs(b.saving)+" mojood"],["liabilities","🤝","Liabilities",rs(liabAvailTotal())+" mojood"]].map(x=>
-  `<button class="${trFrom===x[0]?"sel":""}" onclick="trSetFrom('${x[0]}')">${x[1]} ${x[2]}${trFrom===x[0]?" ✓":""}<span>${x[3]}</span></button>`).join("")}</div>
- ${trFrom==="liabilities"?`<div class="field"><label>Liability Account Select Karein</label>
- ${liabOpenList().length?`<select id="trLiabSel" onchange="trLiab=this.value;updTrPreview()">${liabOpenList().map(l=>`<option value="${l.id}" ${l.id===(trLiab||(liabOpenList()[0]||{}).id)?"selected":""}>🤝 ${esc(l.lender)} — Liability Account mein ${rs(liabAvail(l))} mojood</option>`).join("")}</select>`
- :'<div class="empty">Koi liability account nahi — Members se Create Account karein, phir yahan se transfer hoga.</div>'}</div>`:""}
- <div class="field"><label>2) To — Month Select Karein</label>
- <select onchange="trSetMonth(this.value)">${S.months.length?S.months.slice().sort((a,b2)=>a.id<b2.id?1:-1).map(x=>`<option value="${x.id}" ${x.id===trMonth?"selected":""}>📅 ${mName(x.id)}${x.closed?" 🔒 Closed":""}</option>`).join(""):'<option value="">Koi month nahi</option>'}</select></div>
- <div class="field"><label>3) To — ${trMonth?mName(trMonth):"Month"} Ka Card Select Karein</label>
- ${inners.length?`<select id="trCardSel" onchange="trCard=this.value">${inners.map(({card:c,parent:p})=>`<option value="${c.id}" ${c.id===trCard?"selected":""}>${esc(c.icon||"🪪")} ${esc(c.name)} — ${esc(p.name)} ke andar • Transfer ${rs(headTransferTotal(c))} • Remaining ${rs(headRemaining(c))}</option>`).join("")}</select>`
- :`<div class="empty">${trMonth?mName(trMonth):"Is month"} ke andar abhi koi card nahi. Head &gt; Monthly mein month card kholein aur upar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}</div>
- <div class="field"><label>4) Amount Likhein (Rs)</label>
+ if(trCard&&!inners.some(x=>x.card.id===trCard))trCard=null;
+ const liabs=liabOpenList().slice().sort((x,y)=>liabAvail(y)-liabAvail(x));
+ if(trLiab&&!liabs.some(l=>l.id===trLiab))trLiab=null;
+ const fromLiab=trFrom==="liabilities";
+ const selLiab=fromLiab&&trLiab?liabById(trLiab):null;
+ const selCard=trCard?inners.find(x=>x.card.id===trCard):null;
+ const monthAvail=inners.reduce((a,x)=>a+headRemaining(x.card),0);
+ const multiParent=new Set(inners.map(x=>x.parent.id)).size>1;
+ const liabCard=l=>{const av=liabAvail(l);return `<button type="button" class="liabpick trpick ${l.id===trLiab?"sel":""}" data-mliab="${l.id}" ${av>0?`onclick="monTrPickLiab('${l.id}')"`:"disabled"}>
+  <span class="lpav">🤝</span><span class="lpinfo"><span class="lpname">${esc(l.lender)}</span>
+  <span class="lpmeta"><span><i>Available Balance</i> ${rs(av)}</span></span></span>
+  <span class="lpcheck">✓</span></button>`};
+ const innerCard=({card:c,parent:p})=>`<button type="button" class="liabpick trpick ${c.id===trCard?"sel":""}" data-mcard="${c.id}" onclick="monTrPickCard('${c.id}')">
+  <span class="lpav">${esc(c.icon||"🪪")}</span><span class="lpinfo"><span class="lpname">${esc(c.name)}</span>
+  <span class="lpmeta"><span><i>Available Balance</i> ${rs(headRemaining(c))}</span>${multiParent?`<span>${esc(p.name)}</span>`:""}</span></span>
+  <span class="lpcheck">✓</span></button>`;
+ const selBal=(name,amt)=>`<span class="sbname">${esc(name)}</span><span class="sbbal"><i>Available Balance</i><b>${rs(amt)}</b></span>`;
+ return `<div class="card trpage">
+ <div class="trhead"><span class="tric">⇄</span><h3>Transfer</h3></div>
+ <div class="trbody">
+ <div class="trblock from"><label for="mtrFrom">From</label>
+ <div class="trselrow"><select id="mtrFrom" onchange="monTrFromChange(this.value)">${accOptions(trFrom,true)}</select>
+ <div class="tramtbox" id="mtrFromBal"><span>${fromLiab?"Available Balance":"Balance"}</span><b>${rs(fromLiab?liabAvailTotal():b[trFrom])}</b></div></div>
+ <div id="mtrFromLiabWrap" class="trcardblock" style="display:${fromLiab?"block":"none"}">
+ <div class="trlab">Card</div>
+ ${liabs.length?`<div class="trscroll">${liabs.map(liabCard).join("")}</div>
+ <div class="trselbal" id="mtrFromCardBal" style="display:${selLiab?"flex":"none"}">${selLiab?selBal(selLiab.lender,liabAvail(selLiab)):""}</div>`:'<div class="empty">Koi card nahi.</div>'}
+ </div></div>
+ <div class="trarrow"><span>↓</span></div>
+ <div class="trblock to"><label for="mtrMonth">To — Month</label>
+ <div class="trselrow"><select id="mtrMonth" onchange="trSetMonth(this.value)">${S.months.length?S.months.slice().sort((a,b2)=>a.id<b2.id?1:-1).map(x=>`<option value="${x.id}" ${x.id===trMonth?"selected":""}>${mName(x.id)}${x.closed?" 🔒 Closed":""}</option>`).join(""):'<option value="">Koi month nahi</option>'}</select>
+ <div class="tramtbox" id="mtrMonthBal"><span>Available Balance</span><b>${rs(monthAvail)}</b></div></div>
+ <div class="trcardblock">
+ <div class="trlab">Card</div>
+ ${inners.length?`<div class="trscroll">${inners.map(innerCard).join("")}</div>
+ <div class="trselbal" id="mtrCardBal" style="display:${selCard?"flex":"none"}">${selCard?selBal(selCard.card.name,headRemaining(selCard.card)):""}</div>`
+ :`<div class="empty">${trMonth?mName(trMonth):"Is month"} ke andar abhi koi card nahi. Head &gt; Monthly mein month card kholein aur upar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
+ </div></div>
+ <div class="tramt"><label for="trAmt">Amount (Rs)</label>
  <input id="trAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0" value="${esc(trAmtVal)}" oninput="updTrPreview()"></div>
- <p class="small" id="trPreview" style="font-weight:800;color:var(--navy)">${trFrom==="liabilities"
-  ?"🤝 Liability Account se transfer — amount card mein chala jayega aur Liability Account se minus ho jayega."
-  :"From "+METHOD[trFrom]+" — mojood balance: "+rs(b[trFrom])+". Amount likhein, transfer ke baad ka balance yahan real-time show hoga."}</p>
- <button class="btn gold" style="width:100%" ${closed||!selMonth||!inners.length||(trFrom==="liabilities"&&!liabOpenList().length)?"disabled":""} onclick="doMonTransfer()">⇄ Transfer Karein</button>
- ${closed?'<p><span class="badge r">🔒 Ye month close hai — transfer nahi ho sakta.</span></p>':""}</div>`}
-function updTrPreview(){captureTr();const el=document.getElementById("trPreview");if(!el)return;
- const amt=+trAmtVal||0;
- if(trFrom==="liabilities"){const l=(liabById(trLiab)&&!liabClosed(liabById(trLiab))?liabById(trLiab):liabOpenList()[0]);
-  if(!l){el.textContent="🤝 Koi liability account nahi — pehle Members se liability banayein.";el.style.color="var(--red)";return}
-  if(amt>liabAvail(l)){el.textContent="⚠️ Liability Account ("+l.lender+") mein sirf "+rs(liabAvail(l))+" mojood hai — "+rs(amt)+" transfer nahi ho sakta.";el.style.color="var(--red)";return}
-  el.textContent="🤝 "+l.lender+" Liability Account — mojood "+rs(liabAvail(l))+(amt>0?". Transfer ke baad Liability Account mein "+rs(liabAvail(l)-amt)+" reh jayega.":". Amount likhein, transfer ke baad ka balance yahan real-time show hoga.");
-  el.style.color="var(--navy)";return}
- const bal=selMonth?manageMonthBalances(selMonth)[trFrom]:0;
- if(amt>bal){el.textContent="⚠️ "+cap(trFrom)+" mein sirf "+rs(bal)+" mojood hai — "+rs(amt)+" transfer nahi ho sakta. Jis account mein paisay na hon, wahan se transfer nahi hoga.";
-  el.style.color="var(--red)";return}
- el.textContent="From "+METHOD[trFrom]+" — mojood balance: "+rs(bal)+(amt>0?". Transfer ke baad balance: "+rs(bal-amt)+".":". Amount likhein, transfer ke baad ka balance yahan real-time show hoga.");
- el.style.color="var(--navy)"}
+ <p class="trwarn" id="trPreview" style="display:none"></p>
+ <button class="btn gold trbtn" ${closed||!selMonth?"disabled":""} onclick="doMonTransfer()">⇄ Transfer Karein</button>
+ ${closed?'<p><span class="badge r">🔒 Ye month close hai — transfer nahi ho sakta.</span></p>':""}
+ </div></div>`}
+function updTrPreview(){captureTr();
+ const amt=+trAmtVal||0,fromLiab=trFrom==="liabilities";
+ const b=selMonth?manageMonthBalances(selMonth):zeroBal();
+ const balHTML=(label,amt2)=>"<span>"+label+"</span><b>"+rs(amt2)+"</b>";
+ const selBalHTML=(name,amt2)=>'<span class="sbname">'+esc(name)+'</span><span class="sbbal"><i>Available Balance</i><b>'+rs(amt2)+"</b></span>";
+ /* Select ke samne amount: Liability select ho to total Available Balance,
+    warna us account ka Balance. */
+ const fromBal=document.getElementById("mtrFromBal");
+ if(fromBal)fromBal.innerHTML=fromLiab?balHTML("Available Balance",liabAvailTotal()):balHTML("Balance",b[trFrom]||0);
+ const wrap=document.getElementById("mtrFromLiabWrap");
+ if(wrap)wrap.style.display=fromLiab?"block":"none";
+ /* Scroll cards mein se select card ka Available Balance neeche saaf show */
+ const selLiab=fromLiab&&trLiab?liabById(trLiab):null;
+ const fromCardBal=document.getElementById("mtrFromCardBal");
+ if(fromCardBal){fromCardBal.style.display=selLiab?"flex":"none";
+  if(selLiab)fromCardBal.innerHTML=selBalHTML(selLiab.lender,liabAvail(selLiab))}
+ const selCard=trCard?S.heads.find(h=>h.id===trCard):null;
+ const cardBal=document.getElementById("mtrCardBal");
+ if(cardBal){cardBal.style.display=selCard?"flex":"none";
+  if(selCard)cardBal.innerHTML=selBalHTML(selCard.name,headRemaining(selCard))}
+ const pv=document.getElementById("trPreview");if(!pv)return;
+ const avail=fromLiab?(selLiab?liabAvail(selLiab):null):(b[trFrom]||0);
+ if(avail!=null&&amt>avail){pv.style.display="block";
+  pv.textContent="⚠️ "+(fromLiab?selLiab.lender+" — Available Balance":cap(trFrom)+" Balance")+" sirf "+rs(avail)+" hai."}
+ else{pv.style.display="none";pv.textContent=""}}
 function doMonTransfer(){ensureFields();captureTr();
  if(!selMonth)return showMsg("Pehle month create/select karein.");
  if(isClosedMonth(selMonth))return showMsg("Ye month close hai — transfer nahi ho sakta.");
- if(!trMonth||!monthObj(trMonth))return showMsg("To mein month select karein.");
+ if(!trMonth||!monthObj(trMonth))return showMsg("To mein Month select karein.");
  if(isClosedMonth(trMonth))return showMsg(mName(trMonth)+" close hai — is month ke card mein transfer nahi ho sakta.");
  const head=S.heads.find(h=>h.id===trCard);
  if(!head||head.scope!=="monthly"||!head.parentId||head.monthId!==trMonth)
-  return showMsg("Card select karein — pehle Head > Monthly mein "+mName(trMonth)+" card ke andar Rashan jaisa card banayein, phir woh card yahan show hoga.");
+  return showMsg("To mein card select karein — Month select karke neeche scroll cards mein se card select karein, phir transfer hoga. Card na ho to pehle Head > Monthly mein "+mName(trMonth)+" card ke andar Rashan jaisa card banayein.");
  const amt=+trAmtVal||0;
  if(!(amt>0))return showMsg("Amount likhein.");
  const date=today().slice(0,7)===selMonth?today():selMonth+"-01",transferId=uid(),expId=uid();
  let liab=null;
- if(trFrom==="liabilities"){liab=(liabById(trLiab)&&!liabClosed(liabById(trLiab))?liabById(trLiab):liabOpenList()[0]);
-  if(!liab)return showMsg("Liability account select karein — pehle Members se liability banayein. Account ke baghair transfer nahi hoga.");
-  if(amt>liabAvail(liab))return showMsg("Liability Account ("+liab.lender+") mein sirf "+rs(liabAvail(liab))+" mojood hai — "+rs(amt)+" transfer nahi ho sakta. Pehle Liability mein amount jama karein.");
+ if(trFrom==="liabilities"){liab=trLiab?liabById(trLiab):null;
+  if(!liab||liabClosed(liab))return showMsg("Pehle From mein Liability card select karein — scroll cards mein se jis card mein Available Balance ho, woh card select karein, phir transfer hoga.");
+  if(amt>liabAvail(liab))return showMsg("Liability card ("+liab.lender+") mein sirf "+rs(liabAvail(liab))+" mojood hai — "+rs(amt)+" transfer nahi ho sakta. Transfer nahi hua.");
   if(!Array.isArray(liab.borrowTranches))liab.borrowTranches=[];
   liab.borrowTranches.push({id:uid(),expenseId:expId,amount:amt,account:"cash",scope:"manage",date,fromAvail:true})}
  else{const b=manageMonthBalances(selMonth);
-  if(amt>b[trFrom])return showMsg(cap(trFrom)+" mein itni amount mojood nahi hai. Mojood balance: "+rs(b[trFrom])+". Jis account mein paisay na hon, wahan se transfer nahi hoga.")}
+  if(amt>b[trFrom])return showMsg(cap(trFrom)+" mein itni amount mojood nahi hai. Mojood balance: "+rs(b[trFrom])+". Jis account mein paisay na hon, wahan se transfer nahi hoga. Transfer nahi hua.")}
  S.expenses.push({id:expId,headId:head.id,headName:head.name,amount:amt,date,
   account:liab?"cash":trFrom,note:head.name+" card transfer",assetId:"",transferId,
   headTransferRecorded:true,scope:"manage",month:selMonth,toMonth:trMonth,
   fromAccount:trFrom,liabId:liab?liab.id:"",liabName:liab?liab.lender:"",liabBorrow:!!liab});
- head.transfers.push({id:transferId,amount:amt,date,source:"monthly",fromAccount:trFrom});
+ head.transfers.push({id:transferId,amount:amt,date,source:"monthly",fromAccount:trFrom,liabId:liab?liab.id:""});
  /* Transfer form khula rahe taake neeche Transfer History mein nayi entry
-    foran nazar aaye — upar wale arrow ya Band button se hide hoga. */
- trAmtVal="";monStrip="transfer";monFormOpen=true;save();render();
+    foran nazar aaye — upar wale arrow se hide hoga. Selection clear,
+    taake agla transfer naye card select karke ho. */
+ trAmtVal="";trLiab=null;trCard=null;monStrip="transfer";monFormOpen=true;save();render();
  showMsg("Transfer ho gaya — "+rs(amt)+" "+(liab?"Liabilities ("+liab.lender+")":cap(trFrom))+" se \""+head.name+"\" card ("+mName(trMonth)+") mein chala gaya. Neeche Transfer History mein ye entry aa gayi hai. Card par Transfer Amount "+rs(headTransferTotal(head))+" aur Remaining "+rs(headRemaining(head))+" show ho raha hai.")}
 function receiptMemberGroups(items){
  const map=new Map();
@@ -2987,4 +3032,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 15:53 PKT -->
+<!-- Household Financial Admin update 2026-12-30 20:29 PKT -->
