@@ -237,6 +237,10 @@ img{max-width:100%}
 .headprogress{height:6px;background:rgba(255,255,255,.16)}
 .headprogress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c9a24b,#f7e3a1)}
 .headtabs button{font-size:12px;padding:10px 1px}
+.headtabs2{display:flex;background:#fff;border:1px solid var(--line);border-radius:18px;padding:5px;gap:0;margin-bottom:8px;box-shadow:0 8px 20px rgba(8,26,56,.08)}
+.headtabs2 button{flex:1;min-width:0;border:0;background:transparent;padding:13px 4px;border-radius:14px;font:inherit;font-weight:800;font-size:14px;color:#5b6a85;cursor:pointer;white-space:nowrap}
+.headtabs2 button+button{border-left:1px solid var(--line);border-radius:0 14px 14px 0}
+.headtabs2 button.sel{background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;border-left-color:transparent;box-shadow:0 6px 14px rgba(8,26,56,.3)}
 .exprow{border:1px solid var(--line);background:#fbfcfe;border-radius:16px;padding:11px;margin-bottom:10px}
 .expgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.expgrid .field{margin:0;min-width:0}
 .expgrid input,.expgrid select{padding:9px 8px;font-size:12.5px;min-height:42px}
@@ -881,7 +885,7 @@ else if(!zeroMigration){save()}
 function logout(){role="admin";view="admin";mod="dashboard";loginUser=null;closeModal();render()}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
  const denyText=/add|create|edit|delete|submit|save|transfer|print|share|export|import|close month|december close|purchase|zero karein|password change|band|🗑|✏️|⊕|\+|✓ submit/i;
- const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|manageTab=|invTab=|repTab=|finTab=|meTab=|yearTab=|headTab=|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
+ const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|manageTab=|invTab=|repTab=|finTab=|meTab=|yearTab=|headTab=|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
  root.querySelectorAll("button,input,select,textarea,a,label").forEach(el=>{
   const oc=el.getAttribute("onclick")||"",txt=(el.textContent||"").trim();
   if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){
@@ -1802,7 +1806,7 @@ function purReportHTML(){
  <table class="headreptable">${head}${body}
  <tr class="total"><td colspan="7">Grand Total</td><td class="amt2">${rs(total)}</td><td></td></tr>
  </table></div></div>`}
-function managePurchasingBody(closed,cardId){
+function managePurchasingBody(closed,cardId,histOnly){
  const r=purRow(),prods=S.products.filter(p=>p.catId===r.catId);
  const unitNames=S.units.map(u=>u.name);
  if(r.unit&&!unitNames.includes(r.unit))unitNames.push(r.unit);
@@ -1831,16 +1835,17 @@ function managePurchasingBody(closed,cardId){
  const card=cardId?S.heads.find(x=>x.id===cardId):null;
  const limitBanner=card?`<div class="cardlimit">🪪 <b>${esc(card.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(card))}</b> • Expenses <b>${rs(headExpensesTotal(card))}</b> • Remaining <b>${rs(headRemaining(card))}</b><br>Is card mein sirf Remaining tak purchasing hogi. Is se zyada purchasing submit karne par error aayega.</div>`:"";
  const invs=selMonth?purchOf(selMonth).filter(p=>!cardId||p.headCardId===cardId).slice().sort((a,b)=>a.date<b.date?1:-1):[];
- const hist=`<div class="card"><h3>📦 Purchasing Inventory</h3>
+ const hist=`<div class="card"><h3>${cardId?"🧾 Expenses History":"📦 Purchasing Inventory"}</h3>
  ${invs.length?invs.map((inv,ix)=>`<div class="listrow" style="cursor:pointer" onclick="histInv=histInv==='${inv.id}'?null:'${inv.id}';render()">
- <div class="grow"><b>Inventory ${invs.length-ix}</b> <span class="small muted">📅 ${inv.date}</span><div class="small muted">${inv.items.length} items</div></div>
+ <div class="grow"><b>${cardId?"Invoice":"Inventory"} ${invs.length-ix}</b> <span class="small muted">📅 ${inv.date}</span><div class="small muted">${inv.items.length} items</div></div>
  <span class="amt">Total ${rs(inv.items.reduce((a,i)=>a+i.price*i.qty,0))}</span><span>${histInv===inv.id?"▴":"▾"}</span></div>
  ${histInv===inv.id?inv.items.map((i,ii)=>`<div class="listrow" style="margin-left:12px"><div class="ico">${i.icon}</div>
  <div class="grow"><b>${ii+1}. ${esc(i.name)}</b><div class="small muted">${i.catName?esc(i.catName)+" • ":""}${i.qty} ${esc(i.unit)} × ${rs(i.price)}${i.date?" • "+esc(i.date):""}</div></div>
  <span class="amt">${rs(i.price*i.qty)}</span><span style="color:var(--green)">✓</span></div>`).join("")+
  `<div class="totalbar"><span>${inv.items.length} items</span><span>Total ${rs(inv.items.reduce((a,i)=>a+i.price*i.qty,0))}</span></div>
- ${closed?"":`<button class="btn danger sm" style="width:100%;margin-bottom:10px" onclick="delPurchase('${inv.id}')">🗑 Inventory Delete — Amount Wapas</button>`}`:""}`).join("")
- :'<div class="empty">Is month mein abhi purchasing inventory nahi.</div>'}</div>`;
+ ${closed?"":`<button class="btn danger sm" style="width:100%;margin-bottom:10px" onclick="delPurchase('${inv.id}')">🗑 ${cardId?"Invoice":"Inventory"} Delete — Amount Wapas</button>`}`:""}`).join("")
+ :`<div class="empty">${cardId?"Abhi koi expense nahi — Expenses mein product select karke Add aur Submit karein, yahan Invoice ban jayegi.":"Is month mein abhi purchasing inventory nahi."}</div>`}</div>`;
+ if(histOnly)return hist;
  return limitBanner+(purPanel?"":amountBoxes(selMonth))+
  `<div class="row" style="margin-bottom:10px"><button class="arrowbtn" aria-label="Purchasing panel show/hide" onclick="purPanel=!purPanel;render()">${purPanel?"⌃":"⌄"}</button>
  <span class="small muted">${purPanel?"Arrow dabayen — panel hide, amount boxes + history upar":"Arrow dabayen — purchasing panel show"}</span></div>`+panel+hist}
@@ -1919,8 +1924,8 @@ function submitEstimate(){const h=headById(selHead);if(!h)return;
   estCart.push(estRecord(r));estCurrent={...r,qty:""}}
  if(!estCart.length)return showMsg("Category, Product aur Unit select karke Unit Price aur Quantity likhein, Plus dabayen, phir Submit karein.");
  if(!Array.isArray(h.subheads)||!h.subheads.length)h.subheads=[{id:uid(),name:h.name,icon:h.icon||"🛒"}];
- const total=estCart.reduce((a,i)=>a+i.price*i.qty,0);
- estCart.forEach(i=>h.estimates.push({id:uid(),subheadId:h.subheads[0].id,
+ const total=estCart.reduce((a,i)=>a+i.price*i.qty,0),batchId=uid();
+ estCart.forEach(i=>h.estimates.push({id:uid(),invoiceId:batchId,subheadId:h.subheads[0].id,
   subheadName:i.name,catName:i.catName,productId:i.productId,icon:i.icon,
   unitName:i.unit,unitPrice:i.price,qty:i.qty,amount:i.price*i.qty,date:i.date}));
  estCart=[];save();render();
@@ -2729,8 +2734,8 @@ function openHead(id){const h=headById(id);
  /* Module (Monthly Management / All Finance) ke Head tab se card click
     ho to Head module mein wohi linked card khulta hai. */
  mod="expenses";
- if(h){headScope=h.scope;if(h.monthId){selMonth=h.monthId;purMonth=h.monthId}}selHead=id;headTab=h&&h.parentId?"estimate":"head";headPanelOpen=true;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;navTop=true;render()}
-function backToHeads(){selHead=null;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;navTop=true;render()}
+ if(h){headScope=h.scope;if(h.monthId){selMonth=h.monthId;purMonth=h.monthId}}selHead=id;headTab="estimate";headPanelOpen=true;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];estCurrent=null;hexpCart=[];hexpCurrent=null;openHeadInv=null;navTop=true;render()}
+function backToHeads(){selHead=null;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];hexpCart=[];openHeadInv=null;navTop=true;render()}
 function backToParentCard(parentId){estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;openHead(parentId)}
 function createHeadForm(scope=headScope||"monthly"){ensureFields();headScope=scope;pickIcon=scope==="monthly"?"📅":"🏗️";const isCard=scope==="monthly";
  if(isCard&&(!selMonth||!monthObj(selMonth))){showMsg("Pehle Create New Month se month banayein, phir us month ke andar card banega.");return createMonthForm()}
@@ -2768,30 +2773,26 @@ function createInnerCard(parentId){ensureFields();const p=headById(parentId);if(
   subheads:[{id:uid(),name:n,icon:pickIcon||"🛒"}],estimates:[],headExpenses:[],transfers:[]};
  S.heads.push(h);save();closeModal();openHead(parentId);
  showMsg("Card ban gaya — \""+p.name+"\" card ke neeche show ho raha hai. Ye card Monthly > Expenses mein Head ban kar bhi show hoga. Card par click karke Estimate aur Expenses kholein.")}
-function headCardHTML(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
- if(h.scope==="monthly"){const inner=!!h.parentId,kids=inner?0:childCardsOf(h.id).length;
-  return `<button class="headlistcard vipmonth ${inner?"innercard":""}" onclick="openHead('${h.id}')">
-  <div class="row"><div class="ico" style="width:54px;height:54px;font-size:27px">${esc(h.icon||"📅")}</div>
-  <div class="grow"><span class="vipbadge">${inner?"★ VIP CARD":"★ VIP MONTHLY CARD"}</span>
-  <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
-  <div class="small muted">${h.monthId?mName(h.monthId):"Monthly"}${inner?" • Estimate • Expenses":" • Andar "+kids+" Card"+(kids===1?"":"s")} • ${esc(h.date||"")}</div></div>
-  <span style="font-size:24px;color:var(--gold2)">›</span></div>
-  <div class="vipexp"><div class="l">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div>
-  <div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div>
-  <div class="headmini"><div><div class="l">Available Amount</div><div class="v ${rem<0?"neg":""}" style="${rem<0?"":"color:#f0d48a"}">${rs(rem)}</div></div>
-  <div><div class="l">Transfer Amount</div><div class="v" style="color:#f0d48a">${rs(tr)}</div></div>
-  <div><div class="l">Expenses Amount</div><div class="v">${rs(ex)}</div></div>
-  <div><div class="l">Remaining Amount</div><div class="v ${rem<0?"neg":""}" style="${rem<0?"":"color:#f0d48a"}">${rs(rem)}</div></div></div></button>`}
- return `<button class="headlistcard" onclick="openHead('${h.id}')">
- <div class="row"><div class="ico" style="width:52px;height:52px;font-size:26px">${esc(h.icon||"🏷️")}</div>
- <div class="grow"><div class="hname">${esc(h.name)}</div>
- <div class="small muted">${h.subheads.length} Sub-Heads • ${esc(h.date||"")}</div></div><span style="font-size:22px;color:var(--gold)">›</span></div>
+function headSubline(h){const monthly=h.scope==="monthly",inner=monthly&&!!h.parentId;
+ const parent=inner?S.heads.find(x=>x.id===h.parentId):null;
+ if(monthly&&!inner)return (h.monthId?mName(h.monthId):"Monthly")+" • Andar "+childCardsOf(h.id).length+" Card"+(childCardsOf(h.id).length===1?"":"s")+" • "+(h.date||"");
+ if(inner)return (h.monthId?mName(h.monthId):"Monthly")+(parent?" • "+parent.name+" ke andar":"")+" • "+(h.date||"");
+ return headScopeLabel(h.scope)+" • "+(h.date||"")}
+function headCardHTML(h){const t=headTotals(h),tr=t.tr,ex=t.ex,rem=t.rem;
+ /* Monthly, Monthly Management aur All Finance — sab cards ek jaise:
+    navy card, SELECTED badge, Available Balance, neeche 4 blocks. */
+ return `<button class="headlistcard vipmonth" onclick="openHead('${h.id}')">
+ <div class="row"><div class="ico" style="width:54px;height:54px;font-size:27px">${esc(h.icon||"🏷️")}</div>
+ <div class="grow"><span class="vipbadge">SELECTED</span>
+ <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
+ <div class="small muted">${esc(headSubline(h))}</div></div>
+ <span style="font-size:24px;color:var(--gold2)">›</span></div>
  <div class="vipexp"><div class="l">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div>
- <div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses: <b>${rs(ex)}</b></div></div>
+ <div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div>
  <div class="headmini"><div><div class="l">Available Amount</div><div class="v ${rem<0?"neg":""}" style="${rem<0?"":"color:#f0d48a"}">${rs(rem)}</div></div>
  <div><div class="l">Transfer Amount</div><div class="v" style="color:#f0d48a">${rs(tr)}</div></div>
  <div><div class="l">Expenses</div><div class="v">${rs(ex)}</div></div>
- <div><div class="l">Remaining Amount</div><div class="v ${rem<0?"neg":""}">${rs(rem)}</div></div></div></button>`}
+ <div><div class="l">Remaining Amount</div><div class="v ${rem<0?"neg":""}" style="${rem<0?"":"color:#f0d48a"}">${rs(rem)}</div></div></div></button>`}
 function subheadTotals(h,id){return{
  est:h.estimates.filter(x=>x.subheadId===id).reduce((a,x)=>a+x.amount,0),
  exp:h.headExpenses.filter(x=>x.subheadId===id).reduce((a,x)=>a+x.amount,0)}}
@@ -2923,20 +2924,146 @@ function submitHeadEntries(kind){const h=headById(selHead);if(!h)return;
   if(kind==="estimate")h.estimates.push(rec);else h.headExpenses.push(rec)});
  if(kind==="estimate"){estimateRows=null;estimateCurrent=null}else{headExpenseRows=null;headExpenseCurrent=null}
  save();render();showMsg((kind==="estimate"?"Estimate":"Expenses")+" submit ho gaya — Report neeche show ho raha hai. Total "+rs(rows.reduce((a,r)=>a+(+r.amount),0)))}
+/* ---------- CARD EXPENSES (Monthly Management / All Finance) ----------
+   Product Inventory module se select hota hai, bilkul Estimate ki tarah.
+   Product select -> Add (+) -> Submit = ek Invoice. Neeche Expenses
+   History mein invoices banti rehti hain; invoice par click karne se
+   andar ke products show/hide hote hain. */
+let hexpCart=[],hexpCurrent=null,openHeadInv=null;
+function hexpDefaults(catId,prodId,prev){
+ const cat=S.categories.find(c=>c.id===catId)||S.categories[0]||null;
+ const prods=cat?S.products.filter(x=>x.catId===cat.id):[];
+ const prod=prods.find(x=>x.id===prodId)||prods[0]||null;
+ return {catId:cat?cat.id:"",prodId:prod?prod.id:"",
+  unit:(prev&&prev.unit)||(prod?prod.unit:"")||((S.units[0]||{}).name||""),
+  qty:prev&&prev.qty!==undefined?prev.qty:"",
+  price:prev&&prev.price!==undefined?prev.price:(prod?prod.price:""),
+  date:(prev&&prev.date)||today()}}
+function hexpRow(){if(!hexpCurrent)hexpCurrent=hexpDefaults(null,null);
+ if(!S.categories.find(c=>c.id===hexpCurrent.catId))hexpCurrent=hexpDefaults(null,null,{date:hexpCurrent.date});
+ else if(hexpCurrent.prodId&&!S.products.find(x=>x.id===hexpCurrent.prodId&&x.catId===hexpCurrent.catId))
+  hexpCurrent=hexpDefaults(hexpCurrent.catId,null,{date:hexpCurrent.date});
+ return hexpCurrent}
+function hexpSyncFromDOM(){const r=hexpRow(),g=id=>document.getElementById(id);
+ if(g("hexpCat"))r.catId=g("hexpCat").value;
+ if(g("hexpProd"))r.prodId=g("hexpProd").value;
+ if(g("hexpUnit"))r.unit=g("hexpUnit").value;
+ if(g("hexpQty"))r.qty=g("hexpQty").value;
+ if(g("hexpPrice"))r.price=g("hexpPrice").value;
+ if(g("hexpDate"))r.date=g("hexpDate").value||today();
+ return r}
+function hexpSetCat(id){const old=hexpSyncFromDOM();
+ hexpCurrent=hexpDefaults(id,null,{qty:old.qty,date:old.date});render()}
+function hexpSetProd(id){const old=hexpSyncFromDOM();
+ hexpCurrent=hexpDefaults(old.catId,id,{qty:old.qty,date:old.date});render()}
+function updateHexpTotal(){const r=hexpSyncFromDOM(),total=(+r.qty||0)*(+r.price||0);
+ const box=document.getElementById("hexpTotal"),txt=document.getElementById("hexpTotalText"),
+ grand=document.getElementById("hexpGrandTotal");
+ if(box)box.value=rs(total);if(txt)txt.textContent=rs(total);
+ if(grand)grand.textContent=rs(hexpCart.reduce((a,i)=>a+i.price*i.qty,0)+total)}
+function validHexp(r){return r&&r.catId&&r.prodId&&r.unit&&(+r.qty)>0&&r.price!==""&&(+r.price)>=0}
+function hexpRecord(r){const prod=S.products.find(x=>x.id===r.prodId),cat=S.categories.find(c=>c.id===r.catId);
+ return {name:prod?prod.name:"",icon:prod?prod.icon:"🧾",unit:r.unit,price:+r.price,qty:+r.qty,
+  catId:r.catId,catName:cat?cat.name:"",productId:r.prodId,date:r.date||today()}}
+function addHexpRow(){const r=hexpSyncFromDOM();
+ if(!validHexp(r))return showMsg("Pehle Category aur Product (Inventory se) select karke Unit, Unit Price aur Quantity likhein, phir Add (+) dabayen.");
+ hexpCart.push(hexpRecord(r));
+ hexpCurrent={...r,qty:""};render()}
+function submitHeadExpenses(){const h=headById(selHead);if(!h)return;
+ const r=hexpSyncFromDOM();
+ if((+r.qty)>0){if(!validHexp(r))return showMsg("Category aur Product (Inventory se) select karke Unit, Unit Price aur Quantity mukammal likhein, ya Add (+) se list mein add karein.");
+  hexpCart.push(hexpRecord(r));hexpCurrent={...r,qty:""}}
+ if(!hexpCart.length)return showMsg("Expenses mein product select karein, Add (+) dabayen, phir Submit karein — ek Invoice ban jayegi.");
+ const total=hexpCart.reduce((a,i)=>a+i.price*i.qty,0),rem=headRemaining(h);
+ if(total>rem){render();return showMsg("Error: \""+h.name+"\" card mein sirf "+rs(Math.max(rem,0))+" Remaining hai (Transfer Amount "+rs(headTransferTotal(h))+" − Expenses "+rs(headExpensesTotal(h))+") aur aap ne "+rs(total)+" ke expenses kiye hain. Invoice submit nahi hui — pehle "+headScopeLabel(h.scope)+" module ke Transfer se is card mein aur amount bhejein, ya expenses "+rs(Math.max(rem,0))+" tak rakhein.")}
+ if(!Array.isArray(h.subheads)||!h.subheads.length)h.subheads=[{id:uid(),name:h.name,icon:h.icon||"🧾"}];
+ const invoiceId=uid(),invDate=hexpCart.map(i=>i.date||"").sort().pop()||today();
+ hexpCart.forEach(i=>h.headExpenses.push({id:uid(),invoiceId,invoiceDate:invDate,
+  subheadId:h.subheads[0].id,subheadName:i.name,catName:i.catName,productId:i.productId,
+  icon:i.icon,unitName:i.unit,unitPrice:i.price,qty:i.qty,amount:i.price*i.qty,date:i.date}));
+ hexpCart=[];openHeadInv=invoiceId;save();render();
+ showMsg("Invoice ban gayi — total "+rs(total)+" hai. Neeche Expenses History mein invoice show ho rahi hai, click karke andar ke products show/hide kar sakte hain. Card par Available Balance "+rs(headRemaining(h))+" hai.")}
+function hexpReportHTML(){
+ if(!hexpCart.length)return `<div class="headreport"><h4>🧾 Expenses List — Invoice Banegi</h4>
+ <div class="empty">Product select karke Add (+) dabayen — product yahan Number 1, 2, 3… ki list mein add hota jayega. Submit par yehi list ek Invoice ban jayegi.</div></div>`;
+ const total=hexpCart.reduce((a,i)=>a+i.price*i.qty,0);
+ const head=`<tr><th>No.</th><th>Category</th><th>Product</th><th>Date</th><th>Unit</th><th class="amt2">Unit Price</th><th>Quantity</th><th class="amt2">Total</th><th></th></tr>`;
+ const body=hexpCart.map((i,x)=>`<tr><td class="num">${x+1}</td><td>${esc(i.catName||"")}</td>
+ <td><b>${esc(i.icon||"🧾")} ${esc(i.name)}</b></td><td>${esc(i.date||"")}</td><td>${esc(i.unit)}</td>
+ <td class="amt2">${rs(i.price)}</td><td>${esc(i.qty)}</td><td class="amt2">${rs(i.price*i.qty)}</td>
+ <td><button class="btn danger sm" aria-label="Expenses list row ${x+1} delete" onclick="hexpCart.splice(${x},1);render()">🗑</button></td></tr>`).join("");
+ return `<div class="headreport"><h4>🧾 Expenses List — Invoice Banegi</h4><div class="repscroll">
+ <table class="headreptable">${head}${body}
+ <tr class="total"><td colspan="7">Grand Total</td><td class="amt2">${rs(total)}</td><td></td></tr>
+ </table></div></div>`}
+function headInvoices(h){const groups=new Map();
+ (h.headExpenses||[]).forEach(x=>{const k=x.invoiceId||x.id;
+  if(!groups.has(k))groups.set(k,{id:k,date:x.invoiceDate||x.date||"",items:[]});
+  groups.get(k).items.push(x)});
+ return [...groups.values()].map((g,i)=>({...g,no:i+1,
+  total:g.items.reduce((a,x)=>a+(+x.amount||0),0)}))}
+function delHeadInvoice(invId){const h=headById(selHead);if(!h)return;
+ if(!askPakka("Ye invoice delete karein? Is ke products ke expenses card se hat jayenge aur amount Remaining mein wapas aa jayega."))return;
+ h.headExpenses=h.headExpenses.filter(x=>(x.invoiceId||x.id)!==invId);
+ if(openHeadInv===invId)openHeadInv=null;save();render()}
+function headExpensesHistoryHTML(h){const invs=headInvoices(h).slice().reverse();
+ if(!invs.length)return `<div class="card"><h3>🧾 Expenses History</h3>
+ <div class="empty">Abhi koi expense nahi — Expenses mein product select karke Add aur Submit karein, yahan Invoice ban jayegi.</div></div>`;
+ return `<div class="card"><h3>🧾 Expenses History</h3>
+ ${invs.map(inv=>`<div class="listrow" style="cursor:pointer" onclick="openHeadInv=openHeadInv==='${inv.id}'?null:'${inv.id}';render()">
+ <div class="ico">🧾</div>
+ <div class="grow"><b>Invoice ${inv.no}</b> <span class="small muted">📅 ${esc(inv.date)}</span>
+ <div class="small muted">${inv.items.length} product${inv.items.length===1?"":"s"} — click karke ${openHeadInv===inv.id?"hide":"show"} karein</div></div>
+ <span class="amt">Total ${rs(inv.total)}</span><span>${openHeadInv===inv.id?"▴":"▾"}</span></div>
+ ${openHeadInv===inv.id?inv.items.map((x,ii)=>`<div class="listrow" style="margin-left:12px"><div class="ico">${esc(x.icon||"🧾")}</div>
+ <div class="grow"><b>${ii+1}. ${esc(x.subheadName)}</b><div class="small muted">${x.catName?esc(x.catName)+" • ":""}${esc(x.qty??"")} ${esc(x.unitName||"")} × ${rs(x.unitPrice||0)}${x.date?" • "+esc(x.date):""}</div></div>
+ <span class="amt">${rs(x.amount)}</span>
+ <button class="btn alt sm" aria-label="Product edit" onclick="editHeadEntry('expenses','${x.id}')">✏️</button>
+ <button class="btn danger sm" aria-label="Product delete" onclick="delHeadEntry('expenses','${x.id}')">🗑</button></div>`).join("")+
+ `<div class="totalbar"><span>${inv.items.length} products</span><span>Total ${rs(inv.total)}</span></div>
+ <button class="btn danger sm" style="width:100%;margin-bottom:10px" onclick="delHeadInvoice('${inv.id}')">🗑 Invoice Delete — Amount Wapas</button>`:""}`).join("")}
+ <div class="totalbar"><span>Total Expenses (${invs.length} invoice${invs.length===1?"":"s"})</span><span>${rs(invs.reduce((a,g)=>a+g.total,0))}</span></div></div>`}
+function headExpensesBody(h){
+ const r=hexpRow(),prods=S.products.filter(p=>p.catId===r.catId);
+ const unitNames=S.units.map(u=>u.name);
+ if(r.unit&&!unitNames.includes(r.unit))unitNames.push(r.unit);
+ const curTotal=(+r.qty||0)*(+r.price||0);
+ const grand=hexpCart.reduce((a,i)=>a+i.price*i.qty,0)+curTotal;
+ const ready=S.categories.length&&prods.length&&unitNames.length;
+ const panel=`<div class="card"><h3>🧾 Expenses — ${esc(h.name)}</h3>
+ <p class="muted small">Category aur Product <b>Inventory module</b> se select karein, Amount (Unit Price) bhi Inventory ke product se khud aa jayega. Quantity likh kar <b>Add (+)</b> dabayen, phir <b>Submit</b> karein — ek <b>Invoice</b> ban jayegi aur neeche Expenses History mein show hogi.</p>
+ <div class="cardlimit">🪪 <b>${esc(h.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(h))}</b> • Expenses <b>${rs(headExpensesTotal(h))}</b> • Remaining <b>${rs(headRemaining(h))}</b><br>Is card mein sirf Remaining tak expenses honge. Is se zyada submit karne par error aayega.</div>
+ ${ready?`<div class="exprow"><div class="expgrid">
+ <div class="field"><label>Category Select Karein</label><select id="hexpCat" onchange="hexpSetCat(this.value)">${S.categories.map(c=>`<option value="${c.id}" ${c.id===r.catId?"selected":""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></div>
+ <div class="field"><label>Product Select Karein — Inventory Se</label><select id="hexpProd" onchange="hexpSetProd(this.value)">${prods.map(p=>`<option value="${p.id}" ${p.id===r.prodId?"selected":""}>${p.icon} ${esc(p.name)} — ${rs(p.price)}/${esc(p.unit)}</option>`).join("")}</select></div>
+ <div class="field"><label>Date</label><input id="hexpDate" type="date" value="${esc(r.date||today())}" onchange="hexpSyncFromDOM()"></div>
+ <div class="field"><label>Unit Select Karein</label><select id="hexpUnit" onchange="hexpSyncFromDOM()">${unitNames.map(u=>`<option value="${esc(u)}" ${u===r.unit?"selected":""}>${esc(u)}</option>`).join("")}</select></div>
+ <div class="field"><label>Unit Price (Rs) — Inventory Se</label><input id="hexpPrice" type="number" min="0" step="any" placeholder="Rs 0" value="${esc(r.price??"")}" oninput="updateHexpTotal()"></div>
+ <div class="field"><label>Quantity</label><input id="hexpQty" type="number" min="0" step="any" placeholder="0" value="${esc(r.qty??"")}" oninput="updateHexpTotal()"></div>
+ <div class="field" style="grid-column:1/-1"><label>Total</label><input id="hexpTotal" readonly value="${rs(curTotal)}"></div>
+ </div><div class="exptotal"><span class="grow">Unit Price × Quantity = Total</span><b id="hexpTotalText">${rs(curTotal)}</b>
+ <button class="plusrow" aria-label="Expenses list mein Add karein" onclick="addHexpRow()">+</button></div></div>`
+ :`<div class="empty">${!S.categories.length?"Pehle Inventory module se category banayein.":!prods.length?"Is category mein product nahi. Inventory module se product add karein.":"Pehle Inventory module se unit banayein."}</div>
+ ${S.categories.length?`<div class="field"><label>Category Select Karein</label><select id="hexpCat" onchange="hexpSetCat(this.value)">${S.categories.map(c=>`<option value="${c.id}" ${c.id===r.catId?"selected":""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></div>`:""}`}
+ ${hexpReportHTML()}
+ <div class="totalbar"><span>Grand Total</span><span id="hexpGrandTotal">${rs(grand)}</span></div>
+ <button class="btn gold" style="width:100%;margin-top:11px" onclick="submitHeadExpenses()">✓ Submit — Invoice Banayein</button></div>`;
+ return panel+headExpensesHistoryHTML(h)}
+
 function headHistoryHTML(h,kind){const isEst=kind==="estimate";
  const list=(isEst?h.estimates:h.headExpenses).slice();
  const title=isEst?"🧮 Estimate History — Report":"🧾 Expenses History — Report";
  if(!list.length)return `<div class="card"><h3>${title}</h3>
  <div class="empty">Abhi koi ${isEst?"estimate":"expense"} nahi.</div></div>`;
  const total=list.reduce((a,x)=>a+(+x.amount||0),0);
- const head=`<tr><th>No.</th><th>Head</th><th>Unit</th><th class="amt2">Unit Price</th><th>Quantity</th><th>Date</th><th class="amt2">Total</th><th></th></tr>`;
+ const head=`<tr><th>No.</th><th>Category</th><th>Product</th><th>Unit</th><th class="amt2">Unit Price</th><th>Quantity</th><th>Date</th><th class="amt2">Total</th><th></th></tr>`;
  const acts=x=>`<button class="btn alt sm" onclick="editHeadEntry('${kind}','${x.id}')">✏️</button>
  <button class="btn danger sm" onclick="delHeadEntry('${kind}','${x.id}')">🗑</button>`;
- const body=list.map((x,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(x.subheadName)}</b></td><td>${esc(x.unitName||"—")}</td>
+ const body=list.map((x,i)=>`<tr><td class="num">${i+1}</td><td>${esc(x.catName||"—")}</td><td><b>${esc(x.icon||"")} ${esc(x.subheadName)}</b></td><td>${esc(x.unitName||"—")}</td>
  <td class="amt2">${x.unitPrice?rs(x.unitPrice):"—"}</td><td>${esc(x.qty??"—")}</td><td>${esc(x.date)}</td>
  <td class="amt2">${rs(x.amount)}</td><td>${acts(x)}</td></tr>`).join("");
  return `<div class="card"><h3>${title}</h3><div class="repscroll"><table class="headreptable">${head}${body}
- <tr class="total"><td colspan="6">Grand Total</td><td class="amt2">${rs(total)}</td><td></td></tr>
+ <tr class="total"><td colspan="7">Grand Total</td><td class="amt2">${rs(total)}</td><td></td></tr>
  </table></div></div>`}
 function editHeadEntry(kind,id){const h=headById(selHead);if(!h)return;
  const list=kind==="estimate"?h.estimates:h.headExpenses,x=list.find(y=>y.id===id);if(!x)return;
@@ -2982,48 +3109,45 @@ function renderHeadDetail(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem
  const block=(l,v,cls,sub)=>`<div class="headblock"><div class="l">${l}</div><div class="v ${cls||""}">${rs(v)}</div>${sub?`<div class="s">${sub}</div>`:""}</div>`;
  const monthly=h.scope==="monthly",inner=monthly&&!!h.parentId,parent=inner?headById(h.parentId):null;
  const kids=monthly&&!inner?childCardsOf(h.id):[];
+ /* Sab cards ek jaise dikhte hain — Monthly ho, Monthly Management ho
+    ya All Finance: SELECTED badge, Available Balance, 4 blocks, aur
+    card ke neeche sirf Estimate | Expenses (Head aur Unit nahi). */
  const cardTop=`<div class="headfull"><div class="headtop"><div class="row"><div class="hicon">${esc(h.icon||"🏷️")}</div>
- <div class="grow">${monthly?`<span class="vipbadge">${inner?"★ VIP CARD":"★ VIP MONTHLY CARD"}</span>`:`<span class="badge y">SELECTED</span>`}
+ <div class="grow"><span class="badge y">SELECTED</span>
  <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
- <div class="hsub">${monthly?(h.monthId?mName(h.monthId):"Monthly")+(inner&&parent?" • "+esc(parent.name)+" ke andar":" • Andar "+kids.length+" Card"+(kids.length===1?"":"s")):h.subheads.length+" Sub-Heads"} • ${esc(h.date||"")}</div></div>
- <button class="editpill" aria-label="Head edit" title="Head edit" onclick="editHead('${h.id}')">✏️</button></div>
+ <div class="hsub">${esc(headSubline(h))}</div></div>
+ <button class="editpill" aria-label="Card edit" title="Card edit" onclick="editHead('${h.id}')">✏️</button></div>
  <div class="vipexp"><div class="l">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div><div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div></div>
  <div class="headblocks">${block("Available Amount",rem,rem<0?"red":"gold")}${block("Transfer Amount ↑",tr,"gold")}
- ${block(monthly?"Expenses Amount":"Expenses",ex)}${block("Remaining Amount",rem,rem<0?"red":"gold","Transfer − Expenses")}</div>
+ ${block("Expenses",ex)}${block("Remaining Amount",rem,rem<0?"red":"gold","Transfer − Expenses")}</div>
  <div class="headprogress"><i style="width:${est>0?Math.min(100,Math.max(0,tr/est*100)):0}%"></i></div></div>`;
- const delBtn=`<button class="btn danger" style="width:100%" onclick="delHead('${h.id}')">🗑 ${monthly?"Card":"Head"} Delete Karein</button>`;
+ const delBtn=`<button class="btn danger" style="width:100%" onclick="delHead('${h.id}')">🗑 Card Delete Karein</button>`;
  if(monthly&&!inner){
   $("#app").innerHTML=head("Head","Monthly",true)+`
   <div class="cardheadrow"><button class="btn alt sm" onclick="backToHeads()">‹ Monthly Cards</button>
   <button class="createCardBtn" onclick="createInnerCardForm('${h.id}')">+ Create Card</button></div>
   ${cardTop}
   ${kids.length?kids.map(headCardHTML).join(""):'<p class="muted small" style="text-align:center;margin:4px 0 12px">Abhi is card ke andar koi card nahi — upar + Create Card se Rashan jaisa card banayein.</p>'}`+navHTML();return}
- if(inner){
-  if(headTab==="purchasing")headTab="expenses";
-  if(!["estimate","expenses"].includes(headTab))headTab="estimate";
-  const closed=!!(h.monthId&&isClosedMonth(h.monthId));
-  const panel=headTab==="expenses"?managePurchasingBody(closed,h.id)
-   :manageEstimateBody(h,closed);
-  $("#app").innerHTML=head("Head",h.name+" — Card")+`
-  <button class="btn alt sm" style="margin-bottom:11px" onclick="backToParentCard('${h.parentId}')">‹ ${parent?esc(parent.name):"Monthly Card"}</button>
-  ${cardTop}
-  <div class="mtabs innertabs">${[["estimate","🧮 Estimate"],["expenses","🧾 Expenses"]]
-   .map(x=>`<button class="${headTab===x[0]?"sel":""}" onclick="headTab='${x[0]}';render()">${x[1]}</button>`).join("")}</div>
-  ${panel}
-  ${delBtn}`+navHTML();return}
- $("#app").innerHTML=head("Head",headScopeLabel(h.scope))+`
- <button class="btn alt sm" style="margin-bottom:11px" onclick="backToHeads()">‹ ${headScopeLabel(h.scope)} Heads</button>
- ${cardTop}
- <div class="tabs headtabs" style="margin-bottom:8px">${[["head","🏷️ Head"],["estimate","🧮 Estimate"],["expenses","🧾 Expenses"],["unit","⚖️ Unit"]]
+ if(!["estimate","expenses"].includes(headTab))headTab="estimate";
+ const closed=!!(inner&&h.monthId&&isClosedMonth(h.monthId));
+ const panel=!headPanelOpen
+  ?(headTab==="expenses"?(inner?managePurchasingBody(closed,h.id,true):headExpensesHistoryHTML(h)):headHistoryHTML(h,"estimate"))
+  :(headTab==="expenses"?(inner?managePurchasingBody(closed,h.id):headExpensesBody(h))
+   :manageEstimateBody(h,closed));
+ const backBtn=inner
+  ?`<button class="btn alt sm" style="margin-bottom:11px" onclick="backToParentCard('${h.parentId}')">‹ ${parent?esc(parent.name):"Monthly Card"}</button>`
+  :`<button class="btn alt sm" style="margin-bottom:11px" onclick="backToHeads()">‹ ${headScopeLabel(h.scope)} Heads</button>`;
+ $("#app").innerHTML=head("Head",inner?h.name+" — Card":headScopeLabel(h.scope))+backBtn+cardTop+`
+ <div class="headtabs2">${[["estimate","🧮 Estimate"],["expenses","🧾 Expenses"]]
   .map(x=>`<button class="${headTab===x[0]?"sel":""}" onclick="headTab='${x[0]}';headPanelOpen=true;render()">${x[1]}</button>`).join("")}</div>
  <div class="goldarrow"><button aria-label="Form hide/show" title="Form hide/show" onclick="headPanelOpen=!headPanelOpen;render()">${headPanelOpen?"⌃":"⌄"}</button></div>
- ${headPanelOpen?headTabPanelHTML(h):headHistoryHTML(h,"expenses")}
+ ${panel}
  ${delBtn}`+navHTML()}
 function renderMonthlyExpenses(){ensureFields();
  const h=selHead?headById(selHead):null;
  if(h)return renderHeadDetail(h);
  if(!headScope){$("#app").innerHTML=head("Head","Head Module")+HEAD_SCOPES.map(a=>{const list=headsForScope(a[0]),subs=list.reduce((x,h)=>x+h.subheads.length,0),rem=list.reduce((x,h)=>x+headTransferTotal(h)-headExpensesTotal(h),0);
-  const meta=a[0]==="monthly"?`<span><b>${list.filter(h=>!h.parentId).length}</b> Month Cards</span><span><b>${S.purchases.length}</b> Purchasing</span><span><b>${S.products.length}</b> Products</span><span>Total <b>${rs(S.purchases.reduce((x,p)=>x+p.items.reduce((y,i)=>y+i.price*i.qty,0),0))}</b></span>`:`<span><b>${list.length}</b> Heads</span><span><b>${subs}</b> Sub-Heads</span><span>Remaining <b>${rs(rem)}</b></span>`;
+  const meta=a[0]==="monthly"?`<span><b>${list.filter(h=>!h.parentId).length}</b> Month Cards</span><span><b>${S.purchases.length}</b> Purchasing</span><span><b>${S.products.length}</b> Products</span><span>Total <b>${rs(S.purchases.reduce((x,p)=>x+p.items.reduce((y,i)=>y+i.price*i.qty,0),0))}</b></span>`:`<span><b>${list.length}</b> Cards</span><span>Estimate • Expenses</span><span>Remaining <b>${rs(rem)}</b></span>`;
   return `<button class="headscopecard" onclick="openHeadScope('${a[0]}')"><div class="row"><div class="hsic">${a[2]}</div><div class="grow"><div class="hsname">${a[1]}</div><div class="hssub">${a[3]}</div></div><span style="font-size:24px;color:#f0d48a">›</span></div><div class="hsmeta">${meta}</div></button>`}).join("")+navHTML();return}
  if(headScope==="monthly"){
   /* Sirf banaye hue Monthly cards show honge — months list / headings / extra cheezein nahi.
@@ -3157,4 +3281,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 21:41 PKT -->
+<!-- Household Financial Admin update 2026-12-30 22:09 PKT -->
