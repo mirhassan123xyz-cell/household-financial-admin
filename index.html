@@ -632,7 +632,7 @@ function ensureFields(){if(!Array.isArray(S.monthlyClosings))S.monthlyClosings=[
  if(!Array.isArray(S.months))S.months=[];
  S.heads.forEach(h=>{if(h.scope==="monthly"&&!h.monthId){h.monthId=(h.date||"").slice(0,7)||curMonth();
   if(!S.months.some(m=>m.id===h.monthId))S.months.push({id:h.monthId,closed:false})}})}
-const HEAD_SCOPES=[["monthly","Monthly","📦","Har month create karein — month ke andar alag-alag cards"],["yearly","Yearly","📅","Monthly Management ke heads — Jan se Dec"],["allfinance","All Finance","🏆","All Finance module ke heads"]];
+const HEAD_SCOPES=[["monthly","Monthly","📦","Har month create karein — month ke andar alag-alag cards"],["yearly","Monthly Management","🗓️","Month close ke baad ke heads — Jan se Dec"],["allfinance","All Finance","🏆","All Finance module ke heads"]];
 const poolForHeadScope=x=>x==="monthly"?"manage":x==="allfinance"?"yearly":"monthly";
 const headScopeLabel=x=>(HEAD_SCOPES.find(a=>a[0]===x)||HEAD_SCOPES[0])[1];
 const headsForScope=x=>{ensureFields();return S.heads.filter(h=>h.scope===x)};
@@ -1223,7 +1223,7 @@ function liabForm(id){ensureFields();const l=id?liabById(id):null;if(l&&liabClos
  <div class="field"><label>Installments Kitni (Months) — Optional</label><input id="lbCount" type="number" value="${l&&l.installmentCount?l.installmentCount:""}" placeholder="Chaahein to likhein"></div>
  <div class="field"><label>Qarz kis account mein jama hoga?</label><select id="lbAcc">
  <option value="liabilities" selected>🤝 Liability Account — isi account mein jama hoga</option></select>
- <div class="small muted" style="margin-top:6px">Amount Liability Account mein jama hoga. Phir wahan se Monthly, Yearly ya All Finance ke kisi bhi Head ke card mein transfer kar sakenge.</div></div>
+ <div class="small muted" style="margin-top:6px">Amount Liability Account mein jama hoga. Phir wahan se Monthly, Monthly Management ya All Finance ke kisi bhi Head ke card mein transfer kar sakenge.</div></div>
  <div class="field"><label>Ye Liability kis management se ada hogi? (paise kahan se denge / jama karenge)</label><select id="lbRepay">
  ${LIAB_REPAY.map(a=>`<option value="${a[0]}" ${a[0]===(l?liabRepayScope(l):"monthly")?"selected":""}>${a[0]==="manage"?"🎛️ Monthly — is month se paise denge":a[0]==="yearly"?"🏆 Yearly Management (All Finance) — wahan se paise denge":"🗓️ Monthly Management — wahan se paise denge"}</option>`).join("")}</select>
  <div class="small muted" style="margin-top:6px">Jo management select karenge, is Liability ki adaigi (installment / transfer) usi management ke Cash, Bank ya Saving se hogi. Baad mein Edit karke badal sakte hain.</div></div>
@@ -1240,7 +1240,7 @@ function saveLiab(id){ensureFields();const d={lender:$("#lbLender").value.trim()
   return showMsg("Liability detail lazmi hai: kis se li, kyun li, kitni li aur closing date likhein. Installment Monthly aur Installments Months optional hain — bharein ya na bharein, form submit ho jayega.");
  if(id)Object.assign(liabById(id),d);else{const nl={id:uid(),...d,payments:[]};S.liabilities.push(nl);selLiab=nl.id}
  memTab="liabilities";save();closeModal();render();
- showMsg("Liability save ho gayi — "+rs(d.amount)+" Liability Account ("+d.lender+") mein jama hai. Mojood balance: "+rs(liabAvail(liabById(selLiab)))+". Wahan se Monthly, Yearly ya All Finance ke kisi bhi Head card mein transfer kar sakte hain. Adaigi "+liabRepayLabel(d.repayScope)+" se hogi.")}
+ showMsg("Liability save ho gayi — "+rs(d.amount)+" Liability Account ("+d.lender+") mein jama hai. Mojood balance: "+rs(liabAvail(liabById(selLiab)))+". Wahan se Monthly, Monthly Management ya All Finance ke kisi bhi Head card mein transfer kar sakte hain. Adaigi "+liabRepayLabel(d.repayScope)+" se hogi.")}
 function delLiab(id){if(!askPakka("Liability account delete karein? Qarz aur us ki installment expenses dono hisaab se reverse ho jayengi."))return;
  S.expenses.filter(e=>e.liabId===id&&e.transferId).forEach(e=>{const h=S.heads.find(x=>x.id===e.headId);
   if(h){const t=h.transfers.find(x=>x.id===e.transferId);if(t){t.amount-=e.amount;if(t.amount<=0)h.transfers=h.transfers.filter(x=>x.id!==t.id)}}});
@@ -2976,7 +2976,7 @@ function renderMonthlyExpenses(){ensureFields();
   `<button class="addincbtn" onclick="createMonthForm()">+ Create New Month</button>`+navHTML();return}
  const list=headsForScope(headScope);
  $("#app").innerHTML=head("Head",headScopeLabel(headScope)+" Heads")+`
- <button class="btn alt" style="margin-bottom:10px" onclick="backToHeadScopes()">← Monthly / Yearly / All Finance</button>
+ <button class="btn alt" style="margin-bottom:10px" onclick="backToHeadScopes()">← Monthly / Monthly Management / All Finance</button>
  <button class="addincbtn" onclick="createHeadForm('${headScope}')">+ Create Head — ${headScopeLabel(headScope)}</button>
  <div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">Created Heads — ${headScopeLabel(headScope)}</h3>
  <span class="badge y">${list.length} Heads</span></div>
@@ -3094,4 +3094,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 21:26 PKT -->
+<!-- Household Financial Admin update 2026-12-30 21:29 PKT -->
