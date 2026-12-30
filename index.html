@@ -546,20 +546,34 @@ button.trpick{font:inherit;color:inherit}
 .createhead b{display:block;font-size:17px;line-height:1.25}
 .createhead span{display:block;font-size:12px;font-weight:750;color:#f0d48a;margin-top:2px}
 
-/* POS sale form — Head ke har card mein Estimate / Expenses (approved image):
-   search bar + right side down arrow, pehli line categories, doosri line
-   products, phir foran Quantity | Unit Price | Total — beech mein koi
-   khaali jagah ya teesri line nahi. */
+/* POS sale form — Head ke har card mein Estimate / Expenses:
+   search bar, us ke bilkul neeche category/product show-hide arrow,
+   pehli line categories, doosri line products, phir foran
+   Quantity | Unit Price | Total — beech mein koi khaali jagah ya
+   teesri line nahi. Search se product select ho to category aur
+   product dono lines hide ho jati hain, sirf wohi akela selected
+   product show hota hai aur neeche quantity/amount likh sakte hain. */
 .postitle{font-size:16px;margin:0 0 10px}
 .possearch{display:flex;align-items:center;gap:6px;border:1.5px solid #dbe1ee;border-radius:15px;padding:5px;background:#fbfcfe;box-shadow:0 5px 14px rgba(8,26,56,.06)}
 .possearch:focus-within{border-color:var(--gold);outline:2px solid rgba(201,162,75,.35)}
 .possearch .sic{flex:none;color:var(--mute);font-size:16px;margin-left:8px}
 .possearch input{flex:1;min-width:0;border:0;background:transparent;min-height:38px;padding:6px 2px;font-size:14px}
 .possearch input:focus{outline:none}.possearch input::placeholder{font-size:12.5px}
-.posarrow,.posgo{flex:none;width:40px;height:40px;border-radius:12px;border:0;cursor:pointer;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:inherit}
-.posarrow{background:#fdf3d8;color:#7a5c10;border:1px solid #ecd9a4}
-.posarrow .chev{display:block;transition:transform .22s ease}
+.posgo{flex:none;width:40px;height:40px;border-radius:12px;border:0;cursor:pointer;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:inherit}
+/* Category/Product show-hide arrow search bar ke ANDAR nahi,
+   search bar ke bilkul neeche center mein hai */
+.posarrowrow{display:flex;justify-content:center;margin-top:7px}
+.posarrow{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 16px;border-radius:99px;background:linear-gradient(135deg,#f7e3a1,#d9ae4e);color:#2a1e00;border:1px solid #ecd9a4;cursor:pointer;font-size:12px;font-weight:900;font-family:inherit;box-shadow:0 6px 14px rgba(201,162,75,.4)}
+.posarrow .chev{display:block;font-size:16px;line-height:1;transition:transform .22s ease}
 .posarrow.open .chev{transform:rotate(180deg)}
+/* Search se select hone par akela selected product */
+.posselected{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 11px;border:1.5px solid var(--gold);border-radius:14px;background:linear-gradient(180deg,#fff9e8,#fff);box-shadow:0 7px 16px rgba(201,162,75,.3)}
+.posselected .ico{width:34px;height:34px;font-size:17px;flex:none}
+.posselected .grow{min-width:0}
+.posselected b{display:block;font-size:13.5px;color:var(--navy);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.posselected .sub{display:block;font-size:11px;color:var(--mute);font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.posselected .pr{margin-left:auto;font-weight:900;color:var(--navy);white-space:nowrap;font-size:13px}
+.posselected .pcheck{flex:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#f3d98f,#d9ae4e);color:#2a1e00;font-size:11px;font-weight:950;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(201,162,75,.5)}
 .posgo{background:linear-gradient(135deg,#f3d98f,#d9ae4e);color:#2a1e00;box-shadow:0 6px 14px rgba(201,162,75,.45)}
 .posresults{margin-top:7px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 24px rgba(8,26,56,.1)}
 .posres{width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;border:0;border-bottom:1px solid #edf0f5;background:#fff;font:inherit;text-align:left;cursor:pointer}
@@ -1888,15 +1902,18 @@ function purReportHTML(){
  </table></div></div>`}
 
 /* ---------- POS SALE FORM (Head ke har card: Estimate + Expenses) ----------
-   Approved image wali setting: upar search bar, us ke right side down
-   arrow — arrow click par category + product ki do lines show, dobara
-   click par hide. Pehli line categories, doosri line us category ke
-   products. Teesri line nahi, khaali jagah nahi: product line ke foran
-   neeche Quantity | Unit Price | Total, phir Plus Add, Report List,
-   Grand Total aur Submit. Product naam se search bhi hota hai; product
-   select karte hi price Inventory se auto aa jata hai aur price change
-   bhi kar sakte hain. Hisaab purana wala hi hai (estCart / hexpCart /
-   cart aur un ke submit) — sirf form ki shakal POS wali hai. */
+   Upar search bar, category/product show-hide arrow search bar ke
+   BEECH mein nahi, search bar ke bilkul NEECHE hai — arrow click par
+   category + product ki do lines show, dobara click par hide. Pehli
+   line categories, doosri line us category ke products. Teesri line
+   nahi, khaali jagah nahi: lines ke foran neeche Quantity | Unit
+   Price | Total, phir Plus Add, Report List, Grand Total aur Submit.
+   Search se product select karein to category aur product dono lines
+   show NAHI hoti — sirf wohi akela selected product show hota hai aur
+   neeche us ki Quantity aur Amount (Unit Price) likh sakte hain;
+   price Inventory se auto aa jata hai aur change bhi kar sakte hain.
+   Hisaab purana wala hi hai (estCart / hexpCart / cart aur un ke
+   submit) — sirf form ki shakal POS wali hai. */
 const posState={est:{open:true,q:""},hexp:{open:true,q:""},pur:{open:true,q:""}};
 function posReset(){Object.keys(posState).forEach(k=>{posState[k].open=true;posState[k].q=""})}
 const POS={
@@ -1941,8 +1958,13 @@ function posSearchGo(kind){const q=String(posState[kind].q||"").trim().toLowerCa
  const hit=S.products.find(p=>p.name.toLowerCase().includes(q));
  if(!hit)return showMsg("Product nahi mila — naam theek likhein ya Inventory module se product add karein.");
  posPick(kind,hit.catId,hit.id)}
+/* Search se product select: category + product dono lines hide,
+   sirf akela selected product show, aur cursor seedha Quantity par
+   taake neeche quantity aur amount foran likh sakein. */
 function posPick(kind,catId,prodId){POS[kind].pick(catId,prodId);
- posState[kind].q="";posState[kind].open=true;render()}
+ posState[kind].q="";posState[kind].open=false;render();
+ const qty=document.getElementById(kind+"Qty");
+ if(qty&&!qty.disabled){qty.focus({preventScroll:true});if(qty.select)qty.select()}}
 function posSetCat(kind,id){POS[kind].sync();posState[kind].q="";POS[kind].setCat(id)}
 function posSetProd(kind,id){POS[kind].sync();posState[kind].q="";POS[kind].setProd(id)}
 function posToggle(kind){POS[kind].sync();posState[kind].open=!posState[kind].open;render()}
@@ -1973,6 +1995,15 @@ function posReportHTML(kind,listTitle){const list=POS[kind].cart();
  </table></div></div>`}
 function posFormHTML(kind,cfg){const st=posState[kind],r=POS[kind].row(),list=POS[kind].cart();
  const prods=S.products.filter(p=>p.catId===r.catId);
+ const selProd=S.products.find(p=>p.id===r.prodId)||null;
+ const selCat=S.categories.find(c=>c.id===r.catId)||null;
+ /* Lines hide hon (masalan search se select ke baad) to sirf akela
+    selected product show hota hai — category/product lines nahi. */
+ const selectedRow=(!st.open&&selProd)?`<div class="posselected">
+  <span class="ico">${esc(selProd.icon||"🛒")}</span>
+  <span class="grow"><b>${esc(selProd.name)}</b><span class="sub">${selCat?esc(selCat.icon||"")+" "+esc(selCat.name):""}</span></span>
+  <span class="pr">${rs(selProd.price)} / ${esc(selProd.unit||r.unit||"")}</span>
+  <span class="pcheck">✓</span></div>`:"";
  const curTotal=(+r.qty||0)*(+r.price||0);
  const grand=list.reduce((a,i)=>a+i.price*i.qty,0)+curTotal;
  const count=list.length+((+r.qty>0&&r.prodId)?1:0);
@@ -1990,11 +2021,11 @@ function posFormHTML(kind,cfg){const st=posState[kind],r=POS[kind].row(),list=PO
  ${cfg.banner||""}
  <div class="possearch"><span class="sic">🔍</span>
  <input id="${kind}Search" type="search" placeholder="Product naam se search karein" value="${esc(st.q)}" oninput="posSearch('${kind}',this.value)" aria-label="Product naam se search karein">
- <button type="button" class="posarrow ${st.open?"open":""}" aria-expanded="${st.open}" aria-label="Category aur Product show/hide" title="Category aur Product show/hide" onclick="posToggle('${kind}')"><span class="chev">⌄</span></button>
  <button type="button" class="posgo" aria-label="Search karein" title="Search karein" onclick="posSearchGo('${kind}')">🔍</button></div>
+ <div class="posarrowrow"><button type="button" class="posarrow ${st.open?"open":""}" aria-expanded="${st.open}" aria-label="Category aur Product show/hide" title="Category aur Product show/hide" onclick="posToggle('${kind}')"><span>Category / Product</span><span class="chev">⌄</span></button></div>
  <div class="posresults" id="${kind}Results" style="display:${st.q.trim()?"block":"none"}">${posResultsHTML(kind,st.q)}</div>
  ${st.open?`<div class="poslines"><div class="poscatrow">${catRow}</div>
- <div class="posprodrow">${prodRow}</div></div>`:""}
+ <div class="posprodrow">${prodRow}</div></div>`:selectedRow}
  <input type="hidden" id="${kind}Unit" value="${esc(r.unit||"")}">
  <input type="hidden" id="${kind}Date" value="${esc(r.date||today())}">
  <div class="posqtyrow">
@@ -3424,6 +3455,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-30 22:44 PKT -->
-
-<!-- Household Financial Admin update 2026-12-30 22:46 PKT -->
+<!-- Household Financial Admin update 2026-12-30 22:52 PKT -->
