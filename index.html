@@ -422,6 +422,13 @@ button.trpick{font:inherit;color:inherit}
 .trhead{display:flex;align-items:center;gap:10px;padding:12px 15px;background:radial-gradient(260px 120px at 112% -40%,rgba(201,162,75,.5),transparent 60%),linear-gradient(140deg,#0d2a57,#06152e);border-bottom:1px solid rgba(240,212,138,.55)}
 .trhead .tric{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(240,212,138,.8);background:rgba(201,162,75,.16);color:#f0d48a;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:950}
 .trhead h3{margin:0;color:#fff;font-size:18px;letter-spacing:.2px}
+/* Transfer ke upar do button: Account se Account | Account se Head —
+   Monthly, Monthly Management aur All Finance teeno mein ek jaisay */
+.trmodebar{display:flex;gap:5px;padding:7px;background:radial-gradient(260px 120px at 112% -40%,rgba(201,162,75,.5),transparent 60%),linear-gradient(140deg,#0d2a57,#06152e);border-bottom:1px solid rgba(240,212,138,.55)}
+.trmodebar button{flex:1;min-width:0;border:1px solid rgba(240,212,138,.45);background:rgba(255,255,255,.06);color:#e9eff9;border-radius:13px;padding:11px 4px;font:inherit;font-weight:950;font-size:clamp(12px,3.7vw,14px);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}
+.trmodebar button.sel{background:linear-gradient(135deg,#f7e3a1,#c9a24b);color:#2a1e00;border-color:#f7e3a1;box-shadow:0 6px 14px rgba(201,162,75,.45)}
+.trmodebar button:active{transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){.trmodebar button:active{transform:none}}
 .trbody{padding:12px}
 .trblock .tabs button{white-space:normal;line-height:1.25;padding:8px 4px;overflow:visible}
 .trblock{border-radius:18px;padding:11px 10px 9px;border:1px solid}
@@ -747,7 +754,7 @@ const save=()=>{if(typeof role!=="undefined"&&role==="user")return false;
  try{localStorage.setItem("hfm_zero_20261229","1")}catch(e){}
  if(!ok)showMsg("Storage full hai — photo chhoti rakhein aur Settings se Backup download kar lein.");
  return ok};
-let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null;
+let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null,monTrMode="head",monTrTo="bank";
 const userById=id=>S.users.find(u=>u.id===id);
 const monthObj=id=>S.months.find(m=>m.id===id);
 const paysOf=(mid,uid2)=>S.payments.filter(p=>p.month===mid&&(!uid2||p.userId===uid2));
@@ -897,6 +904,7 @@ function applyFlow(b,scope,year){ensureFields();
   if(year!=null){const ey=scope==="yearly"?(+e.poolYear||+(e.date||"").slice(0,4)):+(e.date||"").slice(0,4);if(ey!==+year)return}
   b[acctKey(e.account)]-=+e.amount||0});
  S.transfers.forEach(t=>{if(effScope(t)!==scope)return;
+  if(t.from==="liabilities"||t.to==="liabilities")return;
   if(year!=null){const ty=scope==="yearly"?(+t.poolYear||+(t.date||"").slice(0,4)):+(t.date||"").slice(0,4);if(ty!==+year)return}
   b[acctKey(t.from)]-=+t.amount||0;b[acctKey(t.to)]+=+t.amount||0});
  S.liabilities.forEach(l=>{borrowsOf(l).forEach(br=>{
@@ -909,6 +917,7 @@ function applyFlowUpTo(b,scope,year){ensureFields();
   const ey=scope==="yearly"?(+e.poolYear||+(e.date||"").slice(0,4)):+(e.date||"").slice(0,4);
   if(ey<=+year)b[acctKey(e.account)]-=+e.amount||0});
  S.transfers.forEach(t=>{if(effScope(t)!==scope)return;
+  if(t.from==="liabilities"||t.to==="liabilities")return;
   const ty=scope==="yearly"?(+t.poolYear||+(t.date||"").slice(0,4)):+(t.date||"").slice(0,4);
   if(ty<=+year){b[acctKey(t.from)]-=+t.amount||0;b[acctKey(t.to)]+=+t.amount||0}});
  S.liabilities.forEach(l=>{borrowsOf(l).forEach(br=>{
@@ -947,13 +956,14 @@ function balancesUpTo(mid){const b=zeroBal();
  allMonthIds().filter(m=>m<=mid).forEach(m=>{const n=monthNet(m);
   b.cash+=n.cash;b.bank+=n.bank;b.saving+=n.saving});
  S.expenses.filter(e=>(e.date||"").slice(0,7)<=mid).forEach(e=>b[acctKey(e.account)]-=+e.amount||0);
- S.transfers.filter(t=>(t.date||"").slice(0,7)<=mid).forEach(t=>{b[acctKey(t.from)]-=+t.amount||0;b[acctKey(t.to)]+=+t.amount||0});
+ S.transfers.filter(t=>(t.date||"").slice(0,7)<=mid&&t.from!=="liabilities"&&t.to!=="liabilities").forEach(t=>{b[acctKey(t.from)]-=+t.amount||0;b[acctKey(t.to)]+=+t.amount||0});
  S.liabilities.forEach(l=>{borrowsOf(l).forEach(br=>{if(br.date.slice(0,7)<=mid)b[br.account]+=br.amount})});
  return finishBal(b)}
 const manageExpOf=mid=>S.expenses.filter(e=>e.scope==="manage"&&(e.date||"").slice(0,7)===mid);
 const manageExpTotal=mid=>manageExpOf(mid).reduce((a,e)=>a+(+e.amount||0),0);
 function manageMonthBalances(mid){const b=monthNet(mid);
  manageExpOf(mid).forEach(e=>b[acctKey(e.account)]-=+e.amount||0);
+ S.transfers.forEach(t=>{if(t.scope==="manage"&&(t.month||(t.date||"").slice(0,7))===mid&&t.from!=="liabilities"&&t.to!=="liabilities"){b[acctKey(t.from)]-=+t.amount||0;b[acctKey(t.to)]+=+t.amount||0}});
  S.liabilities.forEach(l=>{(l.borrowTranches||[]).forEach(t=>{if(t.scope==="manage"&&(t.date||"").slice(0,7)===mid)b[acctKey(t.account)]+=+t.amount||0})});
  return finishBal(b)}
 function closingMonthReport(mid){const n=manageMonthBalances(mid),inc=incomeOf(mid),exp=purchPoolTotal(mid)+manageExpTotal(mid);
@@ -1339,6 +1349,8 @@ function delPurchase(id){const inv=S.purchases.find(x=>x.id===id);if(!inv)return
  if(!askPakka("Ye purchasing inventory delete karein? Amount Monthly mein wapas aa jayega."))return;
  S.purchases=S.purchases.filter(x=>x.id!==id);if(histInv===id)histInv=null;save();render()}
 function delTransfer(id){if(!askPakka("Ye transfer delete karein? Amount wapas pehle account mein chala jayega."))return;
+ ensureFields();S.liabilities.forEach(l=>{if(Array.isArray(l.borrowTranches))
+  l.borrowTranches=l.borrowTranches.filter(t=>t.transferId!==id)});
  S.transfers=S.transfers.filter(x=>x.id!==id);save();render()}
 function monthReport(mid){const invs=purchOf(mid);
  modal(`<h3>📊 ${mName(mid)} — Complete Month Report</h3>
@@ -1741,7 +1753,24 @@ function monTrPickCard(id){trCard=id;
  document.querySelectorAll("[data-mcard]").forEach(el=>{const on=el.dataset.mcard===id;
   el.classList.toggle("sel",on);el.setAttribute("aria-pressed",on)});
  updTrPreview()}
-function monTrFromChange(a){captureTr();trFrom=a;if(a==="liabilities")monTrDest="head";render();updTrPreview()}
+/* Transfer ke upar do button: Account se Account | Account se Head.
+   Account mode mein Cash/Bank/Saving/Liabilities kisi ek account se
+   doosray account mein transfer hota hai (Bank se Liabilities = qarz
+   wapas, Liabilities se Bank/Cash/Saving = Available Amount us account
+   mein). Head mode mein Account select karke To mein Head card select
+   hota hai — pehle wala tareeqa. */
+function trModeBarHTML(mode,fn){return `<div class="trmodebar" role="group" aria-label="Transfer type">
+ <button type="button" class="${mode==="account"?"sel":""}" aria-pressed="${mode==="account"}" onclick="${fn}('account')">⇄ Account se Account</button>
+ <button type="button" class="${mode==="account"?"":"sel"}" aria-pressed="${mode!=="account"}" onclick="${fn}('head')">🏷️ Account se Head</button></div>`}
+function monTrModeSet(m){captureTr();monTrMode=m;
+ if(m==="account"&&trFrom==="liabilities"&&monTrTo==="liabilities")monTrTo="cash";
+ render();updTrPreview()}
+function monTrFromChange(a){captureTr();trFrom=a;
+ if(a==="liabilities"&&monTrMode==="account"&&monTrTo==="liabilities")monTrTo="cash";
+ render();updTrPreview()}
+function monTrToChange(a){captureTr();monTrTo=a;
+ if(a==="liabilities"&&trFrom==="liabilities")trFrom="cash";
+ render();updTrPreview()}
 function monTrDestSet(d){captureTr();monTrDest=d;if(d==="liabilities"&&trFrom==="liabilities")trFrom="cash";render();updTrPreview()}
 function monTrPickToLiab(id){monTrToLiab=id;
  document.querySelectorAll("[data-mtoliab]").forEach(el=>{const on=el.dataset.mtoliab===id;
@@ -1762,8 +1791,9 @@ function transferPanelHTML(closed){ensureFields();
  const liabs=liabListFor("manage",selMonth).slice().sort((x,y)=>liabAvail(y)-liabAvail(x));
  if(trLiab&&!liabs.some(l=>l.id===trLiab))trLiab=null;
  if(monTrToLiab&&!liabs.some(l=>l.id===monTrToLiab))monTrToLiab=null;
- const destLiab=monTrDest==="liabilities";
- if(destLiab&&trFrom==="liabilities")trFrom="cash";
+ const acctMode=monTrMode==="account";
+ if(acctMode&&trFrom==="liabilities"&&monTrTo==="liabilities")monTrTo="cash";
+ const destLiab=acctMode&&monTrTo==="liabilities";
  const fromLiab=trFrom==="liabilities";
  const selLiab=fromLiab&&trLiab?liabById(trLiab):null;
  const selCard=trCard?inners.find(x=>x.card.id===trCard):null;
@@ -1789,8 +1819,29 @@ function transferPanelHTML(closed){ensureFields();
   esc(c.icon||"🪪"),c.name,"Estimate",rs(headEstimated(c)),c.id===trCard,false,
   ["Available Amount",rs(headRemaining(c))]);
  const selBal=(name,amt,lab)=>`<span class="sbname">${esc(name)}</span><span class="sbbal"><i>${lab||"Available Balance"}</i><b>${rs(amt)}</b></span>`;
+ const toCircs=[["cash","💵","Cash","Balance",b.cash],["bank","🏦","Bank","Balance",b.bank],
+  ["saving","🐷","Saving","Balance",b.saving],["liabilities","🤝","Liabilities","Remaining",liabs.reduce((a,l)=>a+liabRemaining(l),0)]]
+  .map(([a,ic,nm,lab,amt])=>circ(`onclick="monTrToChange('${a}')"`,ic,nm,lab,rs(amt),monTrTo===a)).join("");
+ const toBlock=acctMode?`<div class="trlab">To — Account Select Karein</div>
+ <div class="trcircles">${toCircs}</div>
+ ${destLiab?`<div class="trcardblock"><div class="trlab">Liability Card Select Karein (qarz utrega, Available nahi badhega)</div>
+ ${liabs.length?`<div class="trcircles">${liabs.map(l=>circ(`data-mtoliab="${l.id}" onclick="monTrPickToLiab('${l.id}')"`,
+   "🤝",l.lender,"Remaining",rs(liabRemaining(l)),l.id===monTrToLiab)).join("")}</div>
+ <div class="trselbal" id="mtrToLiabBal" style="display:${monTrToLiab?"flex":"none"}">${monTrToLiab?selBal(liabById(monTrToLiab).lender,liabRemaining(liabById(monTrToLiab)),"Remaining Amount"):""}</div>`
+ :'<div class="empty">Is month ki koi liability nahi — Members &gt; Liabilities &gt; Monthly card mein pehle liability banayein.</div>'}</div>`:""}`
+ :`<div class="trlab">To — Monthly Card Select Karein</div>
+ ${parents.length?`<div class="trcircles">${parents.map(par=>circ(`onclick="monTrParentChange('${par.id}')"`,
+   esc(par.icon||"🪪"),par.name,"Estimate",rs(parentEstOf(par)),par.id===trParent,false,
+   ["Available Amount",rs(headTotals(par).rem)])).join("")}</div>`
+  :`<div class="empty">${trMonth?mName(trMonth):"Is month"} ka koi open Monthly Card nahi — closed card Transfer ke To mein show nahi hota. Head &gt; Monthly mein pehle Monthly Card banayein, phir us ke andar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
+ ${selParent?`<div class="trcardblock">
+ <div class="trlab">Card Select Karein — Beech Mein Available Amount, Neeche Estimate Price Hai</div>
+ ${inners.length?`<div class="trcircles">${inners.map(innerCard).join("")}</div>
+ <div class="trselbal" id="mtrCardBal" style="display:${selCard?"flex":"none"}">${selCard?selBal(selCard.card.name,headRemaining(selCard.card)):""}</div>`
+ :`<div class="empty">"${esc(selParent.name)}" ke andar koi open card nahi — closed card Transfer ke To mein show nahi hota. Naya card banane ke liye Head &gt; Monthly mein ye card kholein aur upar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
+ </div>`:""}`;
  return `<div class="card trpage">
- <div class="trhead"><span class="tric">⇄</span><h3>Transfer</h3></div>
+ ${trModeBarHTML(monTrMode,"monTrModeSet")}
  <div class="trbody">
  <div class="trblock from"><div class="trlab">From — Account Select Karein</div>
  <div class="trcircles">${fromCircs}</div>
@@ -1801,25 +1852,7 @@ function transferPanelHTML(closed){ensureFields();
  </div>`:""}</div>
  <div class="trarrow"><span>↓</span></div>
  <div class="trblock to">
- <div class="tabs" style="margin-bottom:11px">
- <button type="button" class="${destLiab?"":"sel"}" onclick="monTrDestSet('head')">🪪 Monthly Card</button>
- <button type="button" class="${destLiab?"sel":""}" onclick="monTrDestSet('liabilities')">🤝 Liabilities — Qarz Wapas</button></div>
- ${destLiab?`<div class="trlab">To — Liability Card Select Karein (qarz utrega, Available nahi badhega)</div>
- ${liabs.length?`<div class="trcircles">${liabs.map(l=>circ(`data-mtoliab="${l.id}" onclick="monTrPickToLiab('${l.id}')"`,
-   "🤝",l.lender,"Remaining",rs(liabRemaining(l)),l.id===monTrToLiab)).join("")}</div>
- <div class="trselbal" id="mtrToLiabBal" style="display:${monTrToLiab?"flex":"none"}">${monTrToLiab?selBal(liabById(monTrToLiab).lender,liabRemaining(liabById(monTrToLiab)),"Remaining Amount"):""}</div>`
- :'<div class="empty">Is month ki koi liability nahi — Members &gt; Liabilities &gt; Monthly card mein pehle liability banayein.</div>'}`:
- `<div class="trlab">To — Monthly Card Select Karein</div>
- ${parents.length?`<div class="trcircles">${parents.map(par=>circ(`onclick="monTrParentChange('${par.id}')"`,
-   esc(par.icon||"🪪"),par.name,"Estimate",rs(parentEstOf(par)),par.id===trParent,false,
-   ["Available Amount",rs(headTotals(par).rem)])).join("")}</div>`
-  :`<div class="empty">${trMonth?mName(trMonth):"Is month"} ka koi open Monthly Card nahi — closed card Transfer ke To mein show nahi hota. Head &gt; Monthly mein pehle Monthly Card banayein, phir us ke andar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
- ${selParent?`<div class="trcardblock">
- <div class="trlab">Card Select Karein — Beech Mein Available Amount, Neeche Estimate Price Hai</div>
- ${inners.length?`<div class="trcircles">${inners.map(innerCard).join("")}</div>
- <div class="trselbal" id="mtrCardBal" style="display:${selCard?"flex":"none"}">${selCard?selBal(selCard.card.name,headRemaining(selCard.card)):""}</div>`
- :`<div class="empty">"${esc(selParent.name)}" ke andar koi open card nahi — closed card Transfer ke To mein show nahi hota. Naya card banane ke liye Head &gt; Monthly mein ye card kholein aur upar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
- </div>`:""}`}</div>
+ ${toBlock}</div>
  <div class="tramt"><label for="trAmt">Amount Likhein (Rs)</label>
  <input id="trAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0" value="${esc(trAmtVal)}" oninput="updTrPreview()"></div>
  <p class="trwarn" id="trPreview" style="display:none"></p>
@@ -1839,13 +1872,15 @@ function updTrPreview(){captureTr();
  const cardBal=document.getElementById("mtrCardBal");
  if(cardBal){cardBal.style.display=selCard?"flex":"none";
   if(selCard)cardBal.innerHTML=selBalHTML(selCard.name,headRemaining(selCard))}
- const toLiab=monTrDest==="liabilities"&&monTrToLiab?liabById(monTrToLiab):null;
+ const toLiab=monTrMode==="account"&&monTrTo==="liabilities"&&monTrToLiab?liabById(monTrToLiab):null;
  const toBal=document.getElementById("mtrToLiabBal");
  if(toBal){toBal.style.display=toLiab?"flex":"none";
   if(toLiab)toBal.innerHTML='<span class="sbname">'+esc(toLiab.lender)+'</span><span class="sbbal"><i>Remaining Amount</i><b>'+rs(liabRemaining(toLiab))+"</b></span>"}
  const pv=document.getElementById("trPreview");if(!pv)return;
  const avail=fromLiab?(selLiab?liabAvail(selLiab):null):(b[trFrom]||0);
- if(!toLiab&&selCard&&amt>headEstBalance(selCard)){pv.style.display="block";
+ if(monTrMode==="account"&&trFrom===monTrTo){pv.style.display="block";
+  pv.textContent="⚠️ From aur To alag account select karein — ek hi account mein transfer nahi hota."}
+ else if(monTrMode==="head"&&selCard&&amt>headEstBalance(selCard)){pv.style.display="block";
   pv.textContent="⚠️ \""+selCard.name+"\" ka baqi Estimate Balance sirf "+rs(headEstBalance(selCard))+" hai (Estimate "+rs(headEstimated(selCard))+" − pehle Transfer "+rs(headTransferTotal(selCard))+") — is se zyada transfer nahi hoga."}
  else if(toLiab&&amt>liabRemaining(toLiab)){pv.style.display="block";
   pv.textContent="⚠️ Remaining Amount sirf "+rs(liabRemaining(toLiab))+" hai — is se zyada qarz wapas nahi ho sakta."}
@@ -1857,24 +1892,46 @@ function doMonTransfer(){ensureFields();captureTr();
  if(isClosedMonth(selMonth))return showMsg("Ye month close hai — transfer nahi ho sakta.");
  trMonth=selMonth;
  const amt0=+trAmtVal||0;
- if(monTrDest==="liabilities"){
-  /* Cash/Bank/Saving se Liability mein payment = qarz utarne wala
-     amount. Remaining kam hoga, Available Amount nahi badhega. */
+ if(monTrMode==="account"){
+  /* Account se Account: Cash/Bank/Saving/Liabilities kisi ek account
+     se doosray account mein. Cash->Bank jaisa transfer sirf account
+     badalta hai, Grand Total wahi rehta hai. Bank->Liabilities qarz
+     wapas hai (Remaining kam, Available wahi). Liabilities->Bank/
+     Cash/Saving mein Liability Available Amount us account mein aa
+     jata hai (tranche credit, double nahi). */
   if(!(amt0>0))return showMsg("Amount likhein.");
-  if(trFrom==="liabilities")return showMsg("Qarz wapas karne ke liye From mein Cash, Bank ya Saving select karein.");
-  const l=monTrToLiab?liabById(monTrToLiab):null;
-  if(!l||liabClosed(l)||liabEffScope(l)!=="manage"||l.monthId!==selMonth)
-   return showMsg("To mein is month ki Liability card select karein, phir transfer hoga.");
-  if(amt0>liabRemaining(l))return showMsg("Amount Remaining Amount "+rs(liabRemaining(l))+" se zyada hai. Transfer nahi hua.");
-  const bb=manageMonthBalances(selMonth);
-  if(amt0>bb[trFrom])return showMsg(cap(trFrom)+" mein itni amount mojood nahi hai. Mojood balance: "+rs(bb[trFrom])+". Transfer nahi hua.");
+  if(trFrom===monTrTo)return showMsg("From aur To alag account select karein — ek hi account mein transfer nahi hota. Transfer nahi hua.");
   const date=today().slice(0,7)===selMonth?today():selMonth+"-01";
-  S.expenses.push({id:uid(),headId:"",headName:"Liability: "+l.lender,amount:amt0,date,
-   account:trFrom,note:"Monthly se Liability transfer — qarz wapas",liabId:l.id,scope:"manage",month:selMonth});
-  if(!Array.isArray(l.payments))l.payments=[];
-  l.payments.push({id:uid(),amount:amt0,date,from:trFrom,fromLabel:METHOD[trFrom]+" (Monthly)"});
-  trAmtVal="";monTrToLiab=null;monStrip="transfer";monFormOpen=true;save();render();
-  return showMsg("Qarz wapas ho gaya — "+rs(amt0)+" Monthly ke "+cap(trFrom)+" se Liability ("+l.lender+") mein gaya. Remaining Amount ab "+rs(liabRemaining(l))+" hai, Available Amount "+rs(liabAvail(l))+" hi raha.")}
+  if(trFrom==="liabilities"){
+   const l=trLiab?liabById(trLiab):null;
+   if(!l||liabClosed(l)||liabEffScope(l)!=="manage"||l.monthId!==selMonth)
+    return showMsg("From mein is month ki Liability card select karein, phir transfer hoga.");
+   if(amt0>liabAvail(l))return showMsg("Liability card ("+l.lender+") mein sirf "+rs(liabAvail(l))+" Available hai — "+rs(amt0)+" transfer nahi ho sakta. Transfer nahi hua.");
+   const transferId=uid();
+   if(!Array.isArray(l.borrowTranches))l.borrowTranches=[];
+   l.borrowTranches.push({id:uid(),expenseId:"",transferId,amount:amt0,account:monTrTo,scope:"manage",date,fromAvail:true,toAccount:monTrTo});
+   S.transfers.push({id:transferId,from:"liabilities",to:monTrTo,amount:amt0,date,scope:"manage",month:selMonth,liabId:l.id,liabName:l.lender,kind:"liabToAccount"});
+   trAmtVal="";trLiab=null;monStrip="transfer";monFormOpen=true;save();render();
+   return showMsg("Transfer ho gaya — "+rs(amt0)+" Liabilities ("+l.lender+") se "+cap(monTrTo)+" Account mein chala gaya. "+cap(monTrTo)+" Balance ab "+rs(manageMonthBalances(selMonth)[monTrTo])+" hai, Liability Available Amount "+rs(liabAvail(l))+" reh gaya. Neeche Transfer History mein ye entry aa gayi hai.")}
+  if(monTrTo==="liabilities"){
+   const l=monTrToLiab?liabById(monTrToLiab):null;
+   if(!l||liabClosed(l)||liabEffScope(l)!=="manage"||l.monthId!==selMonth)
+    return showMsg("To mein is month ki Liability card select karein, phir transfer hoga.");
+   if(amt0>liabRemaining(l))return showMsg("Amount Remaining Amount "+rs(liabRemaining(l))+" se zyada hai. Transfer nahi hua.");
+   const bb=manageMonthBalances(selMonth);
+   if(amt0>bb[trFrom])return showMsg(cap(trFrom)+" mein itni amount mojood nahi hai. Mojood balance: "+rs(bb[trFrom])+". Transfer nahi hua.");
+   S.expenses.push({id:uid(),headId:"",headName:"Liability: "+l.lender,amount:amt0,date,
+    account:trFrom,note:"Monthly se Liability transfer — qarz wapas",liabId:l.id,scope:"manage",month:selMonth});
+   if(!Array.isArray(l.payments))l.payments=[];
+   l.payments.push({id:uid(),amount:amt0,date,from:trFrom,fromLabel:METHOD[trFrom]+" (Monthly)"});
+   trAmtVal="";monTrToLiab=null;monStrip="transfer";monFormOpen=true;save();render();
+   return showMsg("Qarz wapas ho gaya — "+rs(amt0)+" Monthly ke "+cap(trFrom)+" se Liability ("+l.lender+") mein gaya. Remaining Amount ab "+rs(liabRemaining(l))+" hai, Available Amount "+rs(liabAvail(l))+" hi raha.")}
+  const bb=manageMonthBalances(selMonth);
+  if(amt0>bb[trFrom])return showMsg(cap(trFrom)+" mein itni amount mojood nahi hai. Mojood balance: "+rs(bb[trFrom])+". Jis account mein paisay na hon, wahan se transfer nahi hoga. Transfer nahi hua.");
+  S.transfers.push({id:uid(),from:trFrom,to:monTrTo,amount:amt0,date,scope:"manage",month:selMonth});
+  trAmtVal="";monStrip="transfer";monFormOpen=true;save();render();
+  const nb=manageMonthBalances(selMonth);
+  return showMsg("Transfer ho gaya — "+rs(amt0)+" "+cap(trFrom)+" Account se "+cap(monTrTo)+" Account mein chala gaya. "+cap(trFrom)+" Balance ab "+rs(nb[trFrom])+" aur "+cap(monTrTo)+" Balance "+rs(nb[monTrTo])+" hai. Neeche Transfer History mein ye entry aa gayi hai.")}
  const parent=S.heads.find(h=>h.id===trParent);
  if(!parent||parent.scope!=="monthly"||parent.parentId||parent.monthId!==trMonth)
   return showMsg("To mein Monthly Card ke circle par click karein — us ke andar ke cards teesri line mein show ho jayenge.");
@@ -1912,7 +1969,11 @@ function receiptMemberGroups(items){
  return [...map.values()]}
 /* Transfer History: kis account se kahan (kis month ke kis card mein)
    transfer kiya — Transfer form ke bilkul neeche show hoti hai. */
-function monTransfers(){return (selMonth?manageExpOf(selMonth):[]).map((e,i)=>{
+function monTransfers(){const acctTrs=(selMonth?S.transfers.filter(t=>t.scope==="manage"&&(t.month||(t.date||"").slice(0,7))===selMonth):[])
+  .map((t,i)=>({date:t.date||"",seq:100000+i,kind:"acct",id:t.id,title:"Transfer",
+   from:t.from==="liabilities"?"🤝 Liabilities"+(t.liabName?" ("+t.liabName+")":"")+" Account":(METHOD[t.from]||cap(t.from))+" Account",
+   to:(METHOD[t.to]||cap(t.to))+" Account",amount:+t.amount||0}));
+ return [...(selMonth?manageExpOf(selMonth):[]).map((e,i)=>{
   const card=S.heads.find(h=>h.id===e.headId);
   const parent=card&&card.parentId?S.heads.find(h=>h.id===card.parentId):null;
   const from=e.liabBorrow?"🤝 Liabilities"+(e.liabName?" ("+e.liabName+")":"")+" Account"
@@ -1920,7 +1981,7 @@ function monTransfers(){return (selMonth?manageExpOf(selMonth):[]).map((e,i)=>{
   const to=(card?(card.icon||"🪪")+" ":"🪪 ")+(e.headName||(card?card.name:"Card"))+" Card"
    +(parent?" ("+parent.name+" ke andar)":"")+" • "+mName(e.toMonth||(card?card.monthId:"")||selMonth);
   return {date:e.date||"",seq:i,kind:e.headTransferRecorded?"transfer":"expense",id:e.id,
-   title:e.headName||(card?card.name:"Card"),from,to,amount:+e.amount||0}})
+   title:e.headName||(card?card.name:"Card"),from,to,amount:+e.amount||0}}),...acctTrs]
  .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.seq-a.seq)}
 function transferHistoryHTML(closed){
  const trs=monTransfers(),trTot=trs.reduce((a,r)=>a+r.amount,0);
@@ -1932,7 +1993,7 @@ function transferHistoryHTML(closed){
   <td><span class="ht">${esc(r.from)}</span><span class="histbadge tr">${r.kind==="transfer"?"Transfer":"Expense"}</span>
   <div class="hsub">→ ${esc(r.to)}</div></td>
   <td class="r ha neg">− ${rs(r.amount)}</td>
-  <td class="histact">${closed?"":`<button aria-label="Transfer delete" onclick="delExpense('${r.id}')">🗑</button>`}</td></tr>`).join("")}
+  <td class="histact">${closed?"":`<button aria-label="Transfer delete" onclick="${r.kind==="acct"?"delTransfer":"delExpense"}('${r.id}')">🗑</button>`}</td></tr>`).join("")}
  </tbody></table>`
  :'<div class="empty">Abhi koi transfer nahi — upar Transfer form se account select karke card mein amount bhejein, history yahan neeche ban jayegi ke kis account se kahan transfer kiya.</div>'}
  <div class="histfoot"><span>⇄ Total Transfer: ${rs(trTot)}</span><span>${trs.length} ${trs.length===1?"transfer":"transfers"}</span></div></div>`}
@@ -2935,10 +2996,9 @@ function liabSelectListHTML(){ensureFields();const list=liabListFor(transferScop
 let mgmtTrLiab=null,mgmtTrHead=null,mgmtTrCard=null,mgmtTrDest="head",mgmtTrFrom="cash",mgmtTrTo="bank",mgmtTrToLiab=null,mgmtTrAmtVal="",mgmtTrScope=null;
 function captureMgmtTr(){const a=document.getElementById("tAmt");
  if(a&&(mod==="finance"||mod==="yearly"))mgmtTrAmtVal=a.value}
-function setMgmtTrDest(d){captureMgmtTr();
- if(d==="account"&&mgmtTrFrom==="liabilities"){mgmtTrDest="head";render();
-  return showMsg("Liabilities ka amount Head card mein transfer hota hai — pehle Head card select karein. Account mein bhejne ke liye From mein Cash, Bank ya Saving select karein.")}
- mgmtTrDest=d;render()}
+function setMgmtTrDest(d){captureMgmtTr();mgmtTrDest=d;
+ if(d==="account"&&mgmtTrFrom==="liabilities"&&mgmtTrTo==="liabilities")mgmtTrTo="cash";
+ render()}
 const headCardAvail=(h,cardId)=>{if(!h)return 0;
  if(cardId==="__head")return headRemaining(h);
  const t=subheadTotals(h,cardId);
@@ -2951,8 +3011,11 @@ const headCardName=(h,cardId)=>{if(!h)return"";
    wali line khulti/band hoti hai), Liability/Card circle select sirf
    nishan lagata hai taake likhi hui amount na ude. */
 function mgmtTrFromChange(a){captureMgmtTr();mgmtTrFrom=a;
- if(a==="liabilities")mgmtTrDest="head";render()}
-function mgmtTrToChange(a){captureMgmtTr();mgmtTrTo=a;render()}
+ if(a==="liabilities"&&mgmtTrDest==="account"&&mgmtTrTo==="liabilities")mgmtTrTo="cash";
+ render()}
+function mgmtTrToChange(a){captureMgmtTr();mgmtTrTo=a;
+ if(a==="liabilities"&&mgmtTrFrom==="liabilities")mgmtTrFrom="cash";
+ render()}
 function mgmtTrPickLiab(id){mgmtTrLiab=id;
  document.querySelectorAll("[data-mgmtliab]").forEach(el=>{const on=el.dataset.mgmtliab===id;
   el.classList.toggle("sel",on);el.setAttribute("aria-pressed",on)});
@@ -2974,7 +3037,7 @@ function mgmtTransferHTML(){ensureFields();
  /* Doosre module mein jayein to purani amount/account wahan nahi aayegi */
  if(mgmtTrScope!==headScope){mgmtTrScope=headScope;mgmtTrDest="head";mgmtTrFrom="cash";mgmtTrTo="bank";
   mgmtTrAmtVal="";mgmtTrLiab=null;mgmtTrToLiab=null;mgmtTrHead=null;mgmtTrCard=null}
- if(mgmtTrFrom==="liabilities")mgmtTrDest="head";
+ if(mgmtTrDest==="account"&&mgmtTrFrom==="liabilities"&&mgmtTrTo==="liabilities")mgmtTrTo="cash";
  /* Band (closed) card ya doosre scope ka purana selection yahan nahi chalega */
  if(mgmtTrHead&&!heads.some(h=>h.id===mgmtTrHead)){mgmtTrHead=null;mgmtTrCard=null}
  const selHead=mgmtTrHead?heads.find(h=>h.id===mgmtTrHead):null;
@@ -3013,7 +3076,7 @@ function mgmtTransferHTML(){ensureFields();
  <div class="trselbal" id="tHeadCardBal" style="display:${mgmtTrCard?"flex":"none"}">${mgmtTrCard?selBal(headCardName(selHead,mgmtTrCard),"Available Balance",headCardAvail(selHead,mgmtTrCard)):""}</div>
  </div>`:"";
  return `<div class="card trpage">
- <div class="trhead"><span class="tric">⇄</span><h3>Transfer</h3></div>
+ ${trModeBarHTML(mgmtTrDest,"setMgmtTrDest")}
  <div class="trbody">
  <div class="trblock from"><div class="trlab">From — Account Select Karein</div>
  <div class="trcircles">${accCircs(mgmtTrFrom,"mgmtTrFromChange","Available",liabs.reduce((a,l)=>a+liabAvail(l),0))}</div>
@@ -3024,9 +3087,6 @@ function mgmtTransferHTML(){ensureFields();
  </div>`:""}</div>
  <div class="trarrow"><span>↓</span></div>
  <div class="trblock to">
- <div class="tabs" style="margin-bottom:11px">
- <button type="button" class="${destHead?"sel":""}" onclick="setMgmtTrDest('head')">🏷️ Head Card</button>
- <button type="button" class="${destHead?"":"sel"}" onclick="setMgmtTrDest('account')">⇄ Account / Liabilities</button></div>
  ${destHead?`<div class="trlab">To — ${headScopeLabel(headScope)} Card Select Karein</div>
  ${heads.length?`<div class="trcircles">${heads.map(h=>circ(`onclick="mgmtTrHeadChange('${h.id}')"`,
    esc(h.icon||"🏷️"),h.name,"Estimate",rs(headEstimated(h)),h.id===mgmtTrHead,false,
@@ -3102,12 +3162,17 @@ function updTransferBal(){ensureFields();const b=mod==="yearly"?yearlyBalances()
  if(pv){const amt=+mgmtTrAmtVal||0;
   const estBal=destHead&&head&&mgmtTrCard?(mgmtTrCard==="__head"?headEstBalance(head)
    :(head.subheads||[]).some(sh=>sh.id===mgmtTrCard)?subEstBalance(head,mgmtTrCard):null):null;
-  if(estBal!=null&&amt>estBal){
+  if(!destHead&&mgmtTrFrom===mgmtTrTo){pv.style.display="block";
+   pv.textContent="⚠️ From aur To alag account select karein — ek hi account mein transfer nahi hota."}
+  else if(estBal!=null&&amt>estBal){
    pv.style.display="block";
    pv.textContent="⚠️ \""+headCardName(head,mgmtTrCard)+"\" ka baqi Estimate Balance sirf "+rs(estBal)+" hai — is se zyada transfer nahi hoga."}
   else if(fromLiab&&selLiab&&amt>liabAvail(selLiab)){
    pv.style.display="block";
    pv.textContent="⚠️ "+selLiab.lender+" — Available Balance sirf "+rs(liabAvail(selLiab))+" hai."}
+  else if(!destHead&&mgmtTrTo==="liabilities"&&mgmtTrToLiab&&amt>liabRemaining(liabById(mgmtTrToLiab))){
+   pv.style.display="block";
+   pv.textContent="⚠️ Remaining Amount sirf "+rs(liabRemaining(liabById(mgmtTrToLiab)))+" hai — is se zyada qarz wapas nahi ho sakta."}
   else if(!fromLiab&&amt>(b[mgmtTrFrom]||0)){
    pv.style.display="block";
    pv.textContent="⚠️ "+cap(mgmtTrFrom)+" Balance sirf "+rs(b[mgmtTrFrom]||0)+" hai — is se zyada transfer nahi hoga."}
@@ -3122,7 +3187,7 @@ function doTransfer(){ensureFields();const modalEl=document.getElementById("moda
   amt=inModal?+q("tAmt").value:+mgmtTrAmtVal||0;
  const scope=mod==="yearly"?"yearly":mod==="finance"?"monthly":transferScope;
  const inMgmt=!inModal&&(mod==="finance"||mod==="yearly");
- const destHead=inMgmt&&(mgmtTrDest!=="account"||from==="liabilities");
+ const destHead=inMgmt&&mgmtTrDest!=="account";
  if(destHead){
   /* Head card mein transfer — Monthly module wale tareeqe se hi, bas
      Monthly Management ka card Head > Monthly Management mein aur All
@@ -3175,9 +3240,27 @@ function doTransfer(){ensureFields();const modalEl=document.getElementById("moda
  if(from===to)return showMsg("From aur To alag select karein.");
  if(!(amt>0))return showMsg("Amount likhein.");
  const bal=(scope==="yearly"?yearlyBalances():monthlyYearSnapshot(resolveFinYear()))[from];
- if(amt>bal)return showMsg(cap(from)+" mein itni amount mojood nahi hai. Mojood balance: "+rs(bal)+". Transfer nahi hua.");
+ if(from!=="liabilities"&&amt>bal)return showMsg(cap(from)+" mein itni amount mojood nahi hai. Mojood balance: "+rs(bal)+". Transfer nahi hua.");
  const trDate=scope==="monthly"&&resolveFinYear()!==new Date().getFullYear()
   ?(resolveFinYear()<new Date().getFullYear()?resolveFinYear()+"-12-31":resolveFinYear()+"-01-01"):today();
+ if(from==="liabilities"){
+  /* Liabilities se Cash/Bank/Saving: Available Amount us account mein
+     aa jata hai — tranche credit karta hai, S.transfers record sirf
+     history/delete ke liye hai, amount double nahi hota. */
+  const l=mgmtTrLiab?liabById(mgmtTrLiab):null;
+  if(!l||liabClosed(l))return showMsg("From mein Liability card select karein, phir transfer hoga.");
+  if(liabEffScope(l)!==scope||(scope==="monthly"&&liabYear(l)!==resolveFinYear()))
+   return showMsg("Ye Liability ("+l.lender+") "+liabScopeLabel(liabEffScope(l))+" module mein hai — Available Amount wahin ke account mein transfer hoga. Transfer nahi hua.");
+  if(amt>liabAvail(l))return showMsg("Liability card ("+l.lender+") mein sirf "+rs(liabAvail(l))+" Available hai — "+rs(amt)+" transfer nahi ho sakta. Transfer nahi hua.");
+  const transferId=uid();
+  if(!Array.isArray(l.borrowTranches))l.borrowTranches=[];
+  l.borrowTranches.push({id:uid(),expenseId:"",transferId,amount:amt,account:to,scope,date:trDate,fromAvail:true,toAccount:to,
+   poolYear:scope==="yearly"?(latestClosedYear()||+trDate.slice(0,4)):null});
+  S.transfers.push({id:transferId,from:"liabilities",to,amount:amt,date:trDate,scope,
+   poolYear:scope==="yearly"?(latestClosedYear()||+trDate.slice(0,4)):null,liabId:l.id,liabName:l.lender,kind:"liabToAccount"});
+  mgmtTrAmtVal="";mgmtTrLiab=null;save();closeModal();render();
+  const nb=(scope==="yearly"?yearlyBalances():monthlyYearSnapshot(resolveFinYear()))[to];
+  showMsg("Transfer ho gaya — "+rs(amt)+" Liabilities ("+l.lender+") se "+cap(to)+" Account mein chala gaya. "+cap(to)+" Balance ab "+rs(nb)+" hai, Liability Available Amount "+rs(liabAvail(l))+" reh gaya.");return}
  if(to==="liabilities"){const sel=inModal?root.querySelector('input[name="tLiab"]:checked'):null;
   const l=inModal?(sel?liabById(sel.value):null):(mgmtTrToLiab?liabById(mgmtTrToLiab):null);
   if(!l||liabClosed(l))return showMsg("Liability card select karein.");
@@ -3191,7 +3274,9 @@ function doTransfer(){ensureFields();const modalEl=document.getElementById("moda
   l.payments.push({id:uid(),amount:amt,date:trDate,from,fromLabel:METHOD[from]+" ("+liabRepayLabel(scope)+")"});
   mgmtTrAmtVal="";mgmtTrToLiab=null;save();closeModal();render();
   showMsg("Qarz wapas ho gaya — "+rs(amt)+" "+liabRepayLabel(scope)+" ke "+cap(from)+" se Liability ("+l.lender+") mein gaya. Remaining Amount ab "+rs(liabRemaining(l))+" hai, Available Amount "+rs(liabAvail(l))+" hi raha.");return}
- S.transfers.push({id:uid(),from,to,amount:amt,date:trDate,scope,poolYear:scope==="yearly"?(latestClosedYear()||new Date().getFullYear()):null});mgmtTrAmtVal="";save();closeModal();render()}
+ S.transfers.push({id:uid(),from,to,amount:amt,date:trDate,scope,poolYear:scope==="yearly"?(latestClosedYear()||new Date().getFullYear()):null});mgmtTrAmtVal="";save();closeModal();render();
+ if(inMgmt){const nb=scope==="yearly"?yearlyBalances():monthlyYearSnapshot(resolveFinYear());
+  showMsg("Transfer ho gaya — "+rs(amt)+" "+cap(from)+" Account se "+cap(to)+" Account mein chala gaya. "+cap(from)+" Balance ab "+rs(nb[from])+" aur "+cap(to)+" Balance "+rs(nb[to])+" hai.")}}
 function savingWindow(){const b=balances();
  modal(`<div class="row between"><h3>🐷 Saving</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <div class="stats"><div class="stat navy"><div class="l">Saving Balance</div><div class="v">${rs(b.saving)}</div></div>
@@ -3206,7 +3291,7 @@ function allTxHTML(){
   ...S.purchases.map(p=>({month:p.month,date:p.date||p.month+"-01",dir:"out",icon:"🛒",title:"Purchasing",sub:p.items.map(i=>i.name+" × "+i.qty).join(", "),amount:p.items.reduce((a,i)=>a+i.price*i.qty,0)})),
   ...S.transfers.map(t=>({month:t.date.slice(0,7),date:t.date,dir:"tr",icon:"⇄",title:"Transfer",sub:cap(t.from)+" → "+cap(t.to),amount:t.amount})),
   ...S.liabilities.filter(l=>l.borrowRecorded).map(l=>({month:(l.borrowDate||today()).slice(0,7),date:l.borrowDate||today(),dir:"in",icon:"🤝",title:"Liability li — "+l.lender,sub:"Qarz Liability Account mein jama hua",amount:Math.max(0,(+l.amount||0)-(l.borrowTranches||[]).filter(t=>!t.fromAvail).reduce((a,t)=>a+(+t.amount||0),0))}))
- ,...S.liabilities.flatMap(l=>(l.borrowTranches||[]).map(t=>({month:(t.date||today()).slice(0,7),date:t.date||today(),dir:"in",icon:"🤝",title:"Liability li — "+l.lender,sub:"Liability Account se card mein transfer",amount:+t.amount||0})))
+ ,...S.liabilities.flatMap(l=>(l.borrowTranches||[]).map(t=>({month:(t.date||today()).slice(0,7),date:t.date||today(),dir:"in",icon:"🤝",title:"Liability li — "+l.lender,sub:t.toAccount?"Liability Account se "+cap(t.toAccount)+" Account mein transfer":"Liability Account se card mein transfer",amount:+t.amount||0})))
  ].sort((a,b)=>a.date<b.date?1:-1);
  const months=[...new Set(tx.map(t=>t.month))].sort().reverse();
  return `${months.length?months.map(mid=>{const list=tx.filter(t=>t.month===mid);
@@ -3805,4 +3890,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 00:43 PKT -->
+<!-- Household Financial Admin update 2026-12-31 01:03 PKT -->
