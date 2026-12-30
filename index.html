@@ -471,6 +471,12 @@ button.trpick{font:inherit;color:inherit}
 .trblock.to .trcirc.sel .clab{color:#33507e}
 .trcirc.sel .cprice{background:linear-gradient(135deg,#f7e3a1,#e3c26a);color:#4a3800;box-shadow:0 3px 8px rgba(201,162,75,.4)}
 .trblock.to .trcirc.sel .cprice{color:#4a3800}
+/* Head circle ke beech mein Available Amount (green), neeche Estimate */
+.trcirc .cavail{display:flex;flex-direction:column;align-items:center;gap:1px;margin-bottom:4px}
+.trcirc .cavail .clab{color:#15965c;font-size:8.5px;letter-spacing:.4px}
+.trcirc .cavail .cprice{color:#0f7a45;background:#e2f5ea;box-shadow:inset 0 0 0 1px #b7e4c9}
+.trblock.to .trcirc .cavail .clab{color:#15965c}
+.trblock.to .trcirc .cavail .cprice{color:#0f7a45}
 .trcirc .ccheck{position:absolute;top:-1px;right:1px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:950;color:#fff;background:linear-gradient(140deg,#2e9e57,#1d7a3a);box-shadow:0 3px 8px rgba(29,122,58,.4);opacity:0;transform:scale(.6);transition:opacity .16s ease,transform .16s ease}
 .trcirc.sel .ccheck{opacity:1;transform:scale(1)}
 .trcirc:disabled{opacity:.42;filter:grayscale(.7);cursor:not-allowed}
@@ -1717,8 +1723,9 @@ function monArrowHTML(closed){if(!monStrip)return"";
    block ke Monthly Card circles (upar select kiye hue month ke cards).
    Har line ek hi row mein hai, ungli se aage-peeche scroll karke select
    karte hain. Jab kisi Monthly Card par click karein to us ke andar
-   bane hue cards (maslan Rashan) teesri line mein show hote hain, naam
-   ke neeche Estimate price likhi hoti hai; click na karein to teesri
+   bane hue cards (maslan Rashan) teesri line mein show hote hain; har
+   Head/Card circle ke beech mein Available Amount aur us ke neeche
+   Estimate price likhi hoti hai; click na karein to teesri
    line show nahi hoti, aur usi card par dobara click karne se line
    band ho jati hai. Isi tarah From mein Liabilities click ho to us ke
    card circles ki line banti hai. Card circle select karke neeche
@@ -1760,22 +1767,27 @@ function transferPanelHTML(closed){ensureFields();
  const fromLiab=trFrom==="liabilities";
  const selLiab=fromLiab&&trLiab?liabById(trLiab):null;
  const selCard=trCard?inners.find(x=>x.card.id===trCard):null;
- /* To ke Monthly Card ke neeche Available nahi — us ke andar bane
-    cards ka TOTAL Estimated Balance show hota hai (sab inner cards ke
-    Estimate jama karke). */ const parentEstOf=par=>childCardsOf(par.id).reduce((a,c)=>a+headEstimated(c),0);
+ /* To ke Monthly Card ke beech mein Available Amount (card ka
+    Remaining = Transfer − Expenses, andar ke cards samet) aur neeche
+    us ke andar bane cards ka TOTAL Estimated Balance show hota hai
+    (sab inner cards ke Estimate jama karke). */
+ const parentEstOf=par=>childCardsOf(par.id).reduce((a,c)=>a+headEstimated(c),0);
  /* Chhota gol circle: andar icon + naam, balance/price circle ke
-    neeche bahir. */
- const circ=(attrs,icon,name,lab,price,sel,dis)=>`<button type="button" class="trcirc ${sel?"sel":""}" aria-pressed="${!!sel}" ${attrs} ${dis?"disabled":""}>
+    neeche bahir. Head/Card circle mein beech mein Available Amount
+    (mid) aur us ke neeche Estimate price aati hai. */
+ const circ=(attrs,icon,name,lab,price,sel,dis,mid)=>`<button type="button" class="trcirc ${sel?"sel":""}" aria-pressed="${!!sel}" ${attrs} ${dis?"disabled":""}>
   <span class="ccirc"><span class="ccheck">✓</span><span class="cicon">${icon}</span><span class="cname">${esc(name)}</span></span>
-  <span class="cbelow"><span class="clab">${lab}</span><span class="cprice">${price}</span></span></button>`;
+  <span class="cbelow">${mid?`<span class="cavail"><span class="clab">${mid[0]}</span><span class="cprice">${mid[1]}</span></span>`:""}<span class="clab">${lab}</span><span class="cprice">${price}</span></span></button>`;
  const fromCircs=[["cash","💵","Cash","Balance",b.cash],["bank","🏦","Bank","Balance",b.bank],
   ["saving","🐷","Saving","Balance",b.saving],["liabilities","🤝","Liabilities","Available",liabAvailTotal("manage",selMonth)]]
   .map(([a,ic,nm,lab,amt])=>circ(`onclick="monTrFromChange('${a}')"`,ic,nm,lab,rs(amt),trFrom===a)).join("");
  const liabCard=l=>{const av=liabAvail(l);
   return circ(`data-mliab="${l.id}" ${av>0?`onclick="monTrPickLiab('${l.id}')"`:""}`,"🤝",l.lender,"Available",rs(av),l.id===trLiab,!(av>0))};
- /* Monthly Card ke andar ke cards: naam upar, Estimate price neeche. */
+ /* Monthly Card ke andar ke cards: naam upar, beech mein Available
+    Amount (Remaining), Estimate price neeche. */
  const innerCard=({card:c})=>circ(`data-mcard="${c.id}" onclick="monTrPickCard('${c.id}')"`,
-  esc(c.icon||"🪪"),c.name,"Estimate",rs(headEstimated(c)),c.id===trCard);
+  esc(c.icon||"🪪"),c.name,"Estimate",rs(headEstimated(c)),c.id===trCard,false,
+  ["Available Amount",rs(headRemaining(c))]);
  const selBal=(name,amt,lab)=>`<span class="sbname">${esc(name)}</span><span class="sbbal"><i>${lab||"Available Balance"}</i><b>${rs(amt)}</b></span>`;
  return `<div class="card trpage">
  <div class="trhead"><span class="tric">⇄</span><h3>Transfer</h3></div>
@@ -1799,10 +1811,11 @@ function transferPanelHTML(closed){ensureFields();
  :'<div class="empty">Is month ki koi liability nahi — Members &gt; Liabilities &gt; Monthly card mein pehle liability banayein.</div>'}`:
  `<div class="trlab">To — Monthly Card Select Karein</div>
  ${parents.length?`<div class="trcircles">${parents.map(par=>circ(`onclick="monTrParentChange('${par.id}')"`,
-   esc(par.icon||"🪪"),par.name,"Estimated<br>Balance",rs(parentEstOf(par)),par.id===trParent)).join("")}</div>`
+   esc(par.icon||"🪪"),par.name,"Estimated<br>Balance",rs(parentEstOf(par)),par.id===trParent,false,
+   ["Available Amount",rs(headTotals(par).rem)])).join("")}</div>`
   :`<div class="empty">${trMonth?mName(trMonth):"Is month"} ka koi open Monthly Card nahi — closed card Transfer ke To mein show nahi hota. Head &gt; Monthly mein pehle Monthly Card banayein, phir us ke andar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
  ${selParent?`<div class="trcardblock">
- <div class="trlab">Card Select Karein — Neeche Estimate Price Hai</div>
+ <div class="trlab">Card Select Karein — Beech Mein Available Amount, Neeche Estimate Price Hai</div>
  ${inners.length?`<div class="trcircles">${inners.map(innerCard).join("")}</div>
  <div class="trselbal" id="mtrCardBal" style="display:${selCard?"flex":"none"}">${selCard?selBal(selCard.card.name,headRemaining(selCard.card)):""}</div>`
  :`<div class="empty">"${esc(selParent.name)}" ke andar koi open card nahi — closed card Transfer ke To mein show nahi hota. Naya card banane ke liye Head &gt; Monthly mein ye card kholein aur upar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
@@ -2397,7 +2410,7 @@ function submitEstimate(){const h=headById(selHead);if(!h)return;
   subheadName:i.name,catName:i.catName,productId:i.productId,icon:i.icon,
   unitName:i.unit,unitPrice:i.price,qty:i.qty,amount:i.price*i.qty,date:i.date}));
  estCart=[];save();render();
- showMsg("Estimate submit ho gaya — is estimate ka total "+rs(total)+" hai. Card ke Estimated Amount box mein "+rs(headTotals(h).est)+" show ho raha hai.")}
+ showMsg("Estimate submit ho gaya — is estimate ka total "+rs(total)+" hai. Card ke Estimated Amount block mein "+rs(headTotals(h).est)+" show ho raha hai.")}
 
 function manageEstimateBody(h,closed){posClampDate(estRow(),h.monthId);
  return posFormHTML("est",{title:"🧮 Add Estimate — "+h.name,listTitle:"Estimate Report List",submitLabel:"Submit",closed:closed,closedMsg:"🔒 Ye month close hai — estimate nahi ban sakta.",submitDisabled:!!closed})+headHistoryHTML(h,"estimate")}
@@ -2968,10 +2981,12 @@ function mgmtTransferHTML(){ensureFields();
  const selLiab=fromLiab&&mgmtTrLiab?liabById(mgmtTrLiab):null;
  const selToLiab=!destHead&&mgmtTrTo==="liabilities"&&mgmtTrToLiab?liabById(mgmtTrToLiab):null;
  /* Bilkul Monthly wala gol circle: andar icon + naam, balance circle
-    ke neeche bahir. Har row ek hi line mein, ungli se scroll hoti hai. */
- const circ=(attrs,icon,name,lab,price,sel,dis)=>`<button type="button" class="trcirc ${sel?"sel":""}" aria-pressed="${!!sel}" ${attrs} ${dis?"disabled":""}>
+    ke neeche bahir. Head/Card circle mein beech mein Available Amount
+    (mid) aur us ke neeche Estimate price aati hai — Monthly jaisa hi.
+    Har row ek hi line mein, ungli se scroll hoti hai. */
+ const circ=(attrs,icon,name,lab,price,sel,dis,mid)=>`<button type="button" class="trcirc ${sel?"sel":""}" aria-pressed="${!!sel}" ${attrs} ${dis?"disabled":""}>
   <span class="ccirc"><span class="ccheck">✓</span><span class="cicon">${icon}</span><span class="cname">${esc(name)}</span></span>
-  <span class="cbelow"><span class="clab">${lab}</span><span class="cprice">${price}</span></span></button>`;
+  <span class="cbelow">${mid?`<span class="cavail"><span class="clab">${mid[0]}</span><span class="cprice">${mid[1]}</span></span>`:""}<span class="clab">${lab}</span><span class="cprice">${price}</span></span></button>`;
  const accCircs=(selAcc,fn,liabLab,liabAmt)=>[["cash","💵","Cash","Balance",b.cash],["bank","🏦","Bank","Balance",b.bank],
   ["saving","🐷","Saving","Balance",b.saving],["liabilities","🤝","Liabilities",liabLab,liabAmt]]
   .map(([a,ic,nm,lab,amt])=>circ(`onclick="${fn}('${a}')"`,ic,nm,lab,rs(amt),selAcc===a)).join("");
@@ -2982,12 +2997,14 @@ function mgmtTransferHTML(){ensureFields();
     hai — bilkul Monthly Card ke andar ke cards ki tarah. Sub-head na
     ho to Head ka apna card usi line mein select hota hai. */
  const headCardLine=selHead?`<div class="trcardblock">
- <div class="trlab">Card Select Karein — Neeche Available Balance Hai</div>
+ <div class="trlab">Card Select Karein — Beech Mein Available Amount, Neeche Estimate Price Hai</div>
  <div class="trcircles">${(selHead.subheads||[]).length
   ?selHead.subheads.map(sh=>circ(`data-mgmtcard="${selHead.id}:${sh.id}" onclick="mgmtTrPickCard('${selHead.id}','${sh.id}')"`,
-    esc(sh.icon||"🏷️"),sh.name,"Available<br>Balance",rs(headCardAvail(selHead,sh.id)),mgmtTrCard===sh.id)).join("")
+    esc(sh.icon||"🏷️"),sh.name,"Estimate",rs(subheadTotals(selHead,sh.id).est),mgmtTrCard===sh.id,false,
+    ["Available Amount",rs(headCardAvail(selHead,sh.id))])).join("")
   :circ(`data-mgmtcard="${selHead.id}:__head" onclick="mgmtTrPickCard('${selHead.id}','__head')"`,
-    esc(selHead.icon||"🏷️"),selHead.name+" Card","Available<br>Balance",rs(headRemaining(selHead)),mgmtTrCard==="__head")}</div>
+    esc(selHead.icon||"🏷️"),selHead.name+" Card","Estimate",rs(headEstimated(selHead)),mgmtTrCard==="__head",false,
+    ["Available Amount",rs(headRemaining(selHead))])}</div>
  <div class="trselbal" id="tHeadCardBal" style="display:${mgmtTrCard?"flex":"none"}">${mgmtTrCard?selBal(headCardName(selHead,mgmtTrCard),"Available Balance",headCardAvail(selHead,mgmtTrCard)):""}</div>
  </div>`:"";
  return `<div class="card trpage">
@@ -3007,7 +3024,8 @@ function mgmtTransferHTML(){ensureFields();
  <button type="button" class="${destHead?"":"sel"}" onclick="setMgmtTrDest('account')">⇄ Account / Liabilities</button></div>
  ${destHead?`<div class="trlab">To — ${headScopeLabel(headScope)} Card Select Karein</div>
  ${heads.length?`<div class="trcircles">${heads.map(h=>circ(`onclick="mgmtTrHeadChange('${h.id}')"`,
-   esc(h.icon||"🏷️"),h.name,"Available<br>Balance",rs(headRemaining(h)),h.id===mgmtTrHead)).join("")}</div>${headCardLine}`
+   esc(h.icon||"🏷️"),h.name,"Estimate",rs(headEstimated(h)),h.id===mgmtTrHead,false,
+   ["Available Amount",rs(headRemaining(h))])).join("")}</div>${headCardLine}`
   :`<div class="empty">Head &gt; ${headScopeLabel(headScope)} mein abhi koi open card nahi — closed card Transfer ke To mein show nahi hota. Pehle wahan <b>+ Create Head</b> se card banayein — wohi card yahan Transfer mein show hoga, bilkul Monthly ki tarah.</div>
  <button type="button" class="btn gold" style="width:100%;white-space:normal" onclick="goHeadScope('${headScope}')">Head &gt; ${headScopeLabel(headScope)} mein Card Banayein ›</button>`}`
  :`<div class="trlab">To — Account Select Karein</div>
@@ -3288,16 +3306,16 @@ function headSubline(h){const monthly=h.scope==="monthly",inner=monthly&&!!h.par
  return headScopeLabel(h.scope)+" • "+(h.date||"")}
 function headCardHTML(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
  /* Monthly, Monthly Management aur All Finance — sab cards ek jaise:
-    navy card, SELECTED badge, baray box mein Estimated Amount, neeche
-    4 blocks jinn mein pehla (left) box bhi Estimated Amount hai.
-    Available Balance card par kahin nahi — purane aur naye, har card par. */
+    navy card, SELECTED badge, baray box mein Available Balance
+    (Remaining = Transfer − Expenses), neeche 4 blocks jinn mein pehla
+    (left) box Estimated Amount hai — purane aur naye, har card par. */
  return `<button class="headlistcard vipmonth" onclick="openHead('${h.id}')">
  <div class="row"><div class="ico" style="width:54px;height:54px;font-size:27px">${esc(h.icon||"🏷️")}</div>
  <div class="grow"><span class="vipbadge">${h.closed?"🔒 CLOSED":"SELECTED"}</span>
  <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
  <div class="small muted">${esc(headSubline(h))}</div></div>
  <span style="font-size:24px;color:var(--gold2)">›</span></div>
- <div class="vipexp"><div class="l">ESTIMATED AMOUNT</div><div class="v"><span>Rs</span> ${Math.round(est).toLocaleString("en-PK")}</div>
+ <div class="vipexp"><div class="l">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div>
  <div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div>
  <div class="headmini"><div><div class="l">Estimated Amount</div><div class="v" style="color:#f0d48a">${rs(est)}</div></div>
  <div><div class="l">Transfer Amount</div><div class="v" style="color:#f0d48a">${rs(tr)}</div></div>
@@ -3585,14 +3603,15 @@ function renderHeadDetail(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem
  const monthly=h.scope==="monthly",inner=monthly&&!!h.parentId,parent=inner?headById(h.parentId):null;
  const kids=monthly&&!inner?childCardsOf(h.id):[];
  /* Sab cards ek jaise dikhte hain — Monthly ho, Monthly Management ho
-    ya All Finance: SELECTED badge, baray box mein Estimated Amount,
-    4 blocks, aur card ke neeche sirf Estimate | Expenses (Head aur Unit nahi). */
+    ya All Finance: SELECTED badge, baray box mein Available Balance
+    (Remaining = Transfer − Expenses), 4 blocks, aur card ke neeche
+    sirf Estimate | Expenses (Head aur Unit nahi). */
  const cardTop=`<div class="headfull"><div class="headtop"><div class="row"><div class="hicon">${esc(h.icon||"🏷️")}</div>
  <div class="grow"><span class="badge y">${h.closed?"🔒 CLOSED":"SELECTED"}</span>
  <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
  <div class="hsub">${esc(headSubline(h))}</div></div>
  <button class="editpill" aria-label="Card edit" title="Card edit" onclick="editHead('${h.id}')">✏️</button></div>
- <div class="vipexp"><div class="l">ESTIMATED AMOUNT</div><div class="v"><span>Rs</span> ${Math.round(est).toLocaleString("en-PK")}</div><div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div></div>
+ <div class="vipexp"><div class="l">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div><div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div></div>
  <div class="headblocks">${block("Estimated Amount",est,"gold")}${block("Transfer Amount ↑",tr,"gold")}
  ${block("Expenses",ex)}${block("Remaining Amount",rem,rem<0?"red":"gold","Transfer − Expenses")}</div>
  <div class="headprogress"><i style="width:${est>0?Math.min(100,Math.max(0,tr/est*100)):0}%"></i></div></div>`;
@@ -3759,4 +3778,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 00:12 PKT -->
+<!-- Household Financial Admin update 2026-12-31 00:32 PKT -->
