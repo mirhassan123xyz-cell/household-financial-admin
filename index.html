@@ -812,8 +812,8 @@ header.topbar.cardhead{padding-bottom:0}
 .combinehist .chcount{margin-left:auto;flex:none;min-width:28px;height:28px;padding:0 8px;border-radius:99px;display:flex;align-items:center;justify-content:center;background:rgba(240,212,138,.18);border:1px solid rgba(240,212,138,.65);color:#f0d48a;font-size:12.5px;font-weight:950}
 .combinehistbody{padding:8px}
 .combinetable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}
-.combinetable col.ccard{width:24%}.combinetable col.cfrom{width:15%}
-.combinetable col.cto{width:16%}.combinetable col.cdate{width:22%}
+.combinetable col.ccard{width:28%}.combinetable col.cfrom{width:13%}
+.combinetable col.cto{width:15%}.combinetable col.cdate{width:21%}
 .combinetable col.camt{width:23%}
 .combinetable th{background:#eef2f9;color:#44506a;text-align:left;padding:7px 5px;font-size:10.5px;font-weight:900;white-space:nowrap}
 .combinetable th:first-child{border-radius:8px 0 0 8px}
@@ -4061,10 +4061,15 @@ function fmtHistTime(ts){if(!ts)return "";
  const ap=hh>=12?"PM":"AM";hh=hh%12||12;
  return String(hh).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+" "+ap}
 function parentCombineHistoryHTML(h){ensureFields();
- const kids=childCardsOf(h.id),byId={};
- kids.forEach(c=>byId[c.id]=c);
- const rows=[];
- kids.forEach(c=>{
+ /* Parent card ke apne purane record samet saare child cards:
+    jo amount card par Transfer/Expenses mein gin raha hai, wohi
+    entry yahan bhi lazmi aayegi — purani entries (jin par
+    headTransferRecorded nahi) bhi, taake History kabhi khaali
+    na rahe jab card par amount mojood ho. */
+ const cards=[h,...childCardsOf(h.id)],byId={};
+ cards.forEach(c=>byId[c.id]=c);
+ const rows=[],seenTr=new Set();
+ cards.forEach(c=>{
   (c.headExpenses||[]).forEach(x=>rows.push({card:c,from:c.name,
    to:x.subheadName||"Expenses",amount:+x.amount||0,sign:"−",
    date:x.invoiceDate||x.date||"",ts:histEntryTime(x,x.id)||histEntryTime(x,x.invoiceId)}));
@@ -4075,17 +4080,32 @@ function parentCombineHistoryHTML(h){ensureFields();
   if(e.kind==="headToAccount"){
    const c=byId[e.sourceHeadId]||(!e.sourceHeadId?byId[e.headId]:null);
    if(!c)return;
+   if(e.transferId)seenTr.add(e.transferId);
    rows.push({card:c,from:c.name,
     to:e.toAccount==="liabilities"?"Liabilities":cap(e.toAccount||"cash"),
     amount:+e.transferAmount||Math.abs(+e.amount||0),sign:"−",
     date:e.date||"",ts:histEntryTime(e,e.id)})}
-  else if(e.headTransferRecorded&&byId[e.headId]){
+  else if(byId[e.headId]&&!e.assetId&&(+e.amount||0)>0){
    const c=byId[e.headId];
+   if(e.transferId)seenTr.add(e.transferId);
    rows.push({card:c,
     from:e.liabBorrow?"Liabilities":cap(e.fromAccount||e.account||"cash"),
     to:c.name,amount:+e.amount||0,sign:"+",
     date:e.date||"",ts:histEntryTime(e,e.id)})}});
- rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
+ /* Card ke transfers record mein aisi entry jis ki expense entry
+    na ho (purana data) — woh bhi History mein aayegi. */
+ cards.forEach(c=>(c.transfers||[]).forEach(t=>{
+  const amt=+t.amount||0;
+  if(!amt||seenTr.has(t.id)||(t.groupId&&seenTr.has(t.groupId)))return;
+  if(amt>0)rows.push({card:c,
+   from:t.fromAccount==="liabilities"?"Liabilities":cap(t.fromAccount||"cash"),
+   to:c.name,amount:amt,sign:"+",date:t.date||"",ts:histEntryTime(t,t.id)});
+  else rows.push({card:c,from:c.name,
+   to:t.toAccount==="liabilities"?"Liabilities":cap(t.toAccount||"cash"),
+   amount:Math.abs(amt),sign:"−",date:t.date||"",ts:histEntryTime(t,t.id)})}));
+ /* Date aur time ke hisaab se register: pehle wali entry pehle.
+    Ek hi waqt par IN pehle, OUT baad mein. */
+ rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts-b.ts)||((a.sign==="+"?0:1)-(b.sign==="+"?0:1)));
  return `<div class="card combinehist">
  <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Combine History</h3></div><span class="chcount">${rows.length}</span>${histToggleBtn("combine|"+h.id)}</div>
  ${histHidden["combine|"+h.id]?"":rows.length?`<div class="combinehistbody"><table class="combinetable">
@@ -4687,4 +4707,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 09:47 PKT -->
+<!-- Household Financial Admin update 2026-12-31 09:52 PKT -->
