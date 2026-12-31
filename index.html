@@ -831,6 +831,21 @@ header.topbar.cardhead{padding-bottom:0}
 .combinetable .chbadge{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;font-size:9px;font-weight:950}
 .combinetable .chbadge.in{background:#e2f5ea;color:var(--green)}
 .combinetable .chbadge.out{background:#fde8e8;color:var(--red)}
+/* Create button: bell aur profile picture ke beech neeche, aadha
+   header ke andar aur aadha header se neeche — gol gold button.
+   Header ki baaki cheezein (back, naam, bell, profile) bilkul
+   apni jagah rehti hain, un ki position change nahi hoti. */
+/* 60px button, margin-top -30px = aadha (30px) header ke andar,
+   aadha header se neeche. Right margin 10px se button ka center
+   bell aur profile picture ke bilkul beech mein aata hai. */
+header.topbar.hascreate{margin-bottom:0}
+.headcreate{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;width:60px;height:60px;margin:-30px 10px 8px auto;padding:0;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 30%,#f7e3a1,#d9ae4e 72%);color:#2a1e00;font:inherit;cursor:pointer;box-shadow:0 10px 22px rgba(201,162,75,.55),0 4px 10px rgba(8,26,56,.25)}
+.headcreate .hcplus{font-size:19px;font-weight:950;line-height:.85}
+.headcreate .hclabel{font-size:11px;font-weight:950;line-height:1.15}
+.headcreate:active{transform:translateY(1px)}
+/* Card header mein Create button ke liye neeche khaali jagah,
+   taake button Remaining Amount ko na dhake. */
+header.topbar.cardhead.hascreate .cardheadamt{padding-bottom:48px}
 </style></head><body>
 <div id="toastBox" role="status"></div>
 <div id="confirmBox"><div class="cbsheet"><h3>⚠️ Pakka karein</h3><p id="confirmMsg"></p>
@@ -1232,13 +1247,15 @@ function openMyProfile(){if(!role)return;const pr=currentProfile();
  <div class="grow"><b style="font-size:17px">${esc(pr.name)}</b><div class="small muted">${esc(pr.sub)}</div></div></div>
  <div class="row"><button class="btn alt" onclick="closeModal()">Band Karein</button>
  ${role==="admin"?'<button class="btn gold" onclick="closeModal();goMod(\'settings\')">Profile Settings</button>':""}</div>`)}
-function head(title,sub,icon,kicker){const pr=currentProfile(),un=unreadCount();
+function headCreateBtn(create){if(!create)return"";
+ return `<button type="button" class="headcreate" aria-label="${esc(create[1])}" title="${esc(create[1])}" onclick="${create[0]}"><span class="hcplus">+</span><span class="hclabel">Create</span></button>`}
+function head(title,sub,icon,kicker,create){const pr=currentProfile(),un=unreadCount();
  const icons={"Dashboard":"🏠","Members":"👥","Monthly":"🎛️","Inventory":"📦","Head":"🏷️","Monthly Management":"🗓️","All Finance":"🏆","Savings":"🐷","Reports Center":"📊","History & Audit":"📋","Settings & Backup":"⚙️","Purchasing":"🛒","Income / Contributions":"👛","My Profile":"👤"};
  const ic=icon&&icon!==true?icon:(icons[title]||"🏷️");
  const kick=kicker||"Household Financial";
  const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
  :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
- return `<header class="topbar"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(ic)}</div><div class="headtitle"><div class="headkicker">${esc(kick)}</div><h1>${esc(title)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div></header>`}
+ return `<header class="topbar${create?" hascreate":""}"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(ic)}</div><div class="headtitle"><div class="headkicker">${esc(kick)}</div><h1>${esc(title)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div></header>`+headCreateBtn(create)}
 const MODULES=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["manage","🎛️","Monthly"],["inventory","📦","Inventory"],["expenses","🏷️","Head"],["finance","🗓️","Monthly Management"],["yearly","🏆","All Finance"],["savings","🐷","Savings"],["reports","📊","Reports Center"],["history","📋","History & Audit"],["settings","⚙️","Settings & Backup"]];
 function currentAccess(){if(role!=="user")return MODULES.map(m=>m[0]);const u=userById(loginUser);return u&&Array.isArray(u.access)&&u.access.length?u.access:MODULES.map(m=>m[0])}
 function visibleModules(){const a=currentAccess();return MODULES.filter(m=>a.includes(m[0]))}
@@ -1382,17 +1399,14 @@ function closeMonth(){if(!selMonth||isClosedMonth(selMonth))return showMsg("Ye m
 /* ---------- INVENTORY ---------- */
 function renderInventory(){
  let body="";
- if(invTab==="category")body=`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="catForm()">+ Add Category</button>
- <div class="card">${S.categories.length?S.categories.map(c=>`<div class="listrow"><div class="ico">${c.icon}</div><div class="grow"><b>${esc(c.name)}</b></div>
+ if(invTab==="category")body=`<div class="card">${S.categories.length?S.categories.map(c=>`<div class="listrow"><div class="ico">${c.icon}</div><div class="grow"><b>${esc(c.name)}</b></div>
  <button class="btn alt sm" onclick="catForm('${c.id}')">✏️</button><button class="btn danger sm" onclick="delCat('${c.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi category nahi.</div>'}</div>`;
- else if(invTab==="product")body=`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="prodForm()">+ Add Product</button>
- <div class="card">${S.products.length?S.products.map(p=>`<div class="listrow"><div class="ico">${p.icon}</div>
+ else if(invTab==="product")body=`<div class="card">${S.products.length?S.products.map(p=>`<div class="listrow"><div class="ico">${p.icon}</div>
  <div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(p.unit)} • ${esc((S.categories.find(c=>c.id===p.catId)||{}).name||"")}</div></div>
  <span class="amt">${rs(p.price)}</span><button class="btn alt sm" onclick="prodForm('${p.id}')">✏️</button><button class="btn danger sm" onclick="delProd('${p.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi product nahi.</div>'}</div>`;
- else body=`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="unitForm()">+ Add Unit</button>
- <div class="card">${S.units.length?S.units.map(u=>`<div class="listrow"><div class="ico">⚖️</div><div class="grow"><b>${esc(u.name)}</b></div>
+ else body=`<div class="card">${S.units.length?S.units.map(u=>`<div class="listrow"><div class="ico">⚖️</div><div class="grow"><b>${esc(u.name)}</b></div>
  <button class="btn alt sm" onclick="unitForm('${u.id}')">✏️</button><button class="btn danger sm" onclick="delUnit('${u.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi unit nahi.</div>'}</div>`;
- $("#app").innerHTML=head("Inventory — "+(invTab==="category"?"Category":invTab==="product"?"Product":"Unit"),invTab==="category"?"":invTab==="product"?"":"","📦","Inventory Module")+`<div class="tabs">${["category","product","unit"].map(t=>`<button class="${invTab===t?"sel":""}" onclick="invTab='${t}';render()">${t==="category"?"Category":t==="product"?"Product":"Unit"}</button>`).join("")}</div>`+body+navHTML()}
+ $("#app").innerHTML=head("Inventory — "+(invTab==="category"?"Category":invTab==="product"?"Product":"Unit"),"","📦","Inventory Module",[invTab==="category"?"catForm()":invTab==="product"?"prodForm()":"unitForm()","Create "+(invTab==="category"?"Category":invTab==="product"?"Product":"Unit")])+`<div class="tabs">${["category","product","unit"].map(t=>`<button class="${invTab===t?"sel":""}" onclick="invTab='${t}';render()">${t==="category"?"Category":t==="product"?"Product":"Unit"}</button>`).join("")}</div>`+body+navHTML()}
 function catForm(id){const c=id?S.categories.find(x=>x.id===id):null;pickIcon=c?c.icon:"🛒";
  modal(`<h3>${c?"Edit":"Add"} Category</h3><div class="field"><label>Category Name</label><input id="cName" value="${esc(c?c.name:"")}"></div>
  <label>Icon Select</label>${iconPick(pickIcon,"setIcon")}
@@ -1827,8 +1841,7 @@ function renderUsers(){ensureFields();
  const createCfg=memTab==="assets"?["Create Asset"]
   :memTab==="liabilities"?["Create Liability — "+liabScopeLabel(liabScopeTab||"manage")]
   :["Create Member"];
- $("#app").innerHTML=head(memberHead[0],memberHead[1],memberHead[2],memberHead[3])+`<div class="tabs">${[["members","👥 Members"],["assets","🏪 Assets"],["liabilities","🤝 Liabilities"]].map(t=>`<button class="${memTab===t[0]?"sel":""}" onclick="memTab='${t[0]}';render()">${t[1]}</button>`).join("")}</div>
- <button class="createAcctBtn" onclick="createAccountWindow()"><span class="caic">+</span><span><b>${createCfg[0]}</b></span><span class="caarrow">›</span></button>
+ $("#app").innerHTML=head(memberHead[0],memberHead[1],memberHead[2],memberHead[3],["createAccountWindow()",createCfg[0]])+`<div class="tabs">${[["members","👥 Members"],["assets","🏪 Assets"],["liabilities","🤝 Liabilities"]].map(t=>`<button class="${memTab===t[0]?"sel":""}" onclick="memTab='${t[0]}';render()">${t[1]}</button>`).join("")}</div>
  ${body}`+navHTML()}
 
 /* ---------- MANAGE (Income + Purchasing + Inventory) ---------- */
@@ -2817,15 +2830,12 @@ function saveCart(x){const q=+document.getElementById("cQty").value,pr=+document
  cart[x].date=document.getElementById("cDate").value||today();closeModal();render()}
 function manageInventoryBody(){
  let body="";
- if(invTab==="category")body=`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="catForm()">+ Add Category</button>
- <div class="card">${S.categories.length?S.categories.map(c=>`<div class="listrow"><div class="ico">${c.icon}</div><div class="grow"><b>${esc(c.name)}</b></div>
+ if(invTab==="category")body=`<div class="card">${S.categories.length?S.categories.map(c=>`<div class="listrow"><div class="ico">${c.icon}</div><div class="grow"><b>${esc(c.name)}</b></div>
  <button class="btn alt sm" onclick="catForm('${c.id}')">✏️</button><button class="btn danger sm" onclick="delCat('${c.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi category nahi.</div>'}</div>`;
- else if(invTab==="product")body=`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="prodForm()">+ Add Product</button>
- <div class="card">${S.products.length?S.products.map(p=>`<div class="listrow"><div class="ico">${p.icon}</div>
+ else if(invTab==="product")body=`<div class="card">${S.products.length?S.products.map(p=>`<div class="listrow"><div class="ico">${p.icon}</div>
  <div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(p.unit)} • ${esc((S.categories.find(c=>c.id===p.catId)||{}).name||"")}</div></div>
  <span class="amt">${rs(p.price)}</span><button class="btn alt sm" onclick="prodForm('${p.id}')">✏️</button><button class="btn danger sm" onclick="delProd('${p.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi product nahi.</div>'}</div>`;
- else body=`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="unitForm()">+ Add Unit</button>
- <div class="card">${S.units.length?S.units.map(u=>`<div class="listrow"><div class="ico">⚖️</div><div class="grow"><b>${esc(u.name)}</b></div>
+ else body=`<div class="card">${S.units.length?S.units.map(u=>`<div class="listrow"><div class="ico">⚖️</div><div class="grow"><b>${esc(u.name)}</b></div>
  <button class="btn alt sm" onclick="unitForm('${u.id}')">✏️</button><button class="btn danger sm" onclick="delUnit('${u.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi unit nahi.</div>'}</div>`;
  return `<div class="tabs">${["category","product","unit"].map(t=>`<button class="${invTab===t?"sel":""}" onclick="invTab='${t}';render()">${t==="category"?"Category":t==="product"?"Product":"Unit"}</button>`).join("")}</div>`+body}
 
@@ -2968,8 +2978,7 @@ function renderManage(){
   ${selMonth&&!closed?`<button class="closered" onclick="closeMonthForm()">🔒 Close Month ›</button>`:""}`+navHTML();return}
  if(!monOpen||!monthObj(monOpen)){
   const months=S.months.slice().sort((a,b)=>a.id<b.id?1:-1);
-  $("#app").innerHTML=head("Monthly","","🎛️","Monthly Module")+`
-  <button class="createMonthBtn" onclick="createMonthForm()"><span class="cmic">+</span><span><b>Create Month</b></span><span class="cmarrow">›</span></button>
+  $("#app").innerHTML=head("Monthly","","🎛️","Monthly Module",["createMonthForm()","Create New Month"])+`
   <div style="margin-bottom:12px">${liabBoxHTML(liabScopeTotals("manage"))}</div>
   ${months.length?months.map(x=>monthCardHTML(x.id)).join("")
    :'<div class="card"><div class="empty">Koi month nahi.</div></div>'}`+navHTML();return}
@@ -3081,8 +3090,7 @@ function renderFinance(){
   .sort((a,b)=>a.d<b.d?1:-1);
  const payGroups=payHistGroups(feed.slice().reverse().map(feedRow));
  const decYears=decemberCloseYears();
- $("#app").innerHTML=head("Monthly Management — "+fy,"","🗓️","Monthly Management Module")+
- `<button class="createMonthBtn" onclick="createMgmtYearForm()"><span class="cmic">+</span><span><b>Create Monthly Management</b></span><span class="cmarrow">›</span></button>
+ $("#app").innerHTML=head("Monthly Management — "+fy,"","🗓️","Monthly Management Module",["createMgmtYearForm()","Create Monthly Management"])+`
  <div class="scroll">${mgmtYearsList().map(y=>`<button class="chip ${y===fy?"sel":""}" onclick="finYear=${y};render()">🗓️ ${y}${yearClosed(y)?" 🔒":""}</button>`).join("")}</div>
  ${yearClosed(fy)?'<p><span class="badge r">🔒 '+fy+' Closed</span></p>':""}`+
  balBlocks(b,"monthly",fy)+
@@ -4510,14 +4518,14 @@ function delSubHead(headId,id){const h=headById(headId);if(!h)return;
 function headTabSet(x){captureHeadTr();headTab=x;headPanelOpen=true;render()}
 function headPanelToggle(){captureHeadTr();headPanelOpen=!headPanelOpen;render()}
 function parentTransferToggle(){captureHeadTr();parentTransferOpen=!parentTransferOpen;render()}
-function cardHeadHTML(h,kicker){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
+function cardHeadHTML(h,kicker,create){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
  const pr=currentProfile(),un=unreadCount();
  const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
  :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
  const block=(l,v,cls)=>`<div class="headblock"><div class="l">${l}</div><div class="v ${cls||""}">${rs(v)}</div></div>`;
- return `<header class="topbar cardhead"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(h.icon||"🏷️")}</div><div class="headtitle"><div class="headkicker">${esc(kicker)}${h.closed?" • 🔒 Closed":""}</div><h1>${esc(h.name)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div>
+ return `<header class="topbar cardhead${create?" hascreate":""}"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(h.icon||"🏷️")}</div><div class="headtitle"><div class="headkicker">${esc(kicker)}${h.closed?" • 🔒 Closed":""}</div><h1>${esc(h.name)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div>
  <div class="cardheadamt"><div class="vipexp"><div class="l" style="color:#4ade80">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div></div>
- <div class="headblocks">${block("Estimated Amount",est,"gold")}${block("Transfer Amount",tr,"gold")}${block("Expenses",ex)}${block("Remaining Amount",rem,rem<0?"red":"gold")}</div></div></header>`}
+ <div class="headblocks">${block("Estimated Amount",est,"gold")}${block("Transfer Amount",tr,"gold")}${block("Expenses",ex)}${block("Remaining Amount",rem,rem<0?"red":"gold")}</div></div></header>`+headCreateBtn(create)}
 function renderHeadDetail(h){
  const monthly=h.scope==="monthly",inner=monthly&&!!h.parentId,parent=inner?headById(h.parentId):null;
  const kids=monthly&&!inner?childCardsOf(h.id):[];
@@ -4532,9 +4540,9 @@ function renderHeadDetail(h){
   :`<button type="button" class="closecardbtn" onclick="closeHeadCard('${h.id}')"><span class="ccic">🔒</span><span class="cctext"><b>Close Card</b></span><span class="ccchev">›</span></button>`;
  const editBtn=`<button class="btn alt sm" aria-label="Card edit" title="Card edit" onclick="editHead('${h.id}')">✏️</button>`;
  if(monthly&&!inner){
-  $("#app").innerHTML=cardHeadHTML(h,"Parent Card")+`
+  $("#app").innerHTML=cardHeadHTML(h,"Parent Card",["createInnerCardForm('"+h.id+"')","Create Child Card"])+`
   <div class="cardheadrow"><button class="btn alt sm" onclick="backToHeads()">‹ Monthly Cards</button>
-  <span class="rowbtns">${editBtn}<button class="createCardBtn" onclick="createInnerCardForm('${h.id}')">+ Create Child Card</button></span></div>
+  <span class="rowbtns">${editBtn}</span></div>
   <div class="childheadrow"><h2>Child Cards</h2></div>
   ${kids.length?kids.map(headCardHTML).join(""):'<div class="card"><div class="empty">Koi Child Card nahi.</div></div>'}
   ${closeBtn}`+navHTML();return}
@@ -4557,6 +4565,11 @@ function renderHeadDetail(h){
  ${panel}
  ${cardPaymentHistoryHTML(h,false)}
  ${closeBtn}`+navHTML()}
+function createMonthlyChoice(pendingId){
+ modal(`<h3>Create</h3>
+ <button class="btn gold" style="width:100%;margin-bottom:10px" onclick="selMonth='${pendingId}';purMonth='${pendingId}';createHeadForm('monthly')">+ Create Card — ${mName(pendingId)}</button>
+ <button class="btn gold" style="width:100%" onclick="createMonthForm()">+ Create New Month</button>
+ <div class="row" style="margin-top:10px"><button class="btn alt" onclick="closeModal()">Cancel</button></div>`)}
 function renderMonthlyExpenses(){ensureFields();
  const h=selHead?headById(selHead):null;
  if(h)return renderHeadDetail(h);
@@ -4565,21 +4578,18 @@ function renderMonthlyExpenses(){ensureFields();
   return `<button class="headscopecard" onclick="openHeadScope('${a[0]}')"><div class="row"><div class="hsic">${a[2]}</div><div class="grow"><div class="hsname">${a[1]}</div></div><span style="font-size:24px;color:#f0d48a">›</span></div><div class="hsmeta">${meta}</div></button>`}).join("")+navHTML();return}
  if(headScope==="monthly"){
   /* Sirf banaye hue Monthly cards show honge — months list / headings / extra cheezein nahi.
-     Neeche sirf Create New Month option hai; month bante hi Create Card form khul jata hai. */
+     Create button header mein bell/profile ke neeche hai; month bante hi Create Card form khul jata hai. */
   const cards=headsForScope("monthly").filter(x=>!x.parentId)
    .slice().sort((a,b)=>String(b.monthId||"")<String(a.monthId||"")?-1:String(b.monthId||"")>String(a.monthId||"")?1:0);
   const pending=S.months.slice().sort((a,b)=>a.id<b.id?1:-1).find(x=>!monthCardsOf(x.id).length);
   if(cards.length){selMonth=cards[0].monthId||selMonth;purMonth=selMonth}
   /* Har parent card ke neeche us ke child cards ki Combine History;
      parent khulne par history nahi aati, sirf child cards aate hain. */
-  $("#app").innerHTML=head("Head — Monthly","","📦","Head • Monthly")+
-  cards.map(c=>headCardHTML(c)+parentCombineHistoryHTML(c)).join("")+
-  (pending?`<button class="btn" style="width:100%;margin-bottom:11px" onclick="selMonth='${pending.id}';purMonth='${pending.id}';createHeadForm('monthly')">+ Create Card — ${mName(pending.id)}</button>`:"")+
-  `<button class="addincbtn" onclick="createMonthForm()">+ Create New Month</button>`+navHTML();return}
+  $("#app").innerHTML=head("Head — Monthly","","📦","Head • Monthly",pending?["createMonthlyChoice('"+pending.id+"')","Create"]:["createMonthForm()","Create New Month"])+
+  cards.map(c=>headCardHTML(c)+parentCombineHistoryHTML(c)).join("")+navHTML();return}
  const list=headsForScope(headScope);
- $("#app").innerHTML=head("Head — "+headScopeLabel(headScope),"",(HEAD_SCOPES.find(a=>a[0]===headScope)||[])[2]||"🏷️","Head • "+headScopeLabel(headScope))+`
+ $("#app").innerHTML=head("Head — "+headScopeLabel(headScope),"",(HEAD_SCOPES.find(a=>a[0]===headScope)||[])[2]||"🏷️","Head • "+headScopeLabel(headScope),["createHeadForm('"+headScope+"')","Create Head — "+headScopeLabel(headScope)])+`
  <button class="btn alt sm" style="margin-bottom:10px" onclick="backToHeadScopes()">‹ Head</button>
- <button class="addincbtn" onclick="createHeadForm('${headScope}')">+ Create Head — ${headScopeLabel(headScope)}</button>
  <div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">Created Heads — ${headScopeLabel(headScope)}</h3>
  <span class="badge y">${list.length} Heads</span></div>
  ${list.length?list.map(headCardHTML).join("")
@@ -4707,4 +4717,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 09:52 PKT -->
+<!-- Household Financial Admin update 2026-12-31 09:59 PKT -->
