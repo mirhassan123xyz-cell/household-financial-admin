@@ -904,6 +904,7 @@ const save=()=>{if(typeof role!=="undefined"&&role==="user")return false;
  if(!ok)showMsg("Storage full hai — photo chhoti rakhein aur Settings se Backup download kar lein.");
  return ok};
 let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,extraTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null,monTrMode="head",monTrTo="bank",headTrTo="cash",headTrLiab=null,headTrAmtVal="",headTrSource=null,parentTransferOpen=false;
+let selExtraCard=null,extraStrip=null,extraFormOpen=false,extraIncEntries=[],extraIncMethod="cash",extraIncSource="members",extraIncMember=null,extraIncAsset=null,extraIncAmtVal="",extraIncDateVal="";
 const userById=id=>S.users.find(u=>u.id===id);
 const monthObj=id=>S.months.find(m=>m.id===id);
 const paysOf=(mid,uid2)=>S.payments.filter(p=>p.month===mid&&(!uid2||p.userId===uid2));
@@ -943,7 +944,7 @@ function ensureFields(){if(!Array.isArray(S.monthlyClosings))S.monthlyClosings=[
  if(!S.headScopeV2){const hm={manage:"monthly",monthly:"yearly",yearly:"allfinance",extra:"extra"};
   S.heads.forEach(h=>{h.scope=hm[h.scope]||"yearly";(h.transfers||[]).forEach(t=>{if(hm[t.source])t.source=hm[t.source]})});S.headScopeV2=true}
  S.heads.forEach(h=>{if(!["monthly","yearly","allfinance","extra"].includes(h.scope)){const src=(h.transfers||[]).map(t=>t.source);h.scope=src.includes("extra")?"extra":src.includes("allfinance")?"allfinance":src.includes("monthly")&&!src.includes("yearly")?"monthly":"yearly"}if(!h.icon)h.icon="🏷️";if(!h.date)h.date=today();if(!Array.isArray(h.subheads))h.subheads=[];if(!Array.isArray(h.estimates))h.estimates=[];if(!Array.isArray(h.headExpenses))h.headExpenses=[];if(!Array.isArray(h.transfers))h.transfers=[]});
- if(!Array.isArray(S.months))S.months=[];
+ if(!Array.isArray(S.months))S.months=[];if(!Array.isArray(S.extraIncomes))S.extraIncomes=[];
  /* Extra module naya hai: purane members ki saved access list mein
     "extra" nahi hota, is liye Modules menu mein Extra chhup jata tha.
     Ek dafa har member ki access mein Extra add kar do taake Extra
@@ -1069,6 +1070,9 @@ function applyFlow(b,scope,year){ensureFields();
   if(borrowEffScope(br)!==scope)return;
   if(year!=null){const by=scope==="yearly"?(+br.poolYear||+l.borrowPoolYear||+br.date.slice(0,4)):+br.date.slice(0,4);if(by!==+year)return}
   b[br.account]+=br.amount})});
+ if(scope==="extra")(S.extraIncomes||[]).forEach(x=>{
+  if(year!=null&&+(x.date||"").slice(0,4)!==+year)return;
+  b[acctKey(x.method)]+=+x.amount||0});
  return b}
 function applyFlowUpTo(b,scope,year){ensureFields();
  S.expenses.forEach(e=>{if(effScope(e)!==scope)return;
@@ -1082,6 +1086,8 @@ function applyFlowUpTo(b,scope,year){ensureFields();
   if(borrowEffScope(br)!==scope)return;
   const by=scope==="yearly"?(+br.poolYear||+l.borrowPoolYear||+br.date.slice(0,4)):+br.date.slice(0,4);
   if(by<=+year)b[br.account]+=br.amount})});
+ if(scope==="extra")(S.extraIncomes||[]).forEach(x=>{
+  if(+(x.date||"").slice(0,4)<=+year)b[acctKey(x.method)]+=+x.amount||0});
  return b}
 function poolBalances(scope){ensureFields();const b=zeroBal();
  allMonthIds().forEach(mid=>{const closed=isClosedMonth(mid),yc=yearClosed(+mid.slice(0,4));
@@ -1118,6 +1124,7 @@ function balancesUpTo(mid){const b=zeroBal();
  S.expenses.filter(e=>(e.date||"").slice(0,7)<=mid).forEach(e=>b[acctKey(e.account)]-=+e.amount||0);
  S.transfers.filter(t=>(t.date||"").slice(0,7)<=mid&&t.from!=="liabilities"&&t.to!=="liabilities").forEach(t=>{b[acctKey(t.from)]-=+t.amount||0;b[acctKey(t.to)]+=+t.amount||0});
  S.liabilities.forEach(l=>{borrowsOf(l).forEach(br=>{if(br.date.slice(0,7)<=mid)b[br.account]+=br.amount})});
+ (S.extraIncomes||[]).forEach(x=>{if((x.date||"").slice(0,7)<=mid)b[acctKey(x.method)]+=+x.amount||0});
  return finishBal(b)}
 const manageExpOf=mid=>S.expenses.filter(e=>e.scope==="manage"&&(e.date||"").slice(0,7)===mid);
 const manageExpTotal=mid=>manageExpOf(mid).reduce((a,e)=>a+(+e.amount||0),0);
@@ -1275,7 +1282,7 @@ function goMod(m){const need=m==="purchasing"||m==="income"?"manage":m;
  if(m==="purchasing"){manageTab="purchasing";m="manage"}else if(m==="income"){manageTab="income";m="manage"}
  else if(m==="manage"){manageTab="income";monOpen=null;monStrip=null;monFormOpen=false}
  if(m==="expenses"){headScope=null;selHead=null}
- if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;if(m==="extra")extraTrOpen=false;mod=m;toggleDrawer(false);navTop=true;render()}
+ if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;if(m==="extra"){extraTrOpen=false;selExtraCard=null;extraStrip=null;extraFormOpen=false}mod=m;toggleDrawer(false);navTop=true;render()}
 function toggleDrawer(open){const d=document.getElementById("drawerWrap");if(d)d.classList.toggle("open",!!open)}
 function drawerHTML(){return `<div class="drawerwrap" id="drawerWrap" onclick="if(event.target===this)toggleDrawer(false)"><aside class="drawer">
 <div class="row between"><h3>Household Finance</h3><button class="btn alt sm" onclick="toggleDrawer(false)">✕</button></div>
@@ -1296,7 +1303,7 @@ else if(!zeroMigration){save()}
 function logout(){role="admin";view="admin";mod="dashboard";loginUser=null;closeModal();render()}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
  const denyText=/add|create|edit|delete|submit|save|transfer|print|share|export|import|close month|december close|purchase|zero karein|password change|band|🗑|✏️|⊕|\+|✓ submit/i;
- const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|liabScopeTab=|finYear=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|headTabSet|headPanelToggle|parentTransferOpen|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|togglePayHist|toggleHistShow|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
+ const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|openExtraCard\(|backToExtraCards\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|liabScopeTab=|finYear=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|headTabSet|headPanelToggle|parentTransferOpen|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|togglePayHist|toggleHistShow|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
  root.querySelectorAll("button,input,select,textarea,a,label").forEach(el=>{
   const oc=el.getAttribute("onclick")||"",txt=(el.textContent||"").trim();
   if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){
@@ -2124,7 +2131,7 @@ function submitTrPending(ctx){
  clearTrAmt(ctx);
  /* Submit ke baad form khula rahe aur neeche Payment History mein
     nayi invoice khuli hui nazar aaye. */
- payHistOpen[ctx+"|"+batchId]=true;histShow("pay|"+ctx+"|");histShow("mon|");histShow("mgmtfin|");histShow("mgmtyear");histShow("mgmtextra");histShow("combine|");
+ payHistOpen[ctx+"|"+batchId]=true;histShow("pay|"+ctx+"|");histShow("mon|");histShow("mgmtfin|");histShow("mgmtyear");histShow("mgmtextra");histShow("extra|");histShow("combine|");
  if(ctx==="mon"){monStrip="transfer";monFormOpen=true}
  if(ctx==="head"){const h=selHead?headById(selHead):null;
   if(h&&!headTrIsParent(h)){headTab="transfer";headPanelOpen=true}}
@@ -3322,36 +3329,165 @@ function renderYearly(){ensureFields();
  ${payGroups.length?payHistInvoicesHTML("mgmt",payGroups)
   :'<div class="empty">Koi entry nahi.</div>'}
  </div>`}</div>`+navHTML()}
-/* EXTRA MODULE — Monthly Management / All Finance jaisi hi setting:
-   Balance Overview (Cash/Bank/Saving/Liabilities), Total, Grand Total,
-   Transfer (Account se Account | Account se Head) aur Payment History.
-   Neeche Extra Cards hain — yehi cards Head > Extra block mein hain,
-   dono jagah ek hi list hai: Extra module mein banaya card Head > Extra
-   mein, Head > Extra mein banaya card yahan show hota hai. Extra ki
-   Liability (Members > Liabilities > Extra card) ka Available Amount
-   sirf Extra ke accounts aur Extra cards mein utilize hota hai, aur
-   qarz wapas bhi Extra se hi hota hai — teenon aapas mein linked hain,
-   har amount ek hi pool mein rehta hai, double nahi hota. */
+/* EXTRA MODULE — Monthly module jaisa hai: pehle sirf Extra Cards ki
+   list aati hai (Balance Overview nahi). Card par click karein to
+   wohi card upar header mein show hota hai, jaise baqi cards hote
+   hain, aur us ke neeche Monthly wali ek row aati hai:
+   Income | Transfer — aur neeche Payment History, bilkul Monthly
+   ki tarah. Yehi cards Head > Extra block mein hain, dono jagah ek
+   hi list hai: Head > Extra mein banaya card Extra module mein auto
+   show hota hai, Extra module mein banaya card Head > Extra mein.
+   Income is card ke naam par Extra pool ke Cash/Bank/Saving mein
+   jama hoti hai; Transfer Extra account se isi card mein (ya
+   Account se Account) hota hai — har amount ek hi pool mein rehta
+   hai, double nahi hota. Extra ki Liability (Members > Liabilities
+   > Extra card) ka Available Amount sirf Extra ke accounts aur
+   Extra cards mein utilize hota hai — teenon aapas mein linked hain. */
+const extraIncomeOf=id=>(S.extraIncomes||[]).filter(x=>x.headId===id).reduce((a,x)=>a+(+x.amount||0),0);
+const extraTransferOf=id=>S.expenses.filter(e=>effScope(e)==="extra"&&e.headTransferRecorded&&e.kind!=="headToAccount"&&e.headId===id)
+ .reduce((a,e)=>a+(+e.amount||0),0);
+function extraTrPreselect(h){ensureFields();
+ if(mgmtTrScope!=="extra"){mgmtTrScope="extra";mgmtTrDest="head";mgmtTrFrom="cash";mgmtTrTo="bank";
+  mgmtTrAmtVal="";mgmtTrLiab=null;mgmtTrToLiab=null}
+ mgmtTrHead=h.id;
+ mgmtTrCard=(h.subheads||[]).length
+  ?((h.subheads||[]).some(sh=>sh.id===mgmtTrCard)?mgmtTrCard:null):"__head"}
+function openExtraCard(id){const h=headById(id);if(!h||h.scope!=="extra")return;
+ mod="extra";selExtraCard=id;extraStrip=null;extraFormOpen=false;extraIncEntries=[];
+ extraTrPreselect(h);toggleDrawer(false);navTop=true;render()}
+function backToExtraCards(){selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];navTop=true;render()}
+function captureExtraInc(){const a=document.getElementById("exIncAmt"),d=document.getElementById("exIncDate");
+ if(a)extraIncAmtVal=a.value;if(d&&d.value)extraIncDateVal=d.value}
+function extraStripSet(x){captureExtraInc();captureMgmtTr();
+ if(extraStrip!==x){extraStrip=x;extraFormOpen=false}
+ const h=selExtraCard?headById(selExtraCard):null;
+ if(x==="transfer"&&h)extraTrPreselect(h);
+ render()}
+function extraFormToggle(){captureExtraInc();captureMgmtTr();extraFormOpen=!extraFormOpen;render()}
+function extraArrowHTML(){if(!extraStrip)return"";
+ const isInc=extraStrip==="income";
+ const label=(isInc?"Income":"Transfer")+" Form "+(extraFormOpen?"Band Karein":"Kholein");
+ const btn=`<button class="formarrow ${extraFormOpen?"open":""}" aria-expanded="${extraFormOpen}" aria-label="${label}" onclick="extraFormToggle()"><span class="facirc"><span class="chev">▾</span></span>${label}</button>`;
+ return `<div class="arrowrow"><div class="ahalf">${isInc?btn:""}</div><div class="ahalf">${isInc?"":btn}</div></div>`}
+function extraIncSetSource(src){captureExtraInc();extraIncSource=src;render()}
+function extraIncSelect(id){captureExtraInc();if(extraIncSource==="assets")extraIncAsset=id;else extraIncMember=id;render()}
+function extraIncSetMethod(m){captureExtraInc();extraIncMethod=m;render()}
+function extraIncomePanelHTML(h){
+ if(!extraIncMember||!userById(extraIncMember))extraIncMember=(S.users[0]||{}).id||null;
+ ensureFields();if(!extraIncAsset||!assetById(extraIncAsset))extraIncAsset=(S.assets[0]||{}).id||null;
+ const isAsset=extraIncSource==="assets";
+ const paidOf=(k,id)=>(S.extraIncomes||[]).filter(x=>x.headId===h.id&&x[k]===id).reduce((a,x)=>a+(+x.amount||0),0);
+ const circles=isAsset
+  ?(S.assets.length?S.assets.map(a=>{const paid=paidOf("assetId",a.id);
+    return `<div class="member ${extraIncAsset===a.id?"sel":""}" onclick="extraIncSelect('${a.id}')"><div class="avatar" style="width:56px;height:56px">🏪</div><div class="small"><b>${esc(a.name)}</b></div>
+    <div class="small" style="color:${paid>0?"var(--green)":"#c98a00"};font-weight:800">${paid>0?rs(paid)+" paid":rs(a.monthlyIncome)+"/month"}</div></div>`}).join("")
+   :'<div class="empty">Koi asset nahi.</div>')
+  :(S.users.length?S.users.map(u=>{const paid=paidOf("userId",u.id);
+    return `<div class="member ${extraIncMember===u.id?"sel":""}" onclick="extraIncSelect('${u.id}')">${avatar(u,56)}<div class="small"><b>${esc(u.name.split(" ")[0])}</b></div>
+    <div class="small" style="color:${paid>0?"var(--green)":"#c98a00"};font-weight:800">${paid>0?rs(paid)+" paid":rs(u.fixed)+" due"}</div></div>`}).join("")
+   :'<div class="empty">Koi member nahi.</div>');
+ return `<div class="card incpanel"><div class="row between"><h3>⊕ Add Income — ${esc(h.name)}</h3><button class="btn alt sm" style="flex:none" onclick="extraFormToggle()">✕ Band</button></div>
+ <div class="tabs">${[["members","👥 Members"],["assets","🏪 Assets"]].map(t=>`<button class="${extraIncSource===t[0]?"sel":""}" onclick="extraIncSetSource('${t[0]}')">${t[1]}</button>`).join("")}</div>
+ <div class="memrowbox"><div class="row between"><span class="small muted"><b>${isAsset?"Assets":"Members"} Select Karein</b></span></div>
+ <div class="scroll" style="margin-top:8px">${circles}</div></div>
+ <div class="row"><div class="field"><label>Amount</label><input id="exIncAmt" type="number" inputmode="numeric" placeholder="Rs 0" value="${esc(extraIncAmtVal)}"></div>
+ <div class="field"><label>Date</label><input id="exIncDate" type="date" value="${extraIncDateVal||today()}"></div></div>
+ <label>Account Select Karein</label>
+ <div class="methodrow">${[["cash","💵 Cash"],["bank","🏦 Bank"],["saving","🐷 Saving"]].map(x=>`<button class="${extraIncMethod===x[0]?"sel":""}" onclick="extraIncSetMethod('${x[0]}')">${x[1]}${extraIncMethod===x[0]?" ✓":""}</button>`).join("")}</div>
+ <button class="btn gold" style="width:100%;margin-bottom:11px" onclick="addExtraIncEntry()">⊕ Add</button>
+ ${extraIncEntries.length?extraIncEntries.map((e,x)=>`<div class="listrow"><div class="incnum">${x+1}</div>${e.sourceType==="asset"?'<div class="avatar" style="width:40px;height:40px">🏪</div>':avatar(userById(e.userId),40)}
+  <div class="grow"><b>${esc(e.name)}</b><div class="small muted">${e.sourceType==="asset"?"Asset":"Member"} • ${e.date} • ${METHOD[e.method]}</div></div><span class="amt pos">+ ${rs(e.amount)}</span>
+  <button class="btn danger sm" onclick="captureExtraInc();extraIncEntries.splice(${x},1);render()">🗑</button></div>`).join("")+
+  `<div class="totalbar"><span>Total (${extraIncEntries.length} entries)</span><span>${rs(extraIncEntries.reduce((a,e)=>a+e.amount,0))}</span></div>`:""}
+ <button class="btn" style="width:100%;margin-top:12px" ${extraIncEntries.length?"":"disabled"} onclick="submitExtraIncEntries()">Submit →</button></div>`}
+function addExtraIncEntry(){captureExtraInc();ensureFields();
+ const amt=+document.getElementById("exIncAmt").value,date=document.getElementById("exIncDate").value||today();
+ if(!(amt>0))return showMsg("Amount likhein.");
+ if(extraIncSource==="assets"){const a=assetById(extraIncAsset);if(!a)return showMsg("Asset select karein.");
+  extraIncEntries.push({sourceType:"asset",userId:"",assetId:a.id,name:a.name,amount:amt,date,method:extraIncMethod})}
+ else{const u=userById(extraIncMember);if(!u)return showMsg("Member select karein.");
+  extraIncEntries.push({sourceType:"member",userId:u.id,assetId:"",name:u.name,amount:amt,date,method:extraIncMethod})}
+ extraIncAmtVal="";render()}
+function submitExtraIncEntries(){ensureFields();
+ const h=selExtraCard?headById(selExtraCard):null;
+ if(!h||h.scope!=="extra")return showMsg("Pehle Extra card kholein.");
+ if(h.closed)return showMsg("Ye card close hai — nayi income nahi ho sakti.");
+ if(!extraIncEntries.length)return showMsg("Pehle Add se entry shamil karein.");
+ const batchId=uid(),batchDate=today();
+ extraIncEntries.forEach(e=>S.extraIncomes.push({id:uid(),headId:h.id,userId:e.userId||"",assetId:e.assetId||"",
+  sourceType:e.sourceType,sourceName:e.name,amount:e.amount,date:e.date,method:e.method,batchId,batchDate}));
+ extraIncEntries=[];extraStrip="income";extraFormOpen=false;
+ payHistOpen["mgmt|"+batchId]=true;histShow("extra|");
+ save();render();
+ showMsg("Income submit ho gayi — neeche Payment History mein is submit ki invoice ban gayi hai aur amount Extra ke account mein jama ho gaya hai.")}
+function delExtraIncome(id){ensureFields();
+ if(!askPakka("Ye income delete karein? Amount Extra ke account se bhi kam ho jayega."))return;
+ S.extraIncomes=(S.extraIncomes||[]).filter(x=>x.id!==id);save();render()}
+function extraCardHistoryHTML(h){ensureFields();
+ const acct=a=>(METHOD[a]||cap(a||"cash"))+" Account";
+ const rows=[
+  ...(S.extraIncomes||[]).filter(x=>x.headId===h.id).map(x=>({id:x.id,batchId:x.batchId||"",date:x.date||"",
+   from:x.sourceName||"Member",to:METHOD[x.method||"cash"],amount:+x.amount||0,sign:"+",cls:"pos",
+   del:`<button aria-label="Income delete" onclick="delExtraIncome('${x.id}')">&#128465;</button>`})),
+  ...S.expenses.filter(e=>effScope(e)==="extra"&&e.headTransferRecorded&&e.kind!=="headToAccount"&&e.headId===h.id)
+   .map(e=>({id:e.id,batchId:e.batchId||"",date:e.date||"",
+    from:e.liabBorrow?"🤝 Liabilities"+(e.liabName?" ("+e.liabName+")":""):acct(e.fromAccount||e.account),
+    to:"🏷️ "+h.name+(e.subheadName?" — "+e.subheadName:"")+" Card",
+    amount:+e.amount||0,sign:"−",cls:"neg",
+    del:`<button aria-label="Transfer delete" onclick="delExpense('${e.id}')">&#128465;</button>`})),
+  ...S.expenses.filter(e=>effScope(e)==="extra"&&e.kind==="headToAccount"&&(e.sourceHeadId===h.id||(!e.sourceHeadId&&e.headId===h.id)))
+   .map(e=>{const amt=+e.transferAmount||Math.abs(+e.amount||0);
+    return{id:e.id,batchId:e.batchId||"",date:e.date||"",
+     from:"🏷️ "+h.name+" Card",
+     to:e.toAccount==="liabilities"?"🤝 Liabilities"+(e.liabName?" ("+e.liabName+")":""):acct(e.toAccount),
+     amount:amt,sign:e.toAccount==="liabilities"?"−":"+",cls:e.toAccount==="liabilities"?"neg":"pos",
+     del:`<button aria-label="Transfer delete" onclick="delExpense('${e.id}')">&#128465;</button>`}}),
+  ...S.transfers.filter(t=>effScope(t)==="extra").map(t=>({id:t.id,batchId:t.batchId||"",date:t.date||"",
+   from:t.from==="liabilities"?"🤝 Liabilities"+(t.liabName?" ("+t.liabName+")":""):acct(t.from),to:acct(t.to),
+   amount:+t.amount||0,sign:"⇄",cls:"",
+   del:`<button aria-label="Transfer delete" onclick="delTransfer('${t.id}')">&#128465;</button>`})),
+  ...S.expenses.filter(e=>effScope(e)==="extra"&&!e.headTransferRecorded&&e.kind!=="headToAccount")
+   .map(e=>({id:e.id,batchId:e.batchId||"",date:e.date||"",
+    from:acct(e.account),to:e.headName||"Expense",amount:+e.amount||0,sign:"−",cls:"neg",
+    del:`<button aria-label="Entry delete" onclick="delExpense('${e.id}')">&#128465;</button>`}))
+ ];
+ const groups=payHistGroups(rows);
+ return `<div class="card payhistcard">
+ <div class="payhisthead"><span class="phic">&#10227;</span><div class="grow"><h3>Payment History</h3></div>${histToggleBtn("extra|"+h.id)}</div>
+ ${histHidden["extra|"+h.id]?"":groups.length?`<div class="payhistbody">${payHistInvoicesHTML("mgmt",groups)}</div>`
+  :'<div class="empty">Koi entry nahi.</div>'}
+ </div>`}
+function renderExtraCard(h){
+ const inc=extraIncomeOf(h.id),tr=extraTransferOf(h.id),closed=!!h.closed;
+ const closeBtn=closed
+  ?`<div class="closecardbtn isclosed" role="status"><span class="ccic">🔒</span><span class="cctext"><b>Card Closed</b>${h.closedDate?`<small>${esc(fmtDate(h.closedDate))}</small>`:""}</span><span class="ccchev">✓</span></div><button type="button" class="reopencardbtn" onclick="reopenHeadCard('${h.id}')">↩ Card Dobara Kholein</button>`
+  :`<button type="button" class="closecardbtn" onclick="closeHeadCard('${h.id}')"><span class="ccic">🔒</span><span class="cctext"><b>Close Card</b></span><span class="ccchev">›</span></button>`;
+ $("#app").innerHTML=cardHeadHTML(h,"Extra Card")+`
+ <div class="cardheadrow"><button class="btn alt sm" onclick="backToExtraCards()">‹ Extra Cards</button>
+ <span class="rowbtns"><button class="btn alt sm" aria-label="Card edit" title="Card edit" onclick="editHead('${h.id}')">✏️</button></span></div>
+ <div class="aboxes">
+ <div class="abox"><div class="l">⬇ Total Income</div><div class="v">${rs(inc)}</div></div>
+ <div class="abox"><div class="l">⇄ Total Transfer</div><div class="v">${rs(tr)}</div></div>
+ <div class="abox navy"><div class="l">👛 Remaining Balance</div><div class="v">${rs(inc-tr)}</div><div class="small" style="color:#c7d2e6">Income − Transfer</div></div></div>
+ <div class="itstrip">
+ <button class="${extraStrip==="income"?"sel":""}" ${closed?"disabled":""} aria-pressed="${extraStrip==="income"}" onclick="extraStripSet('income')">👛 Income</button>
+ <button class="${extraStrip==="transfer"?"sel":""}" ${closed?"disabled":""} aria-pressed="${extraStrip==="transfer"}" onclick="extraStripSet('transfer')">⇄ Transfer</button></div>
+ ${extraArrowHTML()}
+ ${closed?'<p><span class="badge r">🔒 Card Closed</span></p>':""}
+ ${extraStrip==="income"&&extraFormOpen&&!closed?extraIncomePanelHTML(h):""}
+ ${extraStrip==="transfer"&&extraFormOpen&&!closed?mgmtTransferHTML(h.id):""}
+ ${extraCardHistoryHTML(h)}
+ ${closeBtn}`+navHTML()}
 function renderExtra(){ensureFields();
- const b=extraBalances();
- const feed=[...S.expenses.filter(e=>effScope(e)==="extra").map(e=>({d:e.date,t:"exp",e})),
-  ...S.transfers.filter(t=>effScope(t)==="extra").map(t=>({d:t.date,t:"tr",e:t}))]
-  .sort((a,b2)=>a.d<b2.d?1:-1);
- const payGroups=payHistGroups(feed.slice().reverse().map(feedRow));
+ const h=selExtraCard?headById(selExtraCard):null;
+ if(h&&h.scope==="extra")return renderExtraCard(h);
+ selExtraCard=null;
  const cards=headsForScope("extra");
- $("#app").innerHTML=head("Extra","","✨","Extra Module",["createHeadForm('extra')","Create Card — Extra"])+balBlocks(b,"extra")+
- mgmtTransferRowHTML(extraTrOpen)+
- (extraTrOpen?mgmtTransferHTML():"")+
+ $("#app").innerHTML=head("Extra","","✨","Extra Module",["createHeadForm('extra')","Create Card — Extra"])+
  `<div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">✨ Extra Cards</h3>
  <span class="badge y">${cards.length} Cards</span></div>
  <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="createHeadForm('extra')">+ Create Card</button>
- ${cards.length?cards.map(headCardHTML).join(""):'<div class="card"><div class="empty">Koi card nahi.</div></div>'}
- <div class="card payhistcard">
- <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div>${histToggleBtn("mgmtextra")}</div>
- ${histHidden["mgmtextra"]?"":`<div class="payhistbody">
- ${payGroups.length?payHistInvoicesHTML("mgmt",payGroups)
-  :'<div class="empty">Koi entry nahi.</div>'}
- </div>`}</div>`+navHTML()}
+ ${cards.length?cards.map(c=>headCardHTML(c,"openExtraCard('"+c.id+"')")).join(""):'<div class="card"><div class="empty">Koi card nahi.</div></div>'}`+navHTML()}
 function buyAssetForm(){ensureFields();const b=yearlyBalances();
  modal(`<div class="row between"><h3>🏪 Asset Kharidein — All Finance</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <p class="muted small">Cash ${rs(b.cash)} • Bank ${rs(b.bank)} • Saving ${rs(b.saving)}</p>
@@ -3437,9 +3573,9 @@ function reopenHeadCard(id){ensureFields();const h=S.heads.find(x=>x.id===id);
 function delHead(id){const h=S.heads.find(x=>x.id===id);
  if(h&&S.heads.some(x=>x.parentId===id))
   return showMsg("Is card ke andar cards hain — pehle andar wale cards delete karein, phir ye card delete hoga.");
- if(h&&((h.transfers||[]).length||(h.headExpenses||[]).length||S.expenses.some(e=>e.headId===id)||S.purchases.some(p=>p.headCardId===id)))
+ if(h&&((h.transfers||[]).length||(h.headExpenses||[]).length||S.expenses.some(e=>e.headId===id)||S.purchases.some(p=>p.headCardId===id)||(S.extraIncomes||[]).some(x=>x.headId===id)))
   return showMsg("Is Head mein transfer/expenses history hai — pehle woh expenses delete karein, phir Head delete hoga, taake hisaab na bigde.");
- if(!askPakka("Head delete karein?"))return;S.heads=S.heads.filter(h=>h.id!==id);if(selHead===id)selHead=null;save();refreshHeadUI()}
+ if(!askPakka("Head delete karein?"))return;S.heads=S.heads.filter(h=>h.id!==id);if(selHead===id)selHead=null;if(selExtraCard===id)selExtraCard=null;save();refreshHeadUI()}
 function renderFinanceKeep(){if(["finance","expenses","savings","yearly","extra"].includes(mod))render()}
 let expAccount="cash";
 function finExpensesHTML(){ensureFields();const st=splitFormState.me||{};
@@ -3535,9 +3671,9 @@ function mgmtTrPickCard(headId,cardId){mgmtTrHead=headId;mgmtTrCard=cardId;
  document.querySelectorAll("[data-mgmtcard]").forEach(el=>{const on=el.dataset.mgmtcard===headId+":"+cardId;
   el.classList.toggle("sel",on);el.setAttribute("aria-pressed",on)});
  updTransferBal()}
-function mgmtTransferHTML(){ensureFields();
+function mgmtTransferHTML(lockHeadId){ensureFields();
  const isYear=mod==="yearly",isExtra=mod==="extra",fy=(isYear||isExtra)?null:resolveFinYear(),b=isExtra?extraBalances():isYear?yearlyBalances():monthlyYearSnapshot(fy);
- const headScope=isExtra?"extra":isYear?"allfinance":"yearly",heads=headsForScope(headScope).filter(h=>!headClosed(h)),
+ const headScope=isExtra?"extra":isYear?"allfinance":"yearly",heads=headsForScope(headScope).filter(h=>!headClosed(h)&&(!lockHeadId||h.id===lockHeadId)),
   liabs=liabListFor(isExtra?"extra":isYear?"yearly":"monthly",null,fy).slice().sort((x,y)=>liabAvail(y)-liabAvail(x));
  /* Doosre module mein jayein to purani amount/account wahan nahi aayegi */
  if(mgmtTrScope!==headScope){mgmtTrScope=headScope;mgmtTrDest="head";mgmtTrFrom="cash";mgmtTrTo="bank";
@@ -3849,6 +3985,7 @@ function savingWindow(){const b=balances();
 function allTxHTML(){
  const tx=[
   ...S.payments.map(p=>({id:p.id,batchId:p.batchId||"",date:p.date||p.month+"-01",dir:"in",icon:"💰",title:"Income — "+payName(p),sub:"Income payment • "+mName(p.month),amount:+p.amount||0,method:METHOD[p.method||"cash"],from:payName(p),to:METHOD[p.method||"cash"]})),
+  ...(S.extraIncomes||[]).map(x=>({id:x.id,batchId:x.batchId||"",date:x.date||"",dir:"in",icon:"✨",title:"Income — "+(x.sourceName||"Member"),sub:"Extra Card Income",amount:+x.amount||0,method:METHOD[x.method||"cash"],from:x.sourceName||"Member",to:METHOD[x.method||"cash"]})),
   ...S.expenses.map(e=>e.kind==="headToAccount"
    ?{id:e.id,batchId:e.batchId||"",date:e.date,dir:"tr",icon:"⇄",title:"Transfer — "+e.headName+" Card",sub:e.note||"",amount:+e.transferAmount||Math.abs(+e.amount||0),method:"🏷️ "+e.headName+" Card",from:"🏷️ "+e.headName+" Card",to:e.toAccount==="liabilities"?"🤝 Liabilities":(METHOD[e.toAccount]||cap(e.toAccount||"cash"))}
    :{id:e.id,batchId:e.batchId||"",date:e.date,dir:"out",icon:"🧾",title:"Expense — "+e.headName,sub:(e.note?e.note+" • ":"")+(e.liabBorrow?"Liabilities":cap(e.account||"cash")),amount:+e.amount||0,method:e.liabBorrow?"🤝 Liabilities":METHOD[e.account||"cash"],from:e.liabBorrow?"🤝 Liabilities":METHOD[e.account||"cash"],to:e.headName}),
@@ -4249,6 +4386,8 @@ function createHeadModule(){ensureFields();const n=document.getElementById("newH
   showMsg("Card ban gaya.")}
  else if(h.scope==="extra"&&mod==="extra"){render();
   showMsg("Card ban gaya — yehi card Head > Extra mein bhi show ho raha hai, dono linked hain.")}
+ else if(h.scope==="extra"){openHead(h.id);
+  showMsg("Card ban gaya — yehi card Extra module mein bhi auto ban gaya hai, dono linked hain.")}
  else openHead(h.id)}
 function createInnerCardForm(parentId){ensureFields();const p=headById(parentId);if(!p)return;
  pickIcon="🛒";const cardNo=childCardsOf(parentId).length+1;
@@ -4271,13 +4410,13 @@ function headSubline(h){const monthly=h.scope==="monthly",inner=monthly&&!!h.par
  if(monthly&&!inner)return childCardsOf(h.id).length+" Child Card"+(childCardsOf(h.id).length===1?"":"s");
  if(inner)return "";
  return h.date||""}
-function headCardHTML(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
+function headCardHTML(h,onclick){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
  /* Sab cards ki shakal ek jaisi hai, lekin badge saaf batata hai:
     Parent Card collective information dikhata hai, Child Card mein
     Estimate, Expenses aur Transfer hote hain. Baray box mein
     Available Balance aur neeche 4 amount blocks hain. */
  const cardBadge=h.closed?"🔒 CLOSED":h.scope==="monthly"&&!h.parentId?"PARENT CARD":h.scope==="monthly"&&h.parentId?"CHILD CARD":"SELECTED";
- return `<button class="headlistcard vipmonth" onclick="openHead('${h.id}')">
+ return `<button class="headlistcard vipmonth" onclick="${typeof onclick==="string"?onclick:"openHead('"+h.id+"')"}">
  <div class="row"><div class="ico" style="width:54px;height:54px;font-size:27px">${esc(h.icon||"🏷️")}</div>
  <div class="grow"><span class="vipbadge">${cardBadge}</span>
  <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
@@ -4764,4 +4903,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 12:13 PKT -->
+<!-- Household Financial Admin update 2026-12-31 12:25 PKT -->
