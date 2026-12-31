@@ -1179,9 +1179,10 @@ function drawerHTML(){return `<div class="drawerwrap" id="drawerWrap" onclick="i
 <p class="sub">Household Financial Management System</p>
 ${visibleModules().map(m=>`<button class="mod ${mod===m[0]?"sel":""}" onclick="goMod('${m[0]}')"><span>${m[1]}</span>${m[2]}</button>`).join("")}
 </aside></div>`}
-function modal(html){closeModal();const d=document.createElement("div");d.className="modal";d.id="modal";d.innerHTML=`<div class="sheet">${html}</div>`;
+let modalRerender=null;
+function modal(html,rerender){closeModal();modalRerender=rerender||null;const d=document.createElement("div");d.className="modal";d.id="modal";d.innerHTML=`<div class="sheet">${html}</div>`;
  d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d);applyViewOnly(d)}
-function closeModal(){const m=$("#modal");if(m)m.remove()}
+function closeModal(){const m=$("#modal");if(m)m.remove();modalRerender=null}
 function iconPick(sel,fn){return `<div class="iconpick">${ICONS.map(i=>`<button type="button" class="${i===sel?"sel":""}" onclick="${fn}('${i}')">${i}</button>`).join("")}</div>`}
 let pickIcon="🛒";function setIcon(i){pickIcon=i;document.querySelectorAll(".iconpick button").forEach(b=>b.classList.toggle("sel",b.textContent===i))}
 
@@ -1223,10 +1224,13 @@ function userProfileHTML(u,admin){
  <div style="color:#c7d2e6" class="small">Age ${esc(u.age||"—")} &nbsp;•&nbsp; Fixed ${rs(u.fixed)} </div></div></div></div>
  <div class="stats" style="margin-top:12px"><div class="stat"><div class="l">Total Contribution</div><div class="v">${rs(total)}</div></div>
  <div class="stat navy"><div class="l">Remaining This Month</div><div class="v">${rs(rem)}</div><div class="small" style="color:#c7d2e6">Fixed ${rs(u.fixed)} − Paid ${rs(paid)}</div></div></div>
- <div class="card"><h3>Payment History — Month Wise</h3>${months.length?months.map(m=>`
+ <div class="card payhistcard">
+ <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3>
+ <div class="phsub">Month wise — har Submit ki ek invoice, click karke entries dekhein</div></div></div>
+ ${months.length?`<div class="payhistbody">${months.map(m=>`
  <div class="listrow" style="cursor:pointer" onclick="openProfileMonth=openProfileMonth==='${m}'?null:'${m}';render()">
- <div class="grow"><b>${mName(m)}</b><div class="small muted">${payBatches(m).filter(b=>b.items.some(p=>p.userId===u.id)).length} receipts — month click karke receipts dekhein, phir receipt number click karke entries</div></div><span class="amt">${rs(paysOf(m,u.id).reduce((a,p)=>a+p.amount,0))}</span><span>${openProfileMonth===m?"▴":"▾"}</span></div>
- ${openProfileMonth===m?memberReceiptsHTML(u,m):""}`).join("")
+ <div class="grow"><b>${mName(m)}</b><div class="small muted">${payBatches(m).filter(b=>b.items.some(p=>p.userId===u.id)).length} invoices</div></div><span class="amt">${rs(paysOf(m,u.id).reduce((a,p)=>a+p.amount,0))}</span><span>${openProfileMonth===m?"⌃":"⌄"}</span></div>
+ ${openProfileMonth===m?memberReceiptsHTML(u,m):""}`).join("")}</div>`
  :'<div class="empty">Abhi koi payment nahi.</div>'}</div>`}
 function renderUserPage(){const u=userById(loginUser);if(!u)return logout();
  $("#app").innerHTML=head("My Profile","User Page")+userProfileHTML(u,false)+
@@ -1400,7 +1404,7 @@ function savePurchase(){const mid=selMonth||purMonth;if(!mid||!cart.length)retur
  if(hc){const tr=headTransferTotal(hc),ex=headExpensesTotal(hc),rem=tr-ex;
   if(total>rem){render();return showMsg("Error: \""+hc.name+"\" card mein sirf "+rs(Math.max(rem,0))+" Remaining hai (Transfer Amount "+rs(tr)+" − Expenses "+rs(ex)+") aur aap ne "+rs(total)+" ki purchasing ki hai. Purchasing submit nahi hui — pehle Monthly > Expenses se is card mein aur amount transfer karein, ya purchasing "+rs(Math.max(rem,0))+" tak rakhein.")}}
  const inv={id:uid(),month:mid,date:cart.map(i=>i.date||"").sort().pop()||today(),items:cart};if(hc)inv.headCardId=hc.id;
- S.purchases.push(inv);cart=[];save();purPanel=false;histMonth=mid;histInv=inv.id;render();
+ S.purchases.push(inv);cart=[];save();purPanel=false;histMonth=mid;histInv=inv.id;payHistOpen["pur|"+inv.id]=true;render();
  if(hc)showMsg("Purchasing \""+hc.name+"\" card ke Expenses mein add ho gayi — card par Expenses Amount "+rs(headExpensesTotal(hc))+" aur Remaining "+rs(headRemaining(hc))+" show ho raha hai.")}
 function delPurchase(id){const inv=S.purchases.find(x=>x.id===id);if(!inv)return;
  if(isClosedMonth(inv.month))return showMsg("Ye month close hai — purchasing delete nahi ho sakti.");
@@ -1540,9 +1544,13 @@ function assetProfileHTML(a){ensureFields();
  <div style="min-width:0"><div class="l">🕐 Expenses ${memYear}</div><div class="v red">${rs(expYear)}</div><div class="l" style="color:#aebdd6">this year</div></div>
  <div class="grow"></div><button class="delpill" onclick="delAsset('${a.id}')">🗑 Delete</button></div></div>
  ${memSliderHTML()}
- <div class="card"><h3>Expenses History — ${MN[memMi]} ${memYear}</h3>
- ${exps.length?exps.map(e=>`<div class="listrow"><div class="ico">🧾</div><div class="grow"><b>${esc(e.note||e.headName)}</b><div class="small muted">${e.date} • ${METHOD[e.account||"cash"]}</div></div><span class="amt neg">− ${rs(e.amount)}</span></div>`).join(""):'<div class="empty">Is month mein is asset par expense nahi.</div>'}
- <button class="btn gold" style="width:100%;margin-top:10px" onclick="assetExpenseWindow('${a.id}')">⊕ Add Expense</button></div>`}
+ ${payHistoryHTML("asset","Expenses History — "+MN[memMi]+" "+memYear+" • "+esc(a.name)+" • har Submit ki ek invoice",
+  payHistGroups(exps.slice().reverse().map(e=>({id:e.id,batchId:e.batchId||"",date:e.date||"",
+   desc:"🧾 "+(e.note||e.headName),sub:(METHOD[e.account||"cash"])+" Account • "+fmtDateShort(e.date),
+   amount:+e.amount||0,sign:"−",cls:"neg",method:METHOD[e.account||"cash"]}))),
+  "Is month mein is asset par expense nahi — Add Expense mein amount Add karke Submit karein, invoice yahan ban jayegi.",
+  `<div class="histfoot"><span>🧾 Total Expenses: ${rs(expMonth)}</span><span>${exps.length} ${exps.length===1?"entry":"entries"}</span></div>`)}
+ <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="assetExpenseWindow('${a.id}')">⊕ Add Expense</button>`}
 function liabForm(id,scope){ensureFields();const l=id?liabById(id):null;if(l&&liabClosed(l))return showMsg("Ye liability close ho chuki hai — card aur history sirf dekh sakte hain, edit nahi hoga.");
  const sc=l?l.scope:(["manage","monthly","yearly"].includes(scope)?scope:(liabScopeTab||"manage"));
  const openMonths=S.months.filter(m=>!m.closed).slice().sort((a,b)=>a.id<b.id?1:-1);
@@ -1605,15 +1613,23 @@ function liabDetailHTML(l){ensureFields();const paid=liabPaid(l),rem=liabRemaini
     Available jitna Total Liability ka hissa hai, line utni hi fill,
     aur neeche percentage bhi utni hi show hoti hai. */
  const pct=l.amount?Math.max(0,Math.min(100,Math.round(avail/l.amount*100))):0;
- let run=+l.amount||0;
- const rcpt=(ic,title,sub,amt,cls,rows)=>`<div class="rcpt"><button type="button" class="rcptline" onclick="this.parentNode.classList.toggle('open')"><span class="ric">${ic}</span><span class="rt">${title}<small>${sub}</small></span><span class="ramt ${cls}">${amt}</span><span class="chev">▾</span></button><div class="rcptdetail">${rows.map(r=>`<div class="drow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")}</div></div>`;
- const histRows=allPays.map((x,i)=>{run=Math.max(0,run-x.amount);
-  return rcpt("💸","Installment Payment "+(i+1),esc(x.date||""),"− "+rs(x.amount),"neg",
-   [["Date",esc(x.date||"—")],["Kahan se di",esc(x.fromLabel||METHOD[x.from]||x.from||"—")],["Amount","− "+rs(x.amount)],["Is ke baad Remaining",rs(run)],["Status","✓ Paid"]])}).join("");
- let trun=+l.amount||0;
- const trRows=(l.borrowTranches||[]).slice().sort((a,b)=>a.date<b.date?-1:1).map(t=>{trun=Math.max(0,trun-(+t.amount||0));const e=S.expenses.find(x=>x.id===t.expenseId);
-  return rcpt("⇄","Liability Account se transfer"+(e?" — "+esc(e.headName)+" Card":""),esc(t.date||""),"− "+rs(t.amount),"neg",
-   [["Date",esc(t.date||"—")],["Kahan transfer hua",e?esc(e.headName)+" Card":"—"],["Amount","− "+rs(t.amount)],["Liability Account mein baqi",rs(trun)]])}).join("");
+ /* Liability card ki Payment History bhi sab cards jaisi hai:
+    navy header, har Submit ki ek invoice (INV, date, total, Paid
+    badge, arrow), click par andar # / Description / Amount. */
+ const liabRows=[{id:"borrow-"+l.id,batchId:"",date:l.borrowDate||"",
+   desc:"🤝 Liability li — "+l.lender,
+   sub:(l.reason?l.reason+" • ":"")+"Closing "+(l.closingDate||"—")+" • "+liabScopeLabel(liabEffScope(l))+" ke Liabilities box mein jama",
+   amount:+l.amount||0,sign:"+",cls:"pos",method:liabScopeLabel(liabEffScope(l))},
+  ...(l.borrowTranches||[]).slice().sort((a,b)=>a.date<b.date?-1:1).map(t=>{
+   const e=S.expenses.find(x=>x.id===t.expenseId);
+   return{id:t.id,batchId:(e&&e.batchId)||"",date:t.date||"",
+    desc:"🤝 Liabilities ("+l.lender+") → "+(e?"🏷️ "+e.headName+" Card":t.toAccount?(METHOD[t.toAccount]||cap(t.toAccount))+" Account":"Card"),
+    sub:"Transfer Out • "+fmtDateShort(t.date),amount:+t.amount||0,sign:"−",cls:"neg",method:"🤝 Liabilities"}}),
+  ...allPays.map((x,i)=>({id:x.id,batchId:x.batchId||"",date:x.date||"",
+   desc:(x.fromLabel||METHOD[x.from]||x.from||"Payment")+" → 🤝 Liabilities ("+l.lender+")",
+   sub:"Installment Payment "+(i+1)+" • "+fmtDateShort(x.date)+" • ✓ Paid",
+   amount:+x.amount||0,sign:"−",cls:"neg",method:x.fromLabel||METHOD[x.from]||"Payment"}))];
+ const liabGroups=payHistGroups(liabRows);
  return `<div class="memcard"><div class="row" style="align-items:flex-start"><div class="avatar" style="width:64px;height:64px">🤝</div>
  <div class="grow" style="min-width:0"><div class="mname">${esc(l.lender)}</div>
  <div class="mdet">🤝 Liability (Qarz) • ${liabScopeLabel(liabEffScope(l))}${liabEffScope(l)==="manage"&&l.monthId?" — "+mName(l.monthId):liabEffScope(l)==="monthly"?" — "+liabYear(l):""} ${liabClosed(l)?'<span class="badge g">🔒 Closed — Complete</span>':rem>0?'<span class="badge y">● Active</span>':'<span class="badge g">✓ Complete</span>'}</div></div>
@@ -1634,44 +1650,90 @@ function liabDetailHTML(l){ensureFields();const paid=liabPaid(l),rem=liabRemaini
  <div class="mblock"><div class="l">⏳ Total Remaining</div><div class="v gold">${rs(remBox)}</div><div class="s">(Total − Paid)</div></div></div>
  ${liabClosed(l)?"":`<button class="btn gold" style="width:100%;margin-bottom:9px" onclick="liabTransferWindow('${l.id}')">⇄ Qarz Wapas Karein — ${liabScopeLabel(liabEffScope(l))} ke Cash / Bank / Saving se</button>`}
  <button class="liabdel" onclick="delLiab('${l.id}')">🗑 Delete</button></div>
- <div class="card"><h3>🧾 Liability History — Receipts</h3>
- ${rcpt("🤝","Liability li — "+esc(l.lender),esc(l.borrowDate||""),rs(l.amount),"pos",
-   [["Kis se li",esc(l.lender)],["Kyun li",esc(l.reason)],["Kitni li",rs(l.amount)],["Lene ki Date",esc(l.borrowDate||"—")],["Closing Date",esc(l.closingDate||"—")],...(l.installment?[["Installment",rs(l.installment)+(l.installmentCount?" × "+l.installmentCount+" months":" / month")]]:[]),["Jama kahan hui",liabScopeLabel(liabEffScope(l))+" ke Liabilities box mein"],["Available Amount sirf yahan utilize hoga",liabScopeLabel(liabEffScope(l))],["Adaigi kahan se hogi",liabRepayLabel(liabRepayScope(l))]])}
- ${trRows}
- ${histRows}
- ${liabClosed(l)?rcpt("🔒","Liability Closed — Complete",esc(l.closedDate||""),"✓ Closed","pos",
-   [["Close Date",esc(l.closedDate||"—")],["Total Liability",rs(l.amount)],["Total Paid",rs(paid)],["Status","🔒 Closed — Complete"]]):""}
- ${liabClosed(l)?`<div class="liabclosedbanner">🔒 Liability Closed</div>`
- :remBox<=0.001?`<button class="liabcompletebtn" onclick="closeLiability('${l.id}')"><span class="ic">✓</span>Complete Liability</button>`:""}</div>`}
+ ${payHistoryHTML("liab",esc(l.lender)+" Card • Liability History — har Submit ki ek invoice • "+liabGroups.length+" "+(liabGroups.length===1?"invoice":"invoices"),
+  liabGroups,"Abhi koi entry nahi.",
+  `<div class="histfoot"><span>✓ Total Paid: ${rs(paid)}</span><span>⏳ Remaining: ${rs(remBox)}</span></div>`)}
+ ${liabClosed(l)?`<div class="liabclosedbanner" style="margin-bottom:12px">🔒 Liability Closed — Complete${l.closedDate?" • "+esc(fmtDate(l.closedDate)):""}</div>`
+ :remBox<=0.001?`<button class="liabcompletebtn" style="margin-bottom:12px" onclick="closeLiability('${l.id}')"><span class="ic">✓</span>Complete Liability</button>`:""}`}
+
 function closeLiability(id){ensureFields();const l=liabById(id);if(!l||liabClosed(l))return;
  if(liabRemaining(l)>0.001)return showMsg("Abhi Remaining Amount "+rs(liabRemaining(l))+" hai — qarz poora wapas hone par hi Complete Liability hoga.");
  if(!askPakka("Liability Complete karke close karein?\n\n"+l.lender+" — "+rs(l.amount)+"\nLiability close ho jayegi, lekin liability card aur poori history yahan mojood rahegi."))return;
  l.closed=true;l.closedDate=today();save();render();
  showMsg("✅ Liability Complete — "+l.lender+" ki liability close ho gayi hai. Liability card aur poori history yahan mojood hai.")}
-function liabTransferWindow(id){ensureFields();const l=liabById(id);if(liabClosed(l))return showMsg("Ye liability close ho chuki hai — card aur history sirf dekh sakte hain.");const sc=liabRepayScope(l),b=liabRepayBalances(sc,l),lab=liabRepayLabel(sc);
+let liabTrPending=[],liabTrFrom="cash",liabTrAmtVal="",liabTrDateVal="";
+function captureLiabTr(){const a=document.getElementById("ltAmt"),d=document.getElementById("ltDate"),f=document.getElementById("ltFrom");
+ if(a)liabTrAmtVal=a.value;if(d&&d.value)liabTrDateVal=d.value;if(f)liabTrFrom=f.value}
+function liabTrList(id){return liabTrPending.filter(e=>e.liabId===id)}
+function liabTrPendingHTML(l){
+ const list=liabTrList(l.id),total=list.reduce((a,e)=>a+e.amount,0);
+ return `<button type="button" class="btn traddbtn" onclick="addLiabTrPending('${l.id}')">+ Add Karein — List Mein Shamil Karein</button>
+ ${list.length?`<div class="trpending"><div class="trpendhead"><span>🧾 Add Ki Hui List — ${list.length} ${list.length===1?"entry":"entries"}</span><span>${rs(total)}</span></div>
+ ${list.map((e,i)=>`<div class="trpendrow"><span class="rcptseq">${i+1}</span>
+ <span class="grow"><b>${esc(METHOD[e.from])} Account → 🤝 Liabilities (${esc(l.lender)})</b><small>Qarz wapas • ${esc(fmtDate(e.date))}</small></span>
+ <span class="amt">${rs(e.amount)}</span>
+ <button type="button" class="posdel" aria-label="Entry list se hatayein" onclick="delLiabTrPending('${l.id}','${e.id}')">🗑</button></div>`).join("")}
+ <div class="trpendtotal"><span>Total — Submit par ye amount qarz wapas hoga</span><span>${rs(total)}</span></div></div>`:""}
+ <button type="button" class="btn gold trbtn" ${list.length?"":"disabled"} onclick="submitLiabTrPending('${l.id}')">✓ Submit Karein${list.length?" — "+list.length+" "+(list.length===1?"Payment":"Payments")+" • "+rs(total):""}</button>
+ ${list.length?"":'<p class="trpendhint">Account select karke Amount likhein, phir <b>+ Add</b> dabayein — entry yahan list mein aayegi. Aakhir mein <b>✓ Submit</b> se payment submit hogi aur neeche Payment History mein invoice ban jayegi.</p>'}`}
+function execLiabRepay(id,from,amt,date,batchId){ensureFields();
+ const l=liabById(id);if(!l)return{err:"Liability nahi mili."};
+ if(liabClosed(l))return{err:"Ye liability close ho chuki hai."};
+ if(!(amt>0))return{err:"Amount likhein."};
+ if(amt>liabRemaining(l))return{err:"Amount remaining liability "+rs(liabRemaining(l))+" se zyada hai. Entry Add/Submit nahi hui."};
+ const sc=liabRepayScope(l),lab=liabRepayLabel(sc),b=liabRepayBalances(sc,l);
+ if(sc==="manage"&&date.slice(0,7)!==l.monthId)return{err:"Date isi month ("+mName(l.monthId)+") ki select karein — ye liability isi month ki hai. Transfer nahi hua."};
+ if(sc==="monthly"&&+date.slice(0,4)!==liabYear(l))return{err:"Date "+liabYear(l)+" ki select karein — ye liability "+liabYear(l)+" ki Monthly Management ki hai. Transfer nahi hua."};
+ if(amt>b[from])return{err:cap(from)+" mein itni amount "+lab+" mein mojood nahi hai. Mojood balance: "+rs(b[from])+". Transfer nahi hua."};
+ S.expenses.push({id:uid(),headId:"",headName:"Liability: "+l.lender,amount:amt,date,account:from,note:lab+" se Liability transfer — qarz wapas",liabId:id,scope:sc,poolYear:sc==="yearly"?(latestClosedYear()||+date.slice(0,4)):null,batchId:batchId||""});
+ if(!Array.isArray(l.payments))l.payments=[];
+ l.payments.push({id:uid(),amount:amt,date,from,fromLabel:METHOD[from]+" ("+lab+")",batchId:batchId||""});
+ return{msg:"Qarz wapas ho gaya — "+rs(amt)+" "+lab+" ke "+cap(from)+" se Liability mein gaya. Remaining Amount ab "+rs(liabRemaining(l))+" hai, Available Amount "+rs(liabAvail(l))+" hi raha."}}
+function addLiabTrPending(id){captureLiabTr();
+ const entry={id:uid(),liabId:id,from:liabTrFrom,amount:+liabTrAmtVal||0,date:liabTrDateVal||today()};
+ const list=[...liabTrList(id),entry],snap=JSON.stringify(S);let fail=null;
+ for(let i=0;i<list.length;i++){const r=execLiabRepay(id,list[i].from,list[i].amount,list[i].date,"");
+  if(r.err){fail={i,err:r.err};break}}
+ S=JSON.parse(snap);
+ if(fail)return showMsg(fail.i<list.length-1
+  ?"List ki entry "+(fail.i+1)+" ab nahi chal sakti: "+fail.err+" Pehle woh entry list se hatayein — nayi entry Add nahi hui."
+  :fail.err+" Entry Add nahi hui.");
+ liabTrPending.push(entry);liabTrAmtVal="";liabTransferWindow(id,true);
+ const n=list.length,total=list.reduce((a,e)=>a+e.amount,0);
+ showMsg("Add ho gaya — entry list mein shamil hai ("+n+" "+(n===1?"entry":"entries")+", total "+rs(total)+"). Aur entries Add karein ya neeche ✓ Submit dabayein.")}
+function delLiabTrPending(id,eid){captureLiabTr();
+ liabTrPending=liabTrPending.filter(e=>e.id!==eid);liabTransferWindow(id,true)}
+function submitLiabTrPending(id){captureLiabTr();
+ const list=liabTrList(id);
+ if(!list.length)return showMsg("Pehle + Add se entry list mein shamil karein, phir Submit hoga.");
+ const batchId=uid(),snap=JSON.stringify(S);
+ for(let i=0;i<list.length;i++){const r=execLiabRepay(id,list[i].from,list[i].amount,list[i].date,batchId);
+  if(r.err){S=JSON.parse(snap);
+   return showMsg("Submit nahi hua — list ki entry "+(i+1)+" mein masla hai: "+r.err+" Koi bhi amount transfer nahi hua, list waisi ki waisi hai.")}}
+ const total=list.reduce((a,e)=>a+e.amount,0),n=list.length,l=liabById(id);
+ liabTrPending=liabTrPending.filter(e=>e.liabId!==id);liabTrAmtVal="";
+ payHistOpen["liab|"+batchId]=true;payHistOpen["liabpay|"+batchId]=true;
+ save();closeModal();render();
+ showMsg("✓ Submit ho gaya — "+n+" "+(n===1?"payment":"payments")+", total "+rs(total)+" qarz wapas ho gaya. Neeche Payment History mein is Submit ki invoice ban gayi hai. Remaining Amount ab "+rs(liabRemaining(l))+" hai.")}
+function liabTransferWindow(id,keep){ensureFields();const l=liabById(id);if(liabClosed(l))return showMsg("Ye liability close ho chuki hai — card aur history sirf dekh sakte hain.");const sc=liabRepayScope(l),b=liabRepayBalances(sc,l),lab=liabRepayLabel(sc);
+ if(!keep){liabTrFrom="cash";liabTrAmtVal="";liabTrDateVal=""}
+ const payGroups=payHistGroups((l.payments||[]).slice().sort((a,b2)=>a.date<b2.date?-1:1).map((x,i)=>({id:x.id,batchId:x.batchId||"",date:x.date||"",
+  desc:(x.fromLabel||METHOD[x.from]||x.from)+" → 🤝 Liabilities ("+l.lender+")",
+  sub:"Installment Payment "+(i+1)+" • "+fmtDateShort(x.date)+" • ✓ Paid",
+  amount:+x.amount||0,sign:"−",cls:"neg",method:x.fromLabel||METHOD[x.from]||"Payment"})));
  modal(`<div class="row between"><h3>⇄ Qarz Wapas Karein — Transfer to Liability</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <p class="muted small">${esc(l.lender)} — Remaining <b>${rs(liabRemaining(l))}</b>. Ye payment qarz utarne wala amount hai: Remaining kam hoga, Available Amount (${rs(liabAvail(l))}) nahi badhega.</p>
  <p class="muted small">Adaigi <b>${lab}</b> se hogi — ye liability abhi ${lab} module mein hai, is liye qarz bhi wahin ke Cash, Bank ya Saving se utrega.</p>
- <div class="field"><label>Kahan se transfer karein? (${lab})</label><select id="ltFrom" onchange="document.getElementById('ltBal').textContent=this.options[this.selectedIndex].dataset.bal">
- <option value="cash" data-bal="Cash Balance: ${rs(b.cash)}">💵 Cash (${lab})</option>
- <option value="bank" data-bal="Bank Balance: ${rs(b.bank)}">🏦 Bank (${lab})</option>
- <option value="saving" data-bal="Saving Balance: ${rs(b.saving)}">🐷 Saving (${lab})</option></select>
- <div class="small muted" id="ltBal" style="margin-top:6px">Cash Balance: ${rs(b.cash)}</div></div>
- <div class="row"><div class="field"><label>Amount (Rs)</label><input id="ltAmt" type="number"></div>
- <div class="field"><label>Date</label><input id="ltDate" type="date" value="${today()}"></div></div>
- <button class="btn gold" style="width:100%" onclick="doLiabTransfer('${id}')">Transfer Now</button>`)}
-function doLiabTransfer(id){ensureFields();const l=liabById(id);if(liabClosed(l))return showMsg("Ye liability close ho chuki hai.");const from=$("#ltFrom").value,amt=+$("#ltAmt").value||0,date=$("#ltDate").value||today();
- if(!(amt>0))return showMsg("Amount likhein.");
- if(amt>liabRemaining(l))return showMsg("Amount remaining liability "+rs(liabRemaining(l))+" se zyada hai.");
- const sc=liabRepayScope(l),lab=liabRepayLabel(sc),b=liabRepayBalances(sc,l);
- if(sc==="manage"&&date.slice(0,7)!==l.monthId)return showMsg("Date isi month ("+mName(l.monthId)+") ki select karein — ye liability isi month ki hai. Transfer nahi hua.");
- if(sc==="monthly"&&+date.slice(0,4)!==liabYear(l))return showMsg("Date "+liabYear(l)+" ki select karein — ye liability "+liabYear(l)+" ki Monthly Management ki hai. Transfer nahi hua.");
- if(amt>b[from])return showMsg(cap(from)+" mein itni amount "+lab+" mein mojood nahi hai. Mojood balance: "+rs(b[from])+". Transfer nahi hua.");
- S.expenses.push({id:uid(),headId:"",headName:"Liability: "+l.lender,amount:amt,date,account:from,note:lab+" se Liability transfer",liabId:id,scope:sc,poolYear:sc==="yearly"?(latestClosedYear()||+date.slice(0,4)):null});
- if(!Array.isArray(l.payments))l.payments=[];
- l.payments.push({id:uid(),amount:amt,date,from,fromLabel:METHOD[from]+" ("+lab+")"});
- save();closeModal();render();
- showMsg("Qarz wapas ho gaya — "+rs(amt)+" "+lab+" ke "+cap(from)+" se Liability mein gaya. Remaining Amount ab "+rs(liabRemaining(l))+" hai, Available Amount "+rs(liabAvail(l))+" hi raha.")}
+ <div class="field"><label>Kahan se transfer karein? (${lab})</label><select id="ltFrom" onchange="liabTrFrom=this.value;document.getElementById('ltBal').textContent=this.options[this.selectedIndex].dataset.bal">
+ ${[["cash","💵 Cash"],["bank","🏦 Bank"],["saving","🐷 Saving"]].map(x=>`<option value="${x[0]}" data-bal="${cap(x[0])} Balance: ${rs(b[x[0]])}" ${liabTrFrom===x[0]?"selected":""}>${x[1]} (${lab})</option>`).join("")}</select>
+ <div class="small muted" id="ltBal" style="margin-top:6px">${cap(liabTrFrom)} Balance: ${rs(b[liabTrFrom])}</div></div>
+ <div class="row"><div class="field"><label>Amount (Rs)</label><input id="ltAmt" type="number" inputmode="numeric" placeholder="Rs 0" value="${esc(liabTrAmtVal)}"></div>
+ <div class="field"><label>Date</label><input id="ltDate" type="date" value="${esc(liabTrDateVal||today())}"></div></div>
+ ${liabTrPendingHTML(l)}
+ <div style="margin-top:14px">${payHistoryHTML("liabpay",esc(l.lender)+" • Qarz Wapas — har Submit ki ek invoice",payGroups,
+  "Abhi koi qarz wapas payment nahi — Amount Add karke Submit karein, invoice yahan ban jayegi.",
+  `<div class="histfoot"><span>✓ Total Paid: ${rs(liabPaid(l))}</span><span>⏳ Remaining: ${rs(liabRemaining(l))}</span></div>`)}</div>`,
+ ()=>liabTransferWindow(id,true))}
 function renderUsers(){ensureFields();
  if(!selUser||!userById(selUser))selUser=(S.users[0]||{}).id||null;
  if(!selAsset||!assetById(selAsset))selAsset=(S.assets[0]||{}).id||null;
@@ -1869,7 +1931,8 @@ let trPending={mon:[],mgmt:[],head:[]};
 let payHistOpen={};
 const fmtDateShort=d=>{if(!d)return"—";const p=String(d).split("-");
  if(p.length<3)return String(d);return (+p[2])+" "+(MN[+p[1]-1]||"").slice(0,3)+", "+p[0]};
-function togglePayHist(key){payHistOpen[key]=!payHistOpen[key];render()}
+function togglePayHist(key){payHistOpen[key]=!payHistOpen[key];
+ if(document.getElementById("modal")&&modalRerender)modalRerender();else render()}
 /* Sirf usi month / module / card ki list show aur submit hoti hai jis
    ka form khula hai — dusri jagah ki Add ki hui list wahan mehfooz
    rehti hai, chup kar submit nahi hoti. */
@@ -1998,7 +2061,7 @@ function payHistInvoicesHTML(ctx,groups){
  <td class="r amt ${r.cls||""}">${r.sign||""} ${rs(Math.abs(+r.amount||0))}</td>
  <td class="histact">${r.del||""}</td></tr>`).join("")}</tbody></table>
  <div class="payinvtotal"><span>${g.inv} Total — ${g.rows.length} ${g.rows.length===1?"entry":"entries"}</span><span>${rs(g.total)}</span></div>
- </div>`:""}`}).join("")}
+ ${g.extra||""}</div>`:""}`}).join("")}
 function payHistoryHTML(ctx,sub,groups,emptyMsg,footHTML){
  return `<div class="card payhistcard">
  <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3><div class="phsub">${sub}</div></div></div>
@@ -2381,8 +2444,9 @@ function manageIncomeBody(closed){
  ${selMonth?monArrowHTML(closed):""}
  ${closed?'<p><span class="badge r">🔒 Ye month close hai — sirf history dekh sakte hain, nayi income / transfer nahi. Transfer dabayein, phir neeche wale arrow se Transfer History dekhein.</span></p>':""}
  ${monStrip==="income"&&monFormOpen&&!closed&&selMonth?addIncomePanelHTML():""}
- ${monStrip==="transfer"&&selMonth?(monFormOpen&&!closed?transferPanelHTML(closed):"")+(closed&&!monFormOpen?"":transferHistoryHTML(closed)):""}
- ${monHistoryHTML(closed)}`}
+ ${monStrip==="transfer"&&selMonth&&monFormOpen&&!closed?transferPanelHTML(closed):""}
+ ${monStrip==="transfer"&&selMonth&&(!closed||monFormOpen)?transferHistoryHTML(closed)+monHistoryHTML(closed)
+  :monHistoryHTML(closed)+(selMonth&&!closed?transferHistoryHTML(closed):"")}`}
 function addIncEntry(){captureInc();ensureFields();
  const amt=+document.getElementById("incAmt").value,date=document.getElementById("incDate").value||today();
  if(!(amt>0))return showMsg("Amount likhein.");
@@ -2643,16 +2707,17 @@ function managePurchasingBody(closed,cardId,histOnly){
  <button class="btn gold" style="width:100%;margin-top:11px" ${selMonth&&!closed&&(cart.length||ready)?"":"disabled"} onclick="submitPurchase()">✓ Submit / Purchase</button>
  ${closed?'<p><span class="badge r">🔒 Ye month close hai — purchasing nahi ho sakti.</span></p>':""}</div>`:"";
  const invs=selMonth?purchOf(selMonth).filter(p=>!cardId||p.headCardId===cardId).slice().sort((a,b)=>a.date<b.date?1:-1):[];
- const hist=`<div class="card"><h3>${cardId?"🧾 Expenses History":"📦 Purchasing Inventory"}</h3>
- ${invs.length?invs.map((inv,ix)=>`<div class="listrow" style="cursor:pointer" onclick="histInv=histInv==='${inv.id}'?null:'${inv.id}';render()">
- <div class="grow"><b>${cardId?"Invoice":"Inventory"} ${invs.length-ix}</b> <span class="small muted">📅 ${inv.date}</span><div class="small muted">${inv.items.length} items</div></div>
- <span class="amt">Total ${rs(inv.items.reduce((a,i)=>a+i.price*i.qty,0))}</span><span>${histInv===inv.id?"▴":"▾"}</span></div>
- ${histInv===inv.id?inv.items.map((i,ii)=>`<div class="listrow" style="margin-left:12px"><div class="ico">${i.icon}</div>
- <div class="grow"><b>${ii+1}. ${esc(i.name)}</b><div class="small muted">${i.catName?esc(i.catName)+" • ":""}${i.qty} ${esc(i.unit)} × ${rs(i.price)}${i.date?" • "+esc(i.date):""}</div></div>
- <span class="amt">${rs(i.price*i.qty)}</span><span style="color:var(--green)">✓</span></div>`).join("")+
- `<div class="totalbar"><span>${inv.items.length} items</span><span>Total ${rs(inv.items.reduce((a,i)=>a+i.price*i.qty,0))}</span></div>
- ${closed?"":`<button class="btn danger sm" style="width:100%;margin-bottom:10px" onclick="delPurchase('${inv.id}')">🗑 ${cardId?"Invoice":"Inventory"} Delete — Amount Wapas</button>`}`:""}`).join("")
- :`<div class="empty">${cardId?"Abhi koi expense nahi — Expenses mein product select karke Add aur Submit karein, yahan Invoice ban jayegi.":"Is month mein abhi purchasing inventory nahi."}</div>`}</div>`;
+ const purRows=invs.slice().reverse().flatMap(inv=>inv.items.map((i,x)=>({id:inv.id+"-"+x,batchId:inv.id,date:inv.date||i.date||"",
+   desc:(i.icon||"🛒")+" "+i.name,
+   sub:(i.catName?i.catName+" • ":"")+i.qty+" "+i.unit+" × "+rs(i.price)+" • "+fmtDateShort(i.date||inv.date),
+   amount:i.price*i.qty,sign:"−",cls:"neg",method:cardId?"🧾 Expenses":"🛒 Purchasing"})));
+ const purGroups=payHistGroups(purRows);
+ purGroups.forEach(g=>{if(!closed)g.extra=`<button class="btn danger sm" style="width:100%;margin-top:8px" onclick="delPurchase('${g.key}')">🗑 ${cardId?"Invoice":"Inventory"} Delete — Amount Wapas</button>`});
+ const hist=payHistoryHTML("pur",
+  (cardId?"Expenses History — "+esc(card?card.name:"Card"):"Purchasing Inventory — "+mName(selMonth))+" • har Submit ki ek invoice",
+  purGroups,
+  cardId?"Abhi koi expense nahi — Expenses mein product select karke Add aur Submit karein, yahan Invoice ban jayegi.":"Is month mein abhi purchasing inventory nahi — product Add karke Submit karein, invoice yahan ban jayegi.",
+  `<div class="histfoot"><span>${cardId?"🧾 Total Expenses":"🛒 Total Purchasing"}: ${rs(purRows.reduce((a,r)=>a+r.amount,0))}</span><span>${invs.length} ${invs.length===1?"invoice":"invoices"}</span></div>`);
  if(histOnly)return hist;
  if(cardId)return limitBanner+panel+hist;
  return limitBanner+(purPanel?"":amountBoxes(selMonth))+
@@ -2958,7 +3023,8 @@ function renderFinance(){
   <span>${finCloseOpen===c.month?"▴":"▾"}</span></div>
   ${finCloseOpen===c.month?closingDetailHTML(c)+`<button class="pdfbtn" onclick="printMonthlyClosing('${c.month}')">📄 PDF Report</button>`:""}
  </div>`).join(""):'<div class="empty">Abhi koi Monthly Closing nahi — Monthly se month Close karein to yahan aa jayegi.</div>'}
- ${payGroups.length?payHistInvoicesHTML("mgmt",payGroups):""}
+ ${payGroups.length?payHistInvoicesHTML("mgmt",payGroups)
+  :'<div class="empty">Abhi koi payment / transfer invoice nahi — upar Transfer arrow khol kar From aur To card select karein, Amount likh kar <b>+ Add</b> dabayein, entries list mein add hoti jayengi, aakhir mein <b>✓ Submit</b> dabayein; us Submit ki invoice yahan Payment History mein ban jayegi.</div>'}
  </div></div>`+
  decYears.map(y=>`<button class="closered" onclick="closeDecemberForm(${y})">🔒 ${y} Monthly Management Close — All Finance mein Transfer ›</button>`).join("")+
  navHTML()}
@@ -3002,36 +3068,104 @@ function yearlyHeadHTML(){return headPanelHTML("allfinance")}
 function expModeTabs(mode,fn){return `<div class="tabs" style="margin-bottom:12px">
  <button class="${mode==="expenses"?"sel":""}" onclick="${fn}('expenses')">🧾 Expenses</button>
  <button class="${mode==="assets"?"sel":""}" onclick="${fn}('assets')">🏪 Assets</button></div>`}
-function setYearExpMode(m){yearExpMode=m;if(document.getElementById("modal"))assetExpenseWindow(selAsset);else render()}
+function setYearExpMode(m){captureSplitForm("ye");yearExpMode=m;if(document.getElementById("modal"))assetExpenseWindow(selAsset);else render()}
 /* Asset ka Add Expense: All Finance ki row mein Expenses nahi raha, is
    liye ye form Members se modal mein khulta hai — hisaab wohi hai. */
 function assetExpenseWindow(id){ensureFields();if(id)selAsset=id;
  modal(`<div class="row between"><h3>🧾 Add Expense — All Finance</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>`+yearlyExpensesHTML())}
-function setFinExpMode(m){finExpMode=m;if(document.getElementById("modal"))expenseForm();else render()}
-function headSelectHTML(id,scope="monthly"){const list=headsForScope(scope).filter(h=>!headTransferBlocked(h));return `<div class="field"><label>Head Select Karein — Head &gt; ${headScopeLabel(scope)} se linked</label>
- ${list.length?`<select id="${id}">${list.map(h=>{const p=h.parentId?S.heads.find(x=>x.id===h.parentId):null;return `<option value="${h.id}">${esc(h.icon||"🏷️")} ${esc(h.name)}${p?" — "+esc(p.name)+" ke andar":""}${h.monthId?" — "+mName(h.monthId):""} • Available ${rs(headRemaining(h))}</option>`}).join("")}</select>`
+function setFinExpMode(m){captureSplitForm("me");finExpMode=m;if(document.getElementById("modal"))expenseForm();else render()}
+function headSelectHTML(id,scope="monthly",sel=null){const list=headsForScope(scope).filter(h=>!headTransferBlocked(h));return `<div class="field"><label>Head Select Karein — Head &gt; ${headScopeLabel(scope)} se linked</label>
+ ${list.length?`<select id="${id}">${list.map(h=>{const p=h.parentId?S.heads.find(x=>x.id===h.parentId):null;return `<option value="${h.id}" ${sel===h.id?"selected":""}>${esc(h.icon||"🏷️")} ${esc(h.name)}${p?" — "+esc(p.name)+" ke andar":""}${h.monthId?" — "+mName(h.monthId):""} • Available ${rs(headRemaining(h))}</option>`}).join("")}</select>`
  :`<div class="empty">Koi open Head nahi — closed card yahan show nahi hota. Pehle Head &gt; ${headScopeLabel(scope)} mein head banayein. Wohi card yahan select hoga.</div>`}</div>`}
 function assetSelectHTML(id){ensureFields();return `<div class="field"><label>Assets Account Select Karein</label>
  ${S.assets.length?`<select id="${id}">${S.assets.map(a=>`<option value="${a.id}" ${selAsset===a.id?"selected":""}>🏪 ${esc(a.name)} — Monthly Income ${rs(a.monthlyIncome)}</option>`).join("")}</select>`
  :'<div class="empty">Koi Assets account nahi — Members se Create Account karein.</div>'}</div>`}
+let splitPending={ye:[],me:[]},splitFormState={ye:{},me:{}};
+function captureSplitForm(prefix){const st=splitFormState[prefix]||(splitFormState[prefix]={});
+ const g=id=>document.getElementById(id);
+ if(g(prefix+"Head"))st.headId=g(prefix+"Head").value;
+ if(g(prefix+"Asset")){st.assetId=g(prefix+"Asset").value;selAsset=st.assetId}
+ if(g(prefix+"Note"))st.note=g(prefix+"Note").value;
+ if(g(prefix+"Date")&&g(prefix+"Date").value)st.date=g(prefix+"Date").value;
+ st.amounts={};["cash","bank","saving","liabilities"].forEach(k=>{
+  if(g(prefix+"_"+k))st.amounts[k]=g(prefix+"_"+k).value});
+ if(g(prefix+"_liabSel"))st.liabId=g(prefix+"_liabSel").value;
+ return st}
+function splitRerender(prefix){
+ if(document.getElementById("modal")){
+  if(prefix==="ye")assetExpenseWindow(selAsset);else expenseForm()}
+ else render()}
+function splitPendingHTML(prefix){
+ const list=splitPending[prefix]||[],total=list.reduce((a,e)=>a+e.total,0);
+ return `<button type="button" class="btn traddbtn" onclick="addSplitPending('${prefix}')">+ Add Karein — List Mein Shamil Karein</button>
+ ${list.length?`<div class="trpending"><div class="trpendhead"><span>🧾 Add Ki Hui List — ${list.length} ${list.length===1?"entry":"entries"}</span><span>${rs(total)}</span></div>
+ ${list.map((e,i)=>`<div class="trpendrow"><span class="rcptseq">${i+1}</span>
+ <span class="grow"><b>${esc(e.label)}</b><small>${esc(e.sub)}</small></span>
+ <span class="amt">${rs(e.total)}</span>
+ <button type="button" class="posdel" aria-label="Entry list se hatayein" onclick="delSplitPending('${prefix}','${e.id}')">🗑</button></div>`).join("")}
+ <div class="trpendtotal"><span>Total — Submit par ye amount transfer hoga</span><span>${rs(total)}</span></div></div>`:""}
+ <button type="button" class="btn gold trbtn" ${list.length?"":"disabled"} onclick="submitSplitPending('${prefix}')">✓ Submit Karein${list.length?" — "+list.length+" "+(list.length===1?"Entry":"Entries")+" • "+rs(total):""}</button>
+ ${list.length?"":'<p class="trpendhint">Account mein Amount likh kar <b>+ Add</b> dabayein — entry yahan list mein aayegi. Aakhir mein <b>✓ Submit</b> se payment submit hogi aur neeche Payment History mein invoice ban jayegi.</p>'}`}
+function addSplitPending(prefix){ensureFields();const st=captureSplitForm(prefix);
+ const mode=prefix==="ye"?yearExpMode:finExpMode;
+ const amounts={cash:+st.amounts.cash||0,bank:+st.amounts.bank||0,saving:+st.amounts.saving||0,
+  liabilities:+st.amounts.liabilities||0,liabId:st.liabId||""};
+ const total=amounts.cash+amounts.bank+amounts.saving+amounts.liabilities;
+ if(!(total>0))return showMsg("Kisi account mein amount likhein, phir + Add dabayein. Entry Add nahi hui.");
+ const head=mode!=="assets"&&st.headId?headById(st.headId):null;
+ const asset=mode==="assets"&&st.assetId?assetById(st.assetId):null;
+ const parts=[["cash","💵 Cash"],["bank","🏦 Bank"],["saving","🐷 Saving"],["liabilities","🤝 Liabilities"]]
+  .filter(x=>amounts[x[0]]>0).map(x=>x[1]+" "+rs(amounts[x[0]])).join(" • ");
+ const entry={id:uid(),mode,headId:st.headId||"",assetId:st.assetId||"",
+  note:(st.note||"").trim(),date:st.date||today(),amounts,total,
+  label:(mode==="assets"?"🏪 "+(asset?asset.name:"Asset"):"🏷️ "+(head?head.name:"Head")+" Card"),
+  sub:parts+" • "+fmtDate(st.date||today())};
+ const list=[...(splitPending[prefix]||[]),entry],snap=JSON.stringify(S);let fail=-1;
+ for(let i=0;i<list.length;i++){const e=list[i];
+  if(doSplitExpenses(prefix,e.mode,e.headId,e.assetId,e.note,e.date,e.amounts,"")==null){fail=i;break}}
+ S=JSON.parse(snap);
+ if(fail>=0)return showMsg(fail<list.length-1
+  ?"List ki entry "+(fail+1)+" ab nahi chal sakti — pehle woh entry list se hatayein. Nayi entry Add nahi hui."
+  :"Entry Add nahi hui — upar wala masla theek karke phir + Add dabayein.");
+ splitPending[prefix].push(entry);st.amounts={};splitRerender(prefix);
+ const n=list.length,tot=list.reduce((a,e)=>a+e.total,0);
+ showMsg("Add ho gaya — entry list mein shamil hai ("+n+" "+(n===1?"entry":"entries")+", total "+rs(tot)+"). Aur entries Add karein ya neeche ✓ Submit dabayein.")}
+function delSplitPending(prefix,id){captureSplitForm(prefix);
+ splitPending[prefix]=(splitPending[prefix]||[]).filter(e=>e.id!==id);splitRerender(prefix)}
+function submitSplitPending(prefix){captureSplitForm(prefix);
+ const list=splitPending[prefix]||[];
+ if(!list.length)return showMsg("Pehle + Add se entry list mein shamil karein, phir Submit hoga.");
+ const batchId=uid(),snap=JSON.stringify(S);
+ for(let i=0;i<list.length;i++){const e=list[i];
+  if(doSplitExpenses(prefix,e.mode,e.headId,e.assetId,e.note,e.date,e.amounts,batchId)==null){
+   S=JSON.parse(snap);
+   return showMsg("Submit nahi hua — list ki entry "+(i+1)+" ("+e.label+" • "+rs(e.total)+") mein masla hai. Koi bhi amount transfer nahi hua, list waisi ki waisi hai.")}}
+ const total=list.reduce((a,e)=>a+e.total,0),n=list.length;
+ splitPending[prefix]=[];splitFormState[prefix].amounts={};
+ payHistOpen["asset|"+batchId]=true;payHistOpen["mgmt|"+batchId]=true;payHistOpen["head|"+batchId]=true;
+ save();closeModal();render();
+ showMsg("✓ Submit ho gaya — "+n+" "+(n===1?"entry":"entries")+", total "+rs(total)+". Neeche Payment History mein is Submit ki invoice ban gayi hai, click karke saari entries dekhein.")}
 function splitAccHTML(prefix){const b=prefix==="ye"?yearlyBalances():monthlyYearSnapshot(resolveFinYear());
+ const st=splitFormState[prefix]||{},amts=st.amounts||{};
  const scopeLiabs=liabListFor(prefix==="ye"?"yearly":"monthly",null,prefix==="ye"?null:resolveFinYear());
  const acc=(k,ic,label)=>`<div class="listrow"><div class="ico">${ic}</div>
  <div class="grow"><b>${label}</b><div class="small muted">Balance ${rs(b[k])}</div></div>
  <div class="field" style="margin:0;flex:none;width:128px"><label>Amount</label>
- <input id="${prefix}_${k}" type="number" placeholder="Rs 0" oninput="splitTotal('${prefix}')"></div></div>`;
+ <input id="${prefix}_${k}" type="number" inputmode="numeric" placeholder="Rs 0" value="${esc(amts[k]||"")}" oninput="splitTotal('${prefix}')"></div></div>`;
  return acc("cash","💵","Cash")+acc("bank","🏦","Bank")+acc("saving","🐷","Saving")+
  `<div class="listrow"><div class="ico">🤝</div>
  <div class="grow"><b>Liabilities</b><div class="small muted">Available Amount — sirf ${prefix==="ye"?"All Finance":"Monthly Management"} ki liabilities, mojood ${rs(scopeLiabs.reduce((a,l)=>a+liabAvail(l),0))}</div>
- ${scopeLiabs.length?`<select id="${prefix}_liabSel" style="margin-top:6px">${scopeLiabs.map(l=>`<option value="${l.id}">🤝 ${esc(l.lender)} — Available ${rs(liabAvail(l))}</option>`).join("")}</select>`:`<div class="small muted">${prefix==="ye"?"All Finance":"Monthly Management"} mein koi liability nahi — Members &gt; Liabilities &gt; ${prefix==="ye"?"All Finance":"Monthly Management"} card mein banayein.</div>`}</div>
+ ${scopeLiabs.length?`<select id="${prefix}_liabSel" style="margin-top:6px">${scopeLiabs.map(l=>`<option value="${l.id}" ${st.liabId===l.id?"selected":""}>🤝 ${esc(l.lender)} — Available ${rs(liabAvail(l))}</option>`).join("")}</select>`:`<div class="small muted">${prefix==="ye"?"All Finance":"Monthly Management"} mein koi liability nahi — Members &gt; Liabilities &gt; ${prefix==="ye"?"All Finance":"Monthly Management"} card mein banayein.</div>`}</div>
  <div class="field" style="margin:0;flex:none;width:128px"><label>Amount</label>
- <input id="${prefix}_liabilities" type="number" placeholder="Rs 0" oninput="splitTotal('${prefix}')"></div></div>`+
- `<div class="totalbar"><span>🧮 Total</span><span id="${prefix}Tot">${rs(0)}</span></div>`}
+ <input id="${prefix}_liabilities" type="number" inputmode="numeric" placeholder="Rs 0" value="${esc(amts.liabilities||"")}" oninput="splitTotal('${prefix}')"></div></div>`+
+ `<div class="totalbar"><span>🧮 Total</span><span id="${prefix}Tot">${rs((+amts.cash||0)+(+amts.bank||0)+(+amts.saving||0)+(+amts.liabilities||0))}</span></div>`}
 function splitTotal(prefix){const t=["cash","bank","saving","liabilities"].reduce((a,k)=>a+(+document.getElementById(prefix+"_"+k).value||0),0);
  document.getElementById(prefix+"Tot").textContent=rs(t);return t}
-function doSplitExpenses(prefix,mode,headId,assetId,note,date){ensureFields();const scope=prefix==="ye"?"yearly":"monthly",headScope=prefix==="ye"?"allfinance":"yearly",b=scope==="yearly"?yearlyBalances():monthlyYearSnapshot(resolveFinYear());
+function doSplitExpenses(prefix,mode,headId,assetId,note,date,amountsOverride,batchId){ensureFields();const scope=prefix==="ye"?"yearly":"monthly",headScope=prefix==="ye"?"allfinance":"yearly",b=scope==="yearly"?yearlyBalances():monthlyYearSnapshot(resolveFinYear());
  if(scope==="monthly"&&+date.slice(0,4)!==resolveFinYear()){showMsg("Date "+resolveFinYear()+" ki select karein — ye "+resolveFinYear()+" ki Monthly Management hai.");return null}
- const amounts={cash:+document.getElementById(prefix+"_cash").value||0,bank:+document.getElementById(prefix+"_bank").value||0,saving:+document.getElementById(prefix+"_saving").value||0,liabilities:+document.getElementById(prefix+"_liabilities").value||0};
+ const amounts=amountsOverride
+  ?{cash:+amountsOverride.cash||0,bank:+amountsOverride.bank||0,saving:+amountsOverride.saving||0,liabilities:+amountsOverride.liabilities||0}
+  :{cash:+document.getElementById(prefix+"_cash").value||0,bank:+document.getElementById(prefix+"_bank").value||0,saving:+document.getElementById(prefix+"_saving").value||0,liabilities:+document.getElementById(prefix+"_liabilities").value||0};
  const total=amounts.cash+amounts.bank+amounts.saving+amounts.liabilities;
  if(!(total>0))return null;
  for(const k of["cash","bank","saving"])if(amounts[k]<0||amounts[k]>b[k]){
@@ -3042,42 +3176,34 @@ function doSplitExpenses(prefix,mode,headId,assetId,note,date){ensureFields();co
  if(mode!=="assets"&&head&&headTransferBlocked(head)){showMsg(headClosedMsg(head));return null}
  if(mode!=="assets"&&head&&total>headEstBalance(head)){showMsg(estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),total));return null}
  const liabAmt=amounts.liabilities;let liab=null;
- if(liabAmt>0){liab=liabById((document.getElementById(prefix+"_liabSel")||{}).value);
+ if(liabAmt>0){liab=liabById(amountsOverride?amountsOverride.liabId:(document.getElementById(prefix+"_liabSel")||{}).value);
   if(!liab||liabEffScope(liab)!==scope||(scope==="monthly"&&liabYear(liab)!==resolveFinYear())){showMsg("Isi module ki liability select karein — Available Amount sirf wahin utilize hota hai jahan liability bani thi.");return null}
   if(liabAmt>liabAvail(liab)){showMsg("Liability Account ("+liab.lender+") mein sirf "+rs(liabAvail(liab))+" mojood hai — "+rs(liabAmt)+" transfer nahi ho sakta.");return null}}
  const transferId=mode==="assets"?"":uid();
  ["cash","bank","saving"].forEach(k=>{if(amounts[k]>0)S.expenses.push({id:uid(),headId:mode==="assets"?"":head.id,
   headName:mode==="assets"?"Assets: "+asset.name:head.name,amount:amounts[k],date,account:k,
   note:note||(mode==="assets"?asset.name+" expense":head.name+" expense"),assetId:mode==="assets"?asset.id:"",
-  transferId,headTransferRecorded:mode!=="assets",scope,poolYear:scope==="yearly"?(latestClosedYear()||+date.slice(0,4)):null})});
+  transferId,headTransferRecorded:mode!=="assets",scope,poolYear:scope==="yearly"?(latestClosedYear()||+date.slice(0,4)):null,batchId:batchId||""})});
  if(liabAmt>0&&liab){const eId=uid();
   S.expenses.push({id:eId,headId:mode==="assets"?"":head.id,headName:mode==="assets"?"Assets: "+asset.name:head.name,amount:liabAmt,date,account:"cash",
    note:note||(mode==="assets"?asset.name+" expense":head.name+" card transfer"),assetId:mode==="assets"?asset.id:"",
    transferId,headTransferRecorded:mode!=="assets",scope,poolYear:scope==="yearly"?(latestClosedYear()||+date.slice(0,4)):null,
-   fromAccount:"liabilities",liabId:liab.id,liabName:liab.lender,liabBorrow:true});
+   fromAccount:"liabilities",liabId:liab.id,liabName:liab.lender,liabBorrow:true,batchId:batchId||""});
   if(!Array.isArray(liab.borrowTranches))liab.borrowTranches=[];
   liab.borrowTranches.push({id:uid(),expenseId:eId,amount:liabAmt,account:"cash",scope,date,fromAvail:true})}
- if(mode!=="assets"&&head){ensureFields();head.transfers.push({id:transferId,amount:total,date,source:headScope,fromAccount:liabAmt>0?"liabilities":""})}
+ if(mode!=="assets"&&head){ensureFields();head.transfers.push({id:transferId,amount:total,date,source:headScope,fromAccount:liabAmt>0?"liabilities":"",batchId:batchId||""})}
  if(asset)selAsset=asset.id;
  return total}
-function yearlyExpensesHTML(){ensureFields();
+function yearlyExpensesHTML(){ensureFields();const st=splitFormState.ye||{};
  return `<div class="card"><h3>🧾 Expenses — Split by Account</h3>
  ${expModeTabs(yearExpMode,"setYearExpMode")}
- ${yearExpMode==="assets"?assetSelectHTML("yeAsset"):headSelectHTML("yeHead","allfinance")}
- <div class="row"><div class="field"><label>Note</label><input id="yeNote" placeholder="Note likhein"></div>
- <div class="field"><label>Date</label><input id="yeDate" type="date" value="${today()}"></div></div>
+ ${yearExpMode==="assets"?assetSelectHTML("yeAsset"):headSelectHTML("yeHead","allfinance",st.headId)}
+ <div class="row"><div class="field"><label>Note</label><input id="yeNote" placeholder="Note likhein" value="${esc(st.note||"")}"></div>
+ <div class="field"><label>Date</label><input id="yeDate" type="date" value="${esc(st.date||today())}"></div></div>
  ${splitAccHTML("ye")}
- <button class="btn gold" style="width:100%;margin-top:12px" onclick="doYearlyExpenses()">⊕ Expenses</button>
- <p class="muted small">Expenses dabane par har account se utne hi paise minus honge jitne us account mein likhe hain.</p></div>`}
+ ${splitPendingHTML("ye")}
+ <p class="muted small">Har account mein Amount likh kar + Add dabayein, entry list mein add ho jayegi. Aakhir mein ✓ Submit dabane par har account se utne hi paise minus honge jitne list mein likhe hain, aur neeche Payment History mein invoice ban jayegi.</p></div>`}
 function yeTotal(){return splitTotal("ye")}
-function doYearlyExpenses(){ensureFields();
- const headId=yearExpMode==="assets"?"":(document.getElementById("yeHead")||{}).value;
- const total=doSplitExpenses("ye",yearExpMode,headId,
-  yearExpMode==="assets"?(document.getElementById("yeAsset")||{}).value:"",
-  document.getElementById("yeNote").value.trim(),document.getElementById("yeDate").value||today());
- if(total==null){if(!(+document.getElementById("ye_cash").value||+document.getElementById("ye_bank").value||+document.getElementById("ye_saving").value||+document.getElementById("ye_liabilities").value))showMsg("Kisi account mein amount likhein.");return}
- const h=headId?headById(headId):null;
- save();render();showMsg("Expenses ho gaye — Total "+rs(total)+" accounts se minus ho gaya."+(h?" Head > All Finance ke \""+h.name+"\" card par Transfer Amount "+rs(headTransferTotal(h))+" aur Remaining Amount "+rs(headRemaining(h))+" show ho raha hai.":""))}
 function renderYearly(){ensureFields();
  const list=S.yearlyClosings.slice().sort((a,b)=>b.year-a.year);
  const b=yearlyBalances();
@@ -3099,7 +3225,8 @@ function renderYearly(){ensureFields();
   <span>${yearCloseOpen===c.year?"▴":"▾"}</span></div>
   ${yearCloseOpen===c.year?closingDetailHTML(c)+`<button class="pdfbtn" onclick="printYearlyClosing(${c.year})">📄 PDF Report</button>`:""}
  </div>`).join(""):'<div class="empty">Abhi koi All Finance closing nahi. December month close karke Monthly Management se December Close karein to amount yahan aa jayega.</div>'}
- ${payGroups.length?payHistInvoicesHTML("mgmt",payGroups):""}
+ ${payGroups.length?payHistInvoicesHTML("mgmt",payGroups)
+  :'<div class="empty">Abhi koi payment / transfer invoice nahi — upar Transfer arrow khol kar From aur To card select karein, Amount likh kar <b>+ Add</b> dabayein, entries list mein add hoti jayengi, aakhir mein <b>✓ Submit</b> dabayein; us Submit ki invoice yahan Payment History mein ban jayegi.</div>'}
  </div></div>`+navHTML()}
 function buyAssetForm(){ensureFields();const b=yearlyBalances();
  modal(`<div class="row between"><h3>🏪 Asset Kharidein — All Finance</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
@@ -3191,33 +3318,25 @@ function delHead(id){const h=S.heads.find(x=>x.id===id);
  if(!askPakka("Head delete karein?"))return;S.heads=S.heads.filter(h=>h.id!==id);if(selHead===id)selHead=null;save();refreshHeadUI()}
 function renderFinanceKeep(){if(["finance","expenses","savings","yearly"].includes(mod))render()}
 let expAccount="cash";
-function finExpensesHTML(){ensureFields();
+function finExpensesHTML(){ensureFields();const st=splitFormState.me||{};
  return `<div class="card"><h3>🧾 Expenses — Split by Account</h3>
  ${expModeTabs(finExpMode,"setFinExpMode")}
- ${finExpMode==="assets"?assetSelectHTML("meAsset"):headSelectHTML("meHead","yearly")}
- <div class="row"><div class="field"><label>Note</label><input id="meNote" placeholder="Note likhein"></div>
- <div class="field"><label>Date</label><input id="meDate" type="date" value="${today()}"></div></div>
+ ${finExpMode==="assets"?assetSelectHTML("meAsset"):headSelectHTML("meHead","yearly",st.headId)}
+ <div class="row"><div class="field"><label>Note</label><input id="meNote" placeholder="Note likhein" value="${esc(st.note||"")}"></div>
+ <div class="field"><label>Date</label><input id="meDate" type="date" value="${esc(st.date||today())}"></div></div>
  ${splitAccHTML("me")}
- <button class="btn gold" style="width:100%;margin-top:12px" onclick="addExpense()">⊕ Expenses</button>
- <p class="muted small">Expenses dabane par har account se utne hi paise minus honge jitne us account mein likhe hain.</p></div>`}
-function expenseForm(){ensureFields();
+ ${splitPendingHTML("me")}
+ <p class="muted small">Har account mein Amount likh kar + Add dabayein, entry list mein add ho jayegi. Aakhir mein ✓ Submit dabane par har account se utne hi paise minus honge jitne list mein likhe hain, aur neeche Payment History mein invoice ban jayegi.</p></div>`}
+function expenseForm(){ensureFields();const st=splitFormState.me||{};
  modal(`<div class="row between"><h3>🧾 Expenses — Split by Account</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  ${expModeTabs(finExpMode,"setFinExpMode")}
- ${finExpMode==="assets"?assetSelectHTML("meAsset"):headSelectHTML("meHead","yearly")}
- <div class="row"><div class="field"><label>Note</label><input id="meNote" placeholder="Note likhein"></div>
- <div class="field"><label>Date</label><input id="meDate" type="date" value="${today()}"></div></div>
+ ${finExpMode==="assets"?assetSelectHTML("meAsset"):headSelectHTML("meHead","yearly",st.headId)}
+ <div class="row"><div class="field"><label>Note</label><input id="meNote" placeholder="Note likhein" value="${esc(st.note||"")}"></div>
+ <div class="field"><label>Date</label><input id="meDate" type="date" value="${esc(st.date||today())}"></div></div>
  ${splitAccHTML("me")}
- <button class="btn gold" style="width:100%;margin-top:12px" onclick="addExpense()">⊕ Expenses</button>
- <p class="muted small">Expenses dabane par har account se utne hi paise minus honge jitne us account mein likhe hain.</p>`)}
+ ${splitPendingHTML("me")}
+ <p class="muted small">Har account mein Amount likh kar + Add dabayein, entry list mein add ho jayegi. Aakhir mein ✓ Submit dabane par har account se utne hi paise minus honge jitne list mein likhe hain, aur neeche Payment History mein invoice ban jayegi.</p>`)}
 function setAcc(a,el){expAccount=a;el.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("sel",b===el))}
-function addExpense(){ensureFields();
- const headId=finExpMode==="assets"?"":(document.getElementById("meHead")||{}).value;
- const total=doSplitExpenses("me",finExpMode,headId,
-  finExpMode==="assets"?(document.getElementById("meAsset")||{}).value:"",
-  document.getElementById("meNote").value.trim(),document.getElementById("meDate").value||today());
- if(total==null){if(!(+document.getElementById("me_cash").value||+document.getElementById("me_bank").value||+document.getElementById("me_saving").value||+document.getElementById("me_liabilities").value))showMsg("Kisi account mein amount likhein.");return}
- const h=headId?headById(headId):null;
- save();closeModal();render();showMsg("Expenses ho gaye — Total "+rs(total)+" accounts se minus ho gaya."+(h?" Head > Monthly Management ke \""+h.name+"\" card par Transfer Amount "+rs(headTransferTotal(h))+" aur Remaining Amount "+rs(headRemaining(h))+" show ho raha hai.":""))}
 function delExpense(id){ensureFields();const e0=S.expenses.find(x=>x.id===id);
  if(e0&&e0.kind==="assetPurchase")return showMsg("Ye asset purchase hai — delete karne se hisaab bigad jayega. Asset Members se delete karein to purchase bhi wapas ho jayegi.");
  if(!askPakka(e0&&e0.kind==="headToAccount"?"Ye transfer delete karein? Amount card ke Available Balance mein wapas aa jayega aur account / Liability bhi pehle jaisa ho jayega.":"Expense delete karein?"))return;
@@ -3241,7 +3360,7 @@ function delExpense(id){ensureFields();const e0=S.expenses.find(x=>x.id===id);
  S.expenses=S.expenses.filter(x=>x.id!==id);save();render()}
 function accOptions(sel,liab){return ["cash","bank","saving"].map(a=>`<option value="${a}" ${a===sel?"selected":""}>${cap(a)} Balance</option>`).join("")+(liab?`<option value="liabilities" ${sel==="liabilities"?"selected":""}>🤝 Liabilities</option>`:"")}
 function liabSelectListHTML(){ensureFields();const list=liabListFor(transferScope,null,transferScope==="monthly"?resolveFinYear():null);
- return `<div id="tLiabList" class="trcardblock" style="display:none"><div class="trlab">Card — sirf ${liabScopeLabel(transferScope)} ki liabilities</div>${list.length?`<div class="trscroll">${list.map((l,i)=>`<label class="liabpick trpick trradiocard"><input type="radio" name="tLiab" value="${l.id}" ${i===0?"checked":""} onchange="updTransferBal()"><span class="lpav">🤝</span><span class="lpinfo"><span class="lpname">${esc(l.lender)}</span><span class="lpmeta"><span><i>Remaining</i> ${rs(liabRemaining(l))}</span></span></span><span class="lpcheck">✓</span></label>`).join("")}</div><div class="trselbal" id="tToCardBal" style="display:none"></div>`:'<div class="empty">Is module mein koi liability card nahi.</div>'}</div>`}
+ return `<div id="tLiabList" class="trcardblock" style="display:none"><div class="trlab">Card — sirf ${liabScopeLabel(transferScope)} ki liabilities</div>${list.length?`<div class="trscroll">${list.map((l,i)=>`<label class="liabpick trpick trradiocard"><input type="radio" name="tLiab" value="${l.id}" ${(typeof modalTrLiab!=="undefined"&&modalTrLiab?l.id===modalTrLiab:i===0)?"checked":""} onchange="modalTrLiab=this.value;updTransferBal()"><span class="lpav">🤝</span><span class="lpinfo"><span class="lpname">${esc(l.lender)}</span><span class="lpmeta"><span><i>Remaining</i> ${rs(liabRemaining(l))}</span></span></span><span class="lpcheck">✓</span></label>`).join("")}</div><div class="trselbal" id="tToCardBal" style="display:none"></div>`:'<div class="empty">Is module mein koi liability card nahi.</div>'}</div>`}
 /* Monthly Management aur All Finance Transfer — Monthly module ki tarah
    Head se linked: Monthly Management module ka Transfer Head > Monthly
    Management ke cards mein, All Finance module ka Transfer Head > All
@@ -3369,24 +3488,90 @@ function mgmtTransferHTML(){ensureFields();
  ${trPendingHTML("mgmt",trPending.mgmt.filter(e=>e.p.scope===(isYear?"yearly":"monthly")&&(isYear||e.p.fy===fy)),false)}
  </div></div>`}
 let transferScope="monthly";
-function transferWindow(){transferScope=monthlyBalances().grand>0?"monthly":"yearly";
+let modalTrPending=[],modalTrFrom="cash",modalTrTo="bank",modalTrAmtVal="",modalTrLiab=null;
+function captureModalTr(){const m=document.getElementById("modal");if(!m)return;
+ const f=m.querySelector("#tFrom"),t=m.querySelector("#tTo"),a=m.querySelector("#tAmt"),
+  sel=m.querySelector('input[name="tLiab"]:checked');
+ if(f)modalTrFrom=f.value;if(t)modalTrTo=t.value;if(a)modalTrAmtVal=a.value;
+ if(sel)modalTrLiab=sel.value}
+function modalTrPendingHTML(){
+ const list=modalTrPending,total=list.reduce((a,e)=>a+e.amount,0);
+ return `<button type="button" class="btn traddbtn" onclick="addModalTrPending()">+ Add Karein — List Mein Shamil Karein</button>
+ ${list.length?`<div class="trpending"><div class="trpendhead"><span>🧾 Add Ki Hui List — ${list.length} ${list.length===1?"entry":"entries"}</span><span>${rs(total)}</span></div>
+ ${list.map((e,i)=>`<div class="trpendrow"><span class="rcptseq">${i+1}</span>
+ <span class="grow"><b>${esc(e.label)}</b><small>${esc(e.sub)}</small></span>
+ <span class="amt">${rs(e.amount)}</span>
+ <button type="button" class="posdel" aria-label="Entry list se hatayein" onclick="delModalTrPending('${e.id}')">🗑</button></div>`).join("")}
+ <div class="trpendtotal"><span>Total — Submit par ye amount transfer hoga</span><span>${rs(total)}</span></div></div>`:""}
+ <button type="button" class="btn gold trbtn" ${list.length?"":"disabled"} onclick="submitModalTrPending()">✓ Submit Karein${list.length?" — "+list.length+" "+(list.length===1?"Transfer":"Transfers")+" • "+rs(total):""}</button>
+ ${list.length?"":'<p class="trpendhint">From aur To account select karke Amount likhein, phir <b>+ Add</b> dabayein — entry yahan list mein aayegi. Aakhir mein <b>✓ Submit</b> se payment submit hogi aur neeche Payment History mein invoice ban jayegi.</p>'}`}
+function modalTrHistoryHTML(){
+ const acct=a=>(METHOD[a]||cap(a||"cash"))+" Account";
+ const rows=[...S.transfers.map(t=>({id:t.id,batchId:t.batchId||"",date:t.date||"",
+   desc:(t.from==="liabilities"?"🤝 Liabilities"+(t.liabName?" ("+t.liabName+")":""):acct(t.from))+" → "+acct(t.to),
+   sub:"Account Transfer • "+fmtDateShort(t.date),amount:+t.amount||0,sign:"⇄",cls:"",
+   method:t.from==="liabilities"?"🤝 Liabilities":METHOD[t.from]})),
+  ...S.expenses.filter(e=>e.liabId&&String(e.headName||"").indexOf("Liability:")===0)
+   .map(e=>({id:e.id,batchId:e.batchId||"",date:e.date||"",
+    desc:acct(e.account)+" → 🤝 "+e.headName+" — qarz wapas",
+    sub:"Qarz Wapas • "+fmtDateShort(e.date),amount:+e.amount||0,sign:"−",cls:"neg",method:METHOD[e.account||"cash"]}))]
+  .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ return payHistoryHTML("modaltr","Transfer — har Submit ki ek invoice, click karke entries dekhein",
+  payHistGroups(rows),
+  "Abhi koi transfer nahi — Amount Add karke Submit karein, invoice yahan neeche ban jayegi.",
+  `<div class="histfoot"><span>⇄ Total Transfer: ${rs(rows.reduce((a,r)=>a+r.amount,0))}</span><span>${rows.length} ${rows.length===1?"transfer":"transfers"}</span></div>`)}
+function transferWindow(keep){
+ if(!keep){transferScope=monthlyBalances().grand>0?"monthly":"yearly";
+  modalTrFrom="cash";modalTrTo="bank";modalTrAmtVal="";modalTrLiab=null}
  const b=transferScope==="yearly"?yearlyBalances():monthlyBalances();
- modal(`<div class="row between"><h3>⇄ Transfer</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
+ modal(`<div class="row between"><h3>⇄ Transfer</h3><button class="btn alt sm" onclick="closeModal();render()">✕ Band</button></div>
  <div class="trblock from"><label for="tFrom">From</label>
- <div class="trselrow"><select id="tFrom" onchange="updTransferBal()">${accOptions("cash")}</select>
- <div class="tramtbox" id="tFromBal"><span>Balance</span><b>${rs(b.cash)}</b></div></div></div>
+ <div class="trselrow"><select id="tFrom" onchange="captureModalTr();updTransferBal()">${accOptions(modalTrFrom)}</select>
+ <div class="tramtbox" id="tFromBal"><span>Balance</span><b>${rs(b[modalTrFrom])}</b></div></div></div>
  <div class="trarrow"><span>↓</span></div>
  <div class="trblock to"><label for="tTo">To</label>
- <div class="trselrow"><select id="tTo" onchange="updTransferBal()">${accOptions("bank",true)}</select>
- <div class="tramtbox" id="tToBal"><span>Balance</span><b>${rs(b.bank)}</b></div></div>
+ <div class="trselrow"><select id="tTo" onchange="captureModalTr();updTransferBal()">${accOptions(modalTrTo,true)}</select>
+ <div class="tramtbox" id="tToBal"><span>Balance</span><b>${rs(modalTrTo==="liabilities"?liabilitiesTotal(transferScope,null,transferScope==="monthly"?resolveFinYear():null):b[modalTrTo])}</b></div></div>
  ${liabSelectListHTML()}</div>
- <div class="tramt"><label for="tAmt">Amount (Rs)</label>
- <input id="tAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0"></div>
- <button class="btn gold trbtn" onclick="doTransfer()">⇄ Transfer Karein</button>
- <h3 style="margin-top:16px">Transfer History</h3>
- ${S.transfers.length?S.transfers.slice().sort((a,b)=>a.date<b.date?1:-1).map(t=>`<div class="listrow">
- <div class="ico">⇄</div><div class="grow"><b>${cap(t.from)} → ${cap(t.to)}</b><div class="small muted">${t.date}</div></div>
- <span class="amt">${rs(t.amount)}</span></div>`).join(""):'<div class="empty">Koi transfer nahi.</div>'}`)}
+ <div class="tramt"><label for="tAmt">Amount Likhein (Rs)</label>
+ <input id="tAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0" value="${esc(modalTrAmtVal)}"></div>
+ ${modalTrPendingHTML()}
+ <div style="margin-top:14px">${modalTrHistoryHTML()}</div>`,
+ ()=>transferWindow(true));
+ updTransferBal()}
+function addModalTrPending(){captureModalTr();ensureFields();
+ const amt=+modalTrAmtVal||0;
+ const toLab=modalTrTo==="liabilities"
+  ?"🤝 Liabilities"+(modalTrLiab&&liabById(modalTrLiab)?" ("+liabById(modalTrLiab).lender+")":"")+" — qarz wapas"
+  :(METHOD[modalTrTo]||cap(modalTrTo))+" Account";
+ const entry={id:uid(),label:(METHOD[modalTrFrom]||cap(modalTrFrom))+" Account → "+toLab,
+  sub:liabScopeLabel(transferScope)+" module",amount:amt,
+  p:{scope:transferScope,fy:resolveFinYear(),dest:"account",from:modalTrFrom,to:modalTrTo,
+   liabId:"",toLiabId:modalTrTo==="liabilities"?(modalTrLiab||""):"",headId:null,cardId:null,amt}};
+ const list=[...modalTrPending,entry],snap=JSON.stringify(S);let fail=null;
+ for(let i=0;i<list.length;i++){const r=execMgmtTransfer({...list[i].p,batchId:""});
+  if(r.err){fail={i,err:r.err};break}}
+ S=JSON.parse(snap);
+ if(fail)return showMsg(fail.i<list.length-1
+  ?"List ki entry "+(fail.i+1)+" ab nahi chal sakti: "+fail.err+" Pehle woh entry list se hatayein — nayi entry Add nahi hui."
+  :fail.err+" Entry Add nahi hui.");
+ modalTrPending.push(entry);modalTrAmtVal="";transferWindow(true);
+ const n=list.length,total=list.reduce((a,e)=>a+e.amount,0);
+ showMsg("Add ho gaya — entry list mein shamil hai ("+n+" "+(n===1?"entry":"entries")+", total "+rs(total)+"). Aur entries Add karein ya neeche ✓ Submit dabayein.")}
+function delModalTrPending(id){captureModalTr();
+ modalTrPending=modalTrPending.filter(e=>e.id!==id);transferWindow(true)}
+function submitModalTrPending(){captureModalTr();
+ const list=modalTrPending;
+ if(!list.length)return showMsg("Pehle + Add se entry list mein shamil karein, phir Submit hoga.");
+ const batchId=uid(),snap=JSON.stringify(S);
+ for(let i=0;i<list.length;i++){const r=execMgmtTransfer({...list[i].p,batchId});
+  if(r.err){S=JSON.parse(snap);
+   return showMsg("Submit nahi hua — list ki entry "+(i+1)+" ("+list[i].label+" • "+rs(list[i].amount)+") mein masla hai: "+r.err+" Koi bhi amount transfer nahi hua, list waisi ki waisi hai.")}}
+ const total=list.reduce((a,e)=>a+e.amount,0),n=list.length;
+ modalTrPending=[];modalTrAmtVal="";
+ payHistOpen["modaltr|"+batchId]=true;payHistOpen["savings|"+batchId]=true;payHistOpen["mgmt|"+batchId]=true;
+ save();render();transferWindow(true);
+ showMsg("✓ Submit ho gaya — "+n+" "+(n===1?"transfer":"transfers")+", total "+rs(total)+". Neeche Payment History mein is Submit ki invoice ban gayi hai, click karke saari entries dekhein.")}
 function updTransferBal(){ensureFields();const b=mod==="yearly"?yearlyBalances():mod==="finance"?monthlyYearSnapshot(resolveFinYear()):(transferScope==="yearly"?yearlyBalances():monthlyYearSnapshot(resolveFinYear()));
  const modalEl=document.getElementById("modal"),inModal=!!(modalEl&&modalEl.querySelector("#tFrom")),
   root=inModal?modalEl:document,q=id=>root.querySelector("#"+id);
@@ -3531,19 +3716,6 @@ function execMgmtTransfer(p){ensureFields();
  S.transfers.push({id:uid(),from,to,amount:amt,date:trDate,scope,poolYear:scope==="yearly"?(latestClosedYear()||new Date().getFullYear()):null,batchId:p.batchId||""});
  const nb=poolBal();
  return{msg:"Transfer ho gaya — "+rs(amt)+" "+cap(from)+" Account se "+cap(to)+" Account mein chala gaya. "+cap(from)+" Balance ab "+rs(nb[from])+" aur "+cap(to)+" Balance "+rs(nb[to])+" hai."}}
-/* Savings/Dashboard wala chhota Transfer modal — dropdown wala,
-   hisaab wohi execMgmtTransfer wala hai. */
-function doTransfer(){ensureFields();const modalEl=document.getElementById("modal");
- if(!modalEl||!modalEl.querySelector("#tFrom"))return;
- const from=modalEl.querySelector("#tFrom").value,to=modalEl.querySelector("#tTo").value,
-  amt=+modalEl.querySelector("#tAmt").value||0,
-  sel=modalEl.querySelector('input[name="tLiab"]:checked');
- const r=execMgmtTransfer({scope:transferScope,fy:resolveFinYear(),dest:"account",from,to,
-  liabId:"",toLiabId:sel?sel.value:"",headId:null,cardId:null,amt,batchId:""});
- if(r.err)return showMsg(r.err);
- save();closeModal();render();
- if(from==="liabilities"||to==="liabilities")showMsg(r.msg)}
-
 function savingWindow(){const b=balances();
  modal(`<div class="row between"><h3>🐷 Saving</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <div class="stats"><div class="stat navy"><div class="l">Saving Balance</div><div class="v">${rs(b.saving)}</div></div>
@@ -3553,27 +3725,25 @@ function savingWindow(){const b=balances();
 
 function allTxHTML(){
  const tx=[
-  ...S.payments.map(p=>({month:p.month,date:p.date||p.month+"-01",dir:"in",icon:"💰",title:"Income — "+payName(p),sub:"Income payment",amount:p.amount})),
+  ...S.payments.map(p=>({id:p.id,batchId:p.batchId||"",date:p.date||p.month+"-01",dir:"in",icon:"💰",title:"Income — "+payName(p),sub:"Income payment • "+mName(p.month),amount:+p.amount||0,method:METHOD[p.method||"cash"]})),
   ...S.expenses.map(e=>e.kind==="headToAccount"
-   ?{month:e.date.slice(0,7),date:e.date,dir:"tr",icon:"⇄",title:"Transfer — "+e.headName+" Card",sub:e.note||"",amount:+e.transferAmount||Math.abs(+e.amount||0)}
-   :{month:e.date.slice(0,7),date:e.date,dir:"out",icon:"🧾",title:"Expense — "+e.headName,sub:(e.note?e.note+" • ":"")+(e.liabBorrow?"Liabilities":cap(e.account||"cash")),amount:e.amount}),
-  ...S.purchases.map(p=>({month:p.month,date:p.date||p.month+"-01",dir:"out",icon:"🛒",title:"Purchasing",sub:p.items.map(i=>i.name+" × "+i.qty).join(", "),amount:p.items.reduce((a,i)=>a+i.price*i.qty,0)})),
-  ...S.transfers.map(t=>({month:t.date.slice(0,7),date:t.date,dir:"tr",icon:"⇄",title:"Transfer",sub:cap(t.from)+" → "+cap(t.to),amount:t.amount})),
-  ...S.liabilities.filter(l=>l.borrowRecorded).map(l=>({month:(l.borrowDate||today()).slice(0,7),date:l.borrowDate||today(),dir:"in",icon:"🤝",title:"Liability li — "+l.lender,sub:"Qarz Liability Account mein jama hua",amount:Math.max(0,(+l.amount||0)-(l.borrowTranches||[]).filter(t=>!t.fromAvail).reduce((a,t)=>a+(+t.amount||0),0))}))
- ,...S.liabilities.flatMap(l=>(l.borrowTranches||[]).map(t=>({month:(t.date||today()).slice(0,7),date:t.date||today(),dir:"in",icon:"🤝",title:"Liability li — "+l.lender,sub:t.toAccount?"Liability Account se "+cap(t.toAccount)+" Account mein transfer":"Liability Account se card mein transfer",amount:+t.amount||0})))
- ].sort((a,b)=>a.date<b.date?1:-1);
- const months=[...new Set(tx.map(t=>t.month))].sort().reverse();
- return `${months.length?months.map(mid=>{const list=tx.filter(t=>t.month===mid);
-  const tin=list.filter(t=>t.dir==="in").reduce((a,t)=>a+t.amount,0);
-  const tout=list.filter(t=>t.dir==="out").reduce((a,t)=>a+t.amount,0);
-  return `<h3 style="margin-top:16px">${mName(mid)}</h3>
-  <div class="stats"><div class="stat"><div class="l">Paise Aaye (In)</div><div class="v">${rs(tin)}</div></div>
-  <div class="stat"><div class="l">Paise Gaye (Out)</div><div class="v">${rs(tout)}</div></div></div>
-  ${list.map(t=>`<div class="listrow"><div class="ico">${t.icon}</div>
-   <div class="grow"><b>${esc(t.title)}</b><div class="small muted">${esc(t.sub)} • ${t.date}</div></div>
-   <span class="amt ${t.dir==="out"?"neg":""}">${t.dir==="in"?"+ ":t.dir==="out"?"− ":""}${rs(t.amount)}</span></div>`).join("")}`}).join("")
- :'<div class="empty">Abhi koi transaction nahi.</div>'}`}
-function allTransactionsWindow(){modal(`<div class="row between"><h3>📋 All Transactions</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>`+allTxHTML())}
+   ?{id:e.id,batchId:e.batchId||"",date:e.date,dir:"tr",icon:"⇄",title:"Transfer — "+e.headName+" Card",sub:e.note||"",amount:+e.transferAmount||Math.abs(+e.amount||0),method:"🏷️ "+e.headName+" Card"}
+   :{id:e.id,batchId:e.batchId||"",date:e.date,dir:"out",icon:"🧾",title:"Expense — "+e.headName,sub:(e.note?e.note+" • ":"")+(e.liabBorrow?"Liabilities":cap(e.account||"cash")),amount:+e.amount||0,method:e.liabBorrow?"🤝 Liabilities":METHOD[e.account||"cash"]}),
+  ...S.purchases.flatMap(p=>p.items.map((i,x)=>({id:p.id+"-"+x,batchId:p.id,date:p.date||p.month+"-01",dir:"out",icon:"🛒",title:"Purchasing — "+i.name,sub:(i.catName?i.catName+" • ":"")+i.qty+" "+i.unit+" × "+rs(i.price),amount:i.price*i.qty,method:"🛒 Purchasing"}))),
+  ...S.transfers.map(t=>({id:t.id,batchId:t.batchId||"",date:t.date,dir:"tr",icon:"⇄",title:"Transfer — "+cap(t.from)+" → "+cap(t.to),sub:"Account Transfer",amount:+t.amount||0,method:METHOD[t.from]||"⇄ Transfer"})),
+  ...S.liabilities.filter(l=>l.borrowRecorded).map(l=>({id:"borrow-"+l.id,batchId:"",date:l.borrowDate||today(),dir:"in",icon:"🤝",title:"Liability li — "+l.lender,sub:"Qarz Liability Account mein jama hua",amount:Math.max(0,(+l.amount||0)-(l.borrowTranches||[]).filter(t=>!t.fromAvail).reduce((a,t)=>a+(+t.amount||0),0)),method:"🤝 Liabilities"}))
+ ].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ const tin=tx.filter(t=>t.dir==="in").reduce((a,t)=>a+t.amount,0);
+ const tout=tx.filter(t=>t.dir==="out").reduce((a,t)=>a+t.amount,0);
+ const rows=tx.map(t=>({id:t.id,batchId:t.batchId,date:t.date,
+  desc:t.icon+" "+t.title,sub:(t.sub?t.sub+" • ":"")+fmtDateShort(t.date),
+  amount:t.amount,sign:t.dir==="in"?"+":t.dir==="out"?"−":"⇄",
+  cls:t.dir==="in"?"pos":t.dir==="out"?"neg":"",method:t.method}));
+ return payHistoryHTML("alltx","All Transactions — har Submit ki ek invoice, click karke entries dekhein",
+  payHistGroups(rows),"Abhi koi transaction nahi.",
+  `<div class="histfoot"><span>⬇ Paise Aaye (In): ${rs(tin)}</span><span>⬆ Paise Gaye (Out): ${rs(tout)}</span></div>`)}
+function allTransactionsWindow(){modal(`<div class="row between"><h3>📋 All Transactions</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>`+allTxHTML(),
+ ()=>allTransactionsWindow())}
 
 
 /* ---------- DASHBOARD ---------- */
@@ -4086,7 +4256,7 @@ function submitHeadExpenses(){const h=headById(selHead);if(!h)return;
  hexpCart.forEach(i=>h.headExpenses.push({id:uid(),invoiceId,invoiceDate:invDate,
   subheadId:h.subheads[0].id,subheadName:i.name,catName:i.catName,productId:i.productId,
   icon:i.icon,unitName:i.unit,unitPrice:i.price,qty:i.qty,amount:i.price*i.qty,date:i.date}));
- hexpCart=[];openHeadInv=invoiceId;save();render();
+ hexpCart=[];openHeadInv=invoiceId;payHistOpen["headexp|"+invoiceId]=true;save();render();
  showMsg("Invoice ban gayi — total "+rs(total)+" hai. Neeche Expenses History mein invoice show ho rahi hai, click karke andar ke products show/hide kar sakte hain. Card par Remaining Amount "+rs(headRemaining(h))+" hai.")}
 
 function headInvoices(h){const groups=new Map();
@@ -4099,42 +4269,38 @@ function delHeadInvoice(invId){const h=headById(selHead);if(!h)return;
  if(!askPakka("Ye invoice delete karein? Is ke products ke expenses card se hat jayenge aur amount Remaining mein wapas aa jayega."))return;
  h.headExpenses=h.headExpenses.filter(x=>(x.invoiceId||x.id)!==invId);
  if(openHeadInv===invId)openHeadInv=null;save();render()}
-function headExpensesHistoryHTML(h){const invs=headInvoices(h).slice().reverse();
- if(!invs.length)return `<div class="card"><h3>🧾 Expenses History</h3>
- <div class="empty">Abhi koi expense nahi — Expenses mein product select karke Add aur Submit karein, yahan Invoice ban jayegi.</div></div>`;
- return `<div class="card"><h3>🧾 Expenses History</h3>
- ${invs.map(inv=>`<div class="listrow" style="cursor:pointer" onclick="openHeadInv=openHeadInv==='${inv.id}'?null:'${inv.id}';render()">
- <div class="ico">🧾</div>
- <div class="grow"><b>Invoice ${inv.no}</b> <span class="small muted">📅 ${esc(inv.date)}</span>
- <div class="small muted">${inv.items.length} product${inv.items.length===1?"":"s"} — click karke ${openHeadInv===inv.id?"hide":"show"} karein</div></div>
- <span class="amt">Total ${rs(inv.total)}</span><span>${openHeadInv===inv.id?"▴":"▾"}</span></div>
- ${openHeadInv===inv.id?inv.items.map((x,ii)=>`<div class="listrow" style="margin-left:12px"><div class="ico">${esc(x.icon||"🧾")}</div>
- <div class="grow"><b>${ii+1}. ${esc(x.subheadName)}</b><div class="small muted">${x.catName?esc(x.catName)+" • ":""}${esc(x.qty??"")} ${esc(x.unitName||"")} × ${rs(x.unitPrice||0)}${x.date?" • "+esc(x.date):""}</div></div>
- <span class="amt">${rs(x.amount)}</span>
- <button class="btn alt sm" aria-label="Product edit" onclick="editHeadEntry('expenses','${x.id}')">✏️</button>
- <button class="btn danger sm" aria-label="Product delete" onclick="delHeadEntry('expenses','${x.id}')">🗑</button></div>`).join("")+
- `<div class="totalbar"><span>${inv.items.length} products</span><span>Total ${rs(inv.total)}</span></div>
- <button class="btn danger sm" style="width:100%;margin-bottom:10px" onclick="delHeadInvoice('${inv.id}')">🗑 Invoice Delete — Amount Wapas</button>`:""}`).join("")}
- <div class="totalbar"><span>Total Expenses (${invs.length} invoice${invs.length===1?"":"s"})</span><span>${rs(invs.reduce((a,g)=>a+g.total,0))}</span></div></div>`}
+function headExpensesHistoryHTML(h){
+ const invs=headInvoices(h);
+ const rows=invs.flatMap(inv=>inv.items.map(x=>({id:x.id,batchId:inv.id,date:inv.date||x.date||"",
+   desc:(x.icon||"🧾")+" "+x.subheadName,
+   sub:(x.catName?x.catName+" • ":"")+(x.qty??"")+" "+(x.unitName||"")+" × "+rs(x.unitPrice||0)+" • "+fmtDateShort(x.date||inv.date),
+   amount:+x.amount||0,sign:"−",cls:"neg",method:"🧾 Expenses",
+   del:`<button aria-label="Product edit" onclick="editHeadEntry('expenses','${x.id}')">✏️</button><button aria-label="Product delete" onclick="delHeadEntry('expenses','${x.id}')">🗑</button>`})));
+ const groups=payHistGroups(rows);
+ groups.forEach(g=>{g.extra=`<button class="btn danger sm" style="width:100%;margin-top:8px" onclick="delHeadInvoice('${g.key}')">🗑 Invoice Delete — Amount Wapas</button>`});
+ return payHistoryHTML("headexp",
+  "Expenses History — "+esc(h.name)+" Card • har Submit ki ek invoice • "+groups.length+" "+(groups.length===1?"invoice":"invoices"),
+  groups,
+  "Abhi koi expense nahi — Expenses mein product select karke Add aur Submit karein, yahan Invoice ban jayegi.",
+  `<div class="histfoot"><span>🧾 Total Expenses: ${rs(rows.reduce((a,r)=>a+r.amount,0))}</span><span>${invs.length} ${invs.length===1?"invoice":"invoices"}</span></div>`)}
 function headExpensesBody(h){posClampDate(hexpRow(),h.monthId);
  const banner=`<div class="cardlimit" style="margin-bottom:10px">🪪 <b>${esc(h.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(h))}</b> • Expenses <b>${rs(headExpensesTotal(h))}</b> • Remaining <b>${rs(headRemaining(h))}</b><br>Is card mein sirf Remaining tak expenses honge. Is se zyada submit karne par error aayega.</div>`;
  return posFormHTML("hexp",{title:"🧾 Add Expenses — "+h.name,banner:banner,listTitle:"Expenses Report List",submitLabel:"Submit — Invoice Banayein"})+headExpensesHistoryHTML(h)}
 
 function headHistoryHTML(h,kind){const isEst=kind==="estimate";
  const list=(isEst?h.estimates:h.headExpenses).slice();
- const title=isEst?"🧮 Estimate History — Report":"🧾 Expenses History — Report";
- if(!list.length)return `<div class="card"><h3>${title}</h3>
- <div class="empty">Abhi koi ${isEst?"estimate":"expense"} nahi.</div></div>`;
- const total=list.reduce((a,x)=>a+(+x.amount||0),0);
- const head=`<tr><th>No.</th><th>Category</th><th>Product</th><th>Unit</th><th class="amt2">Unit Price</th><th>Quantity</th><th>Date</th><th class="amt2">Total</th><th></th></tr>`;
- const acts=x=>`<button class="btn alt sm" onclick="editHeadEntry('${kind}','${x.id}')">✏️</button>
- <button class="btn danger sm" onclick="delHeadEntry('${kind}','${x.id}')">🗑</button>`;
- const body=list.map((x,i)=>`<tr><td class="num">${i+1}</td><td>${esc(x.catName||"—")}</td><td><b>${esc(x.icon||"")} ${esc(x.subheadName)}</b></td><td>${esc(x.unitName||"—")}</td>
- <td class="amt2">${x.unitPrice?rs(x.unitPrice):"—"}</td><td>${esc(x.qty??"—")}</td><td>${esc(x.date)}</td>
- <td class="amt2">${rs(x.amount)}</td><td>${acts(x)}</td></tr>`).join("");
- return `<div class="card"><h3>${title}</h3><div class="repscroll"><table class="headreptable">${head}${body}
- <tr class="total"><td colspan="7">Grand Total</td><td class="amt2">${rs(total)}</td><td></td></tr>
- </table></div></div>`}
+ const rows=list.map(x=>({id:x.id,batchId:x.invoiceId||"",date:x.date||"",
+   desc:(x.icon||(isEst?"🧮":"🧾"))+" "+x.subheadName,
+   sub:(x.catName?x.catName+" • ":"")+(x.qty!=null?x.qty+" "+(x.unitName||"")+" × "+rs(x.unitPrice||0)+" • ":"")+fmtDateShort(x.date),
+   amount:+x.amount||0,sign:isEst?"":"−",cls:isEst?"":"neg",
+   method:isEst?"🧮 Estimate":"🧾 Expenses",
+   del:`<button aria-label="Entry edit" onclick="editHeadEntry('${kind}','${x.id}')">✏️</button><button aria-label="Entry delete" onclick="delHeadEntry('${kind}','${x.id}')">🗑</button>`}));
+ const groups=payHistGroups(rows);
+ return payHistoryHTML(isEst?"headest":"headexp",
+  (isEst?"Estimate History":"Expenses History")+" — "+esc(h.name)+" Card • har Submit ki ek invoice • "+groups.length+" "+(groups.length===1?"invoice":"invoices"),
+  groups,
+  "Abhi koi "+(isEst?"estimate":"expense")+" nahi — product select karke Add aur Submit karein, invoice yahan ban jayegi.",
+  `<div class="histfoot"><span>${isEst?"🧮 Grand Total Estimate":"🧾 Total Expenses"}: ${rs(rows.reduce((a,r)=>a+r.amount,0))}</span><span>${list.length} ${list.length===1?"entry":"entries"}</span></div>`)}
 function editHeadEntry(kind,id){const h=headById(selHead);if(!h)return;
  const list=kind==="estimate"?h.estimates:h.headExpenses,x=list.find(y=>y.id===id);if(!x)return;
  const fields=(x.unitName||x.unitPrice)
@@ -4258,23 +4424,32 @@ function renderMonthlyExpenses(){ensureFields();
 
 /* ---------- SAVINGS ---------- */
 function renderSavings(){const b=balances();
- const list=[...S.transfers.filter(t=>t.from==="saving"||t.to==="saving"),
+ const rows=[...S.transfers.filter(t=>t.from==="saving"||t.to==="saving")
+   .map(t=>({id:t.id,batchId:t.batchId||"",date:t.date||"",
+    desc:(t.from==="liabilities"?"🤝 Liabilities"+(t.liabName?" ("+t.liabName+")":""):(METHOD[t.from]||cap(t.from))+" Account")+" → "+(METHOD[t.to]||cap(t.to))+" Account",
+    sub:"Account Transfer • "+fmtDateShort(t.date),amount:+t.amount||0,
+    sign:t.to==="saving"?"+":"−",cls:t.to==="saving"?"pos":"neg",method:METHOD[t.from]||"⇄ Transfer",
+    del:`<button aria-label="Transfer delete" onclick="delTransfer('${t.id}')">🗑</button>`})),
   ...S.expenses.filter(e=>e.kind==="headToAccount"&&e.toAccount==="saving")
-   .map(e=>({id:e.id,date:e.date,from:e.headName+" Card",to:"saving",amount:+e.transferAmount||Math.abs(+e.amount||0)}))]
-  .sort((a,b)=>a.date<b.date?1:-1);
+   .map(e=>({id:e.id,batchId:e.batchId||"",date:e.date||"",
+    desc:"🏷️ "+e.headName+" Card → 🐷 Saving Account",
+    sub:"Transfer In • "+fmtDateShort(e.date),amount:+e.transferAmount||Math.abs(+e.amount||0),
+    sign:"+",cls:"pos",method:"🏷️ "+e.headName+" Card",
+    del:`<button aria-label="Transfer delete" onclick="delExpense('${e.id}')">🗑</button>`}))]
+  .sort((a,b2)=>a.date<b2.date?-1:a.date>b2.date?1:0);
+ const inTot=rows.filter(r=>r.sign==="+").reduce((a,r)=>a+r.amount,0);
+ const outTot=rows.filter(r=>r.sign==="−").reduce((a,r)=>a+r.amount,0);
  $("#app").innerHTML=head("Savings")+`
  <div class="stats"><div class="stat navy"><div class="l">🐷 Saving Balance</div><div class="v">${rs(b.saving)}</div></div>
  <div class="stat"><div class="l">Grand Total</div><div class="v">${rs(b.cash+b.bank+b.saving+liabilitiesTotal())}</div><div class="small muted">Cash + Bank + Saving + Liabilities</div></div></div>
  <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="transferWindow()">⇄ Transfer (Cash / Bank / Saving)</button>
- <div class="card"><h3>Savings History</h3>
- ${list.length?list.map(t=>`<div class="listrow"><div class="ico">⇄</div>
- <div class="grow"><b>${cap(t.from)} → ${cap(t.to)}</b><div class="small muted">${t.date}</div></div>
- <span class="amt ${t.to==="saving"?"pos":"neg"}">${t.to==="saving"?"+ ":"− "}${rs(t.amount)}</span></div>`).join("")
- :'<div class="empty">Abhi saving transfer nahi.</div>'}</div>`+navHTML()}
+ ${payHistoryHTML("savings","Savings History — har Submit ki ek invoice, click karke entries dekhein",
+  payHistGroups(rows),
+  "Abhi saving transfer nahi — Transfer mein Amount Add karke Submit karein, invoice yahan ban jayegi.",
+  `<div class="histfoot"><span>⬇ Saving In: ${rs(inTot)}</span><span>⬆ Saving Out: ${rs(outTot)}</span></div>`)}`+navHTML()}
 
 /* ---------- HISTORY & AUDIT ---------- */
-function renderHistory(){$("#app").innerHTML=head("History & Audit")+`
- <div class="card"><h3>📋 All Transactions</h3>${allTxHTML()}</div>`+navHTML()}
+function renderHistory(){$("#app").innerHTML=head("History & Audit")+allTxHTML()+navHTML()}
 
 /* ---------- SETTINGS & BACKUP ---------- */
 let adminPhotoData=null;
@@ -4370,4 +4545,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 08:04 PKT -->
+<!-- Household Financial Admin update 2026-12-31 08:16 PKT -->
