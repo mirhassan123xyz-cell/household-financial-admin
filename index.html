@@ -3,21 +3,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial Check</title>
 <meta name="color-scheme" content="light">
-<!-- Build 202612311259 — complete updates: Extra module mein Balance
-     Overview nahi, sirf cards; Extra card Monthly card jaisa,
-     Grand Total ki jagah Available Amount; card khulne par poora
-     card header mein, neeche Total Income / Total Transfer /
-     Remaining Balance, Income | Transfer, Payment History, aakhir
-     mein Update phir Close. Head > Extra card baqi Head cards
-     jaisa; Estimate ke neeche Income Estimate aur Expenses
-     Estimate do button, aur card ke upar Estimated Amount ki jagah
-     Income Estimate aur Expenses Estimate do column.
+<!-- Build 202612311314 — Extra ke andar do card: Responsibility aur
+     Extra Expenses. Yehi do card Extra module mein bhi hain aur
+     Head > Extra mein bhi, dono linked hain — ek jagah banaya
+     card doosri jagah auto show hota hai. Dono cardon ke andar
+     card waisay hi Create hota hai jaisay is time Extra ke andar
+     hota hai, aur kholne par waisa hi nazar aata hai (Extra
+     module mein Income | Transfer, Head > Extra mein Estimate |
+     Expenses | Transfer). Purane Extra cards Extra Expenses ke
+     andar aa gaye hain, koi amount/data change nahi hua; card
+     Update/Edit se Responsibility mein bhi le ja sakte hain.
      No-cache is liye hai ke website par purana cached page na
      rukay — har live update naye ?v= link ke saath diya jaye. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build-version" content="202612311259">
+<meta name="build-version" content="202612311314">
 <link rel="icon" href="data:,">
 <style>
 :root{--navy:#081a38;--navy2:#12305f;--gold:#c9a24b;--gold2:#f0d48a;--bg:#f4f6fb;--card:#fff;--ink:#12203c;--mute:#6b7690;--line:#e6eaf2;--green:#15965c;--red:#c0392b}
@@ -952,6 +953,7 @@ const save=()=>{if(typeof role!=="undefined"&&role==="user")return false;
  return ok};
 let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,extraTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null,monTrMode="head",monTrTo="bank",headTrTo="cash",headTrLiab=null,headTrAmtVal="",headTrSource=null,parentTransferOpen=false;
 let selExtraCard=null,extraStrip=null,extraFormOpen=false,extraIncEntries=[],extraIncMethod="cash",extraIncSource="members",extraIncMember=null,extraIncAsset=null,extraIncAmtVal="",extraIncDateVal="";
+let selExtraCat=null,headExtraCat=null,pendingExtraCat=null;
 let estSubTab="income",incEstDraft=null; /* Head > Extra: Estimate ke do hisse */
 const userById=id=>S.users.find(u=>u.id===id);
 const monthObj=id=>S.months.find(m=>m.id===id);
@@ -991,7 +993,7 @@ function ensureFields(){if(!Array.isArray(S.monthlyClosings))S.monthlyClosings=[
   if(!l.mgmtYear)l.mgmtYear=+(l.monthId||l.borrowDate||today()).slice(0,4)});if(!Array.isArray(S.heads))S.heads=[];if(!Array.isArray(S.notifications))S.notifications=[];if(!S.adminProfile||typeof S.adminProfile!=="object")S.adminProfile={name:"Admin",photo:""};if(!S.adminProfile.name)S.adminProfile.name="Admin";if(!Array.isArray(S.expenses))S.expenses=[];if(!Array.isArray(S.units))S.units=["Kg","Litre","Piece","Dozen","Day","Bag"].map(n=>({id:uid(),name:n}));
  if(!S.headScopeV2){const hm={manage:"monthly",monthly:"yearly",yearly:"allfinance",extra:"extra"};
   S.heads.forEach(h=>{h.scope=hm[h.scope]||"yearly";(h.transfers||[]).forEach(t=>{if(hm[t.source])t.source=hm[t.source]})});S.headScopeV2=true}
- S.heads.forEach(h=>{if(!["monthly","yearly","allfinance","extra"].includes(h.scope)){const src=(h.transfers||[]).map(t=>t.source);h.scope=src.includes("extra")?"extra":src.includes("allfinance")?"allfinance":src.includes("monthly")&&!src.includes("yearly")?"monthly":"yearly"}if(!h.icon)h.icon="🏷️";if(!h.date)h.date=today();if(!Array.isArray(h.subheads))h.subheads=[];if(!Array.isArray(h.estimates))h.estimates=[];if(!Array.isArray(h.incomeEstimates))h.incomeEstimates=[];if(!Array.isArray(h.headExpenses))h.headExpenses=[];if(!Array.isArray(h.transfers))h.transfers=[]});
+ S.heads.forEach(h=>{if(!["monthly","yearly","allfinance","extra"].includes(h.scope)){const src=(h.transfers||[]).map(t=>t.source);h.scope=src.includes("extra")?"extra":src.includes("allfinance")?"allfinance":src.includes("monthly")&&!src.includes("yearly")?"monthly":"yearly"}if(!h.icon)h.icon="🏷️";if(!h.date)h.date=today();if(!Array.isArray(h.subheads))h.subheads=[];if(!Array.isArray(h.estimates))h.estimates=[];if(!Array.isArray(h.incomeEstimates))h.incomeEstimates=[];if(!Array.isArray(h.headExpenses))h.headExpenses=[];if(!Array.isArray(h.transfers))h.transfers=[];if(h.scope==="extra"&&h.extraCat!=="responsibility")h.extraCat="extraexpenses"});
  if(!Array.isArray(S.months))S.months=[];if(!Array.isArray(S.extraIncomes))S.extraIncomes=[];
  /* Extra module naya hai: purane members ki saved access list mein
     "extra" nahi hota, is liye Modules menu mein Extra chhup jata tha.
@@ -1015,11 +1017,27 @@ const headScopeLabel=x=>(HEAD_SCOPES.find(a=>a[0]===x)||HEAD_SCOPES[0])[1];
 const headsForScope=x=>{ensureFields();return S.heads.filter(h=>h.scope===x)};
 const monthCardsOf=mid=>headsForScope("monthly").filter(h=>h.monthId===mid&&!h.parentId);
 const childCardsOf=id=>headsForScope("monthly").filter(h=>h.parentId===id);
+/* Extra ke andar do card hain: Responsibility aur Extra Expenses.
+   Yehi do card Extra module mein bhi hain aur Head > Extra mein
+   bhi — dono jagah ek hi list hai (S.heads scope "extra", har
+   card par extraCat), is liye ek jagah banaya card doosri jagah
+   auto show hota hai aur hisaab ek hi rehta hai, double nahi
+   hota. Purane Extra cards (jin par extraCat nahi tha) Extra
+   Expenses ke andar aa jate hain — amount/data bilkul waisa
+   rehta hai. Category card Parent ki tarah sirf andar wale
+   cards ki collective information aur Combine History dikhata
+   hai; Estimate/Expenses/Transfer/Income sirf andar wale card
+   mein hote hain, jaisay is time Extra card mein hote hain. */
+const EXTRA_CATS=[["responsibility","Responsibility","🤝"],["extraexpenses","Extra Expenses","✨"]];
+const extraCatLabel=x=>(EXTRA_CATS.find(a=>a[0]===x)||EXTRA_CATS[1])[1];
+const extraCatIcon=x=>(EXTRA_CATS.find(a=>a[0]===x)||EXTRA_CATS[1])[2];
+const extraCatOf=h=>h&&h.extraCat==="responsibility"?"responsibility":"extraexpenses";
+const extraCardsOf=cat=>headsForScope("extra").filter(h=>extraCatOf(h)===cat);
 function selectHeadMonth(mid){selMonth=mid;purMonth=mid;histInv=null;render()}
-function openHeadScope(x){headScope=x;selHead=null;render()}
+function openHeadScope(x){headScope=x;selHead=null;headExtraCat=null;render()}
 function goHeadScope(x){if(role==="user"&&!currentAccess().includes("expenses"))return showMsg("Head module ki access Admin ne nahi di.");
- mod="expenses";headScope=x;selHead=null;toggleDrawer(false);navTop=true;render()}
-function backToHeadScopes(){headScope=null;selHead=null;render()}
+ mod="expenses";headScope=x;selHead=null;headExtraCat=null;toggleDrawer(false);navTop=true;render()}
+function backToHeadScopes(){headScope=null;selHead=null;headExtraCat=null;render()}
 const assetById=id=>(S.assets||[]).find(a=>a.id===id);
 const liabById=id=>(S.liabilities||[]).find(a=>a.id===id);
 const liabPaid=l=>(l.payments||[]).reduce((a,x)=>a+x.amount,0);
@@ -1329,8 +1347,8 @@ function goMod(m){const need=m==="purchasing"||m==="income"?"manage":m;
  if(role==="user"&&!currentAccess().includes(need)&&!(m==="inventory"&&currentAccess().includes("manage"))){showMsg("Is module ki access Admin ne nahi di.");return}
  if(m==="purchasing"){manageTab="purchasing";m="manage"}else if(m==="income"){manageTab="income";m="manage"}
  else if(m==="manage"){manageTab="income";monOpen=null;monStrip=null;monFormOpen=false}
- if(m==="expenses"){headScope=null;selHead=null}
- if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;if(m==="extra"){extraTrOpen=false;selExtraCard=null;extraStrip=null;extraFormOpen=false}mod=m;toggleDrawer(false);navTop=true;render()}
+ if(m==="expenses"){headScope=null;selHead=null;headExtraCat=null}
+ if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;if(m==="extra"){extraTrOpen=false;selExtraCard=null;selExtraCat=null;extraStrip=null;extraFormOpen=false}mod=m;toggleDrawer(false);navTop=true;render()}
 function toggleDrawer(open){const d=document.getElementById("drawerWrap");if(d)d.classList.toggle("open",!!open)}
 function drawerHTML(){return `<div class="drawerwrap" id="drawerWrap" onclick="if(event.target===this)toggleDrawer(false)"><aside class="drawer">
 <div class="row between"><h3>Household Finance</h3><button class="btn alt sm" onclick="toggleDrawer(false)">✕</button></div>
@@ -1351,7 +1369,7 @@ else if(!zeroMigration){save()}
 function logout(){role="admin";view="admin";mod="dashboard";loginUser=null;closeModal();render()}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
  const denyText=/add|create|edit|delete|submit|save|transfer|print|share|export|import|close month|december close|purchase|zero karein|password change|band|🗑|✏️|⊕|\+|✓ submit/i;
- const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|openExtraCard\(|backToExtraCards\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|liabScopeTab=|finYear=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|headTabSet|headPanelToggle|estSubSet|parentTransferOpen|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|togglePayHist|toggleHistShow|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
+ const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|openExtraCard\(|backToExtraCards\(|openExtraCat\(|backToExtraCats\(|openHeadExtraCat\(|backToHeadExtraCats\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|liabScopeTab=|finYear=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|headTabSet|headPanelToggle|estSubSet|parentTransferOpen|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|togglePayHist|toggleHistShow|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
  root.querySelectorAll("button,input,select,textarea,a,label").forEach(el=>{
   const oc=el.getAttribute("onclick")||"",txt=(el.textContent||"").trim();
   if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){
@@ -3454,9 +3472,13 @@ function extraTrPreselect(h){ensureFields();
  mgmtTrCard=(h.subheads||[]).length
   ?((h.subheads||[]).some(sh=>sh.id===mgmtTrCard)?mgmtTrCard:null):"__head"}
 function openExtraCard(id){const h=headById(id);if(!h||h.scope!=="extra")return;
- mod="extra";selExtraCard=id;extraStrip=null;extraFormOpen=false;extraIncEntries=[];
+ mod="extra";selExtraCard=id;selExtraCat=extraCatOf(h);extraStrip=null;extraFormOpen=false;extraIncEntries=[];
  extraTrPreselect(h);toggleDrawer(false);navTop=true;render()}
 function backToExtraCards(){selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];navTop=true;render()}
+function openExtraCat(cat){selExtraCat=cat;selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];navTop=true;render()}
+function backToExtraCats(){selExtraCat=null;selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];navTop=true;render()}
+function openHeadExtraCat(cat){headExtraCat=cat;selHead=null;navTop=true;render()}
+function backToHeadExtraCats(){headExtraCat=null;selHead=null;navTop=true;render()}
 function captureExtraInc(){const a=document.getElementById("exIncAmt"),d=document.getElementById("exIncDate");
  if(a)extraIncAmtVal=a.value;if(d&&d.value)extraIncDateVal=d.value}
 function extraStripSet(x){captureExtraInc();captureMgmtTr();
@@ -3600,6 +3622,7 @@ function updateExtraCard(id){const h=headById(id);if(!h||h.scope!=="extra")retur
  modal(`<div class="row between"><h3>✏️ Update Card — ${esc(h.name)}</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <div class="field"><label>Card Name</label><input id="updExtraName" value="${esc(h.name)}" placeholder="Card ka naam likhein"></div>
  <div class="field"><label>Date</label><input id="updExtraDate" type="date" value="${esc(h.date||today())}"></div>
+ <div class="field"><label>Card Kis Mein Hai</label><select id="updExtraCat">${EXTRA_CATS.map(a=>`<option value="${a[0]}" ${extraCatOf(h)===a[0]?"selected":""}>${a[2]} ${a[1]}</option>`).join("")}</select></div>
  <label>Icon Select Karein</label><div class="iconpick" style="margin-bottom:14px">${["✨",...HEAD_ICONS].map(i=>`<button type="button" class="${i===pickIcon?"sel":""}" onclick="setIcon('${i}')">${i}</button>`).join("")}</div>
  <button class="btn gold" style="width:100%" onclick="saveExtraCardUpdate('${h.id}')">✓ Update</button>`)}
 function saveExtraCardUpdate(id){const h=headById(id);if(!h||h.scope!=="extra")return;
@@ -3607,6 +3630,7 @@ function saveExtraCardUpdate(id){const h=headById(id);if(!h||h.scope!=="extra")r
  if(!n)return showMsg("Card naam likhein.");
  h.name=n;h.icon=pickIcon||h.icon||"✨";
  const d=document.getElementById("updExtraDate").value;if(d)h.date=d;
+ const catEl=document.getElementById("updExtraCat");if(catEl)h.extraCat=catEl.value==="responsibility"?"responsibility":"extraexpenses";selExtraCat=h.extraCat;
  S.expenses.forEach(e=>{if(e.headId===h.id)e.headName=h.name});
  save();closeModal();render();
  showMsg("Card update ho gaya — Extra module aur Head > Extra dono mein yehi updated card show ho raha hai.")}
@@ -3616,7 +3640,7 @@ function renderExtraCard(h){
   ?`<div class="closecardbtn isclosed" role="status"><span class="ccic">🔒</span><span class="cctext"><b>Card Closed</b>${h.closedDate?`<small>${esc(fmtDate(h.closedDate))}</small>`:""}</span><span class="ccchev">✓</span></div><button type="button" class="reopencardbtn" onclick="reopenHeadCard('${h.id}')">↩ Card Dobara Kholein</button>`
   :`<button type="button" class="closered" onclick="closeHeadCard('${h.id}')">🔒 Close Card ›</button>`;
  $("#app").innerHTML=extraCardHeadHTML(h)+`
- <div class="cardheadrow"><button class="btn alt sm" onclick="backToExtraCards()">‹ Extra Cards</button></div>
+ <div class="cardheadrow"><button class="btn alt sm" onclick="backToExtraCards()">‹ ${extraCatLabel(extraCatOf(h))}</button></div>
  <div class="aboxes">
  <div class="abox"><div class="l">⬇ Total Income</div><div class="v">${rs(inc)}</div></div>
  <div class="abox"><div class="l">⇄ Total Transfer</div><div class="v">${rs(tr)}</div></div>
@@ -3631,13 +3655,81 @@ function renderExtraCard(h){
  ${extraCardHistoryHTML(h)}
  <button type="button" class="updatecardbtn" onclick="updateExtraCard('${h.id}')"><span class="ccic">✏️</span><span class="cctext"><b>Update</b></span><span class="ccchev">›</span></button>
  ${closeBtn}`+navHTML()}
+/* Category (Responsibility / Extra Expenses) ke collective totals:
+   andar wale saare cards ka Income, Transfer, Estimate, Expenses
+   aur Remaining — Parent card ki tarah sirf collective information. */
+function extraCatTotals(cat){const cards=extraCardsOf(cat);
+ let inc=0,trIn=0,incEst=0,est=0,tr=0,ex=0;
+ cards.forEach(c=>{inc+=extraIncomeOf(c.id);trIn+=extraTransferOf(c.id);
+  incEst+=incomeEstimateTotal(c);est+=headEstimated(c);tr+=headTransferTotal(c);ex+=headExpensesTotal(c)});
+ return{cards,count:cards.length,inc,trIn,remInc:inc-trIn,incEst,est,tr,ex,rem:tr-ex}}
+function extraCatCombineHTML(cat){return parentCombineHistoryHTML(
+ {id:"extracat-"+cat,name:extraCatLabel(cat),icon:extraCatIcon(cat)},
+ extraCardsOf(cat),"extracat-"+cat)}
+/* Extra module mein category card bilkul Extra card jaisa hai —
+   bara Remaining Balance (andar wale cards ka Income − Transfer),
+   neeche Total Income / Total Transfer / Available Amount / Cards. */
+function extraCatCardHTML(cat){const t=extraCatTotals(cat),d=extraCardData();
+ const mini=(l,v,neg)=>`<div><div class="l">${l}</div><div class="v ${neg?"neg":""}">${v}</div></div>`;
+ return `<button class="headlistcard vipmonth extracard extracatcard" onclick="openExtraCat('${cat}')">
+ <div class="row" style="align-items:center"><div class="ico" style="width:52px;height:52px;font-size:26px;flex:none">${extraCatIcon(cat)}</div>
+ <div class="grow"><span class="vipbadge">${t.count} Card${t.count===1?"":"s"}</span>
+ <div class="hname" style="margin-top:5px">${extraCatLabel(cat)}</div></div>
+ <span style="font-size:26px;color:#f0d48a;font-weight:900;flex:none">›</span></div>
+ <div class="vipexp"><div class="l">REMAINING BALANCE</div><div class="v ${t.remInc<0?"neg":""}"><span>${rs(t.remInc)}</span></div></div>
+ <div class="headmini">${mini("Total Income",rs(t.inc))}${mini("Total Transfer",rs(t.trIn))}${mini("Available Amount",rs(d.avail))}${mini("Cards",t.count)}</div>
+ </button>`}
+function extraCatHeadHTML(cat){const t=extraCatTotals(cat),d=extraCardData();
+ const pr=currentProfile(),un=unreadCount();
+ const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
+ :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
+ const mini=(l,v,neg)=>`<div><div class="l">${l}</div><div class="v ${neg?"neg":""}">${v}</div></div>`;
+ return `<header class="topbar cardhead hascreate"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${extraCatIcon(cat)}</div><div class="headtitle"><div class="headkicker">Extra</div><h1>${extraCatLabel(cat)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div>
+ <div class="cardheadamt"><div class="extraheadtop"><div class="vipexp"><div class="l">REMAINING BALANCE</div><div class="v ${t.remInc<0?"neg":""}"><span>${rs(t.remInc)}</span></div></div><span class="vipbadge">${t.count} Card${t.count===1?"":"s"}</span></div>
+ <div class="headmini">${mini("Total Income",rs(t.inc))}${mini("Total Transfer",rs(t.trIn))}${mini("Available Amount",rs(d.avail))}${mini("Cards",t.count)}</div></div></header>`
+ +headCreateBtn(["createHeadForm('extra','"+cat+"')","Create Card — "+extraCatLabel(cat)])}
+function renderExtraCat(cat){const t=extraCatTotals(cat);
+ $("#app").innerHTML=extraCatHeadHTML(cat)+`
+ <div class="cardheadrow"><button class="btn alt sm" onclick="backToExtraCats()">‹ Extra</button></div>
+ <div class="childheadrow"><h2>Child Cards</h2></div>
+ ${t.cards.length?t.cards.map(extraCardHTML).join(""):'<div class="card"><div class="empty">Koi card nahi.</div></div>'}`+navHTML()}
+/* Head > Extra mein category card bilkul Head card jaisa hai —
+   Available Balance aur Income Estimate / Expenses Estimate /
+   Transfer / Expenses / Remaining andar wale cards ke collective. */
+function headExtraCatCardHTML(cat){const t=extraCatTotals(cat);
+ return `<button class="headlistcard vipmonth extracatcard" onclick="openHeadExtraCat('${cat}')">
+ <div class="row" style="align-items:center"><div class="ico" style="width:54px;height:54px;font-size:27px;flex:none">${extraCatIcon(cat)}</div>
+ <div class="grow"><span class="vipbadge">${t.count} Card${t.count===1?"":"s"}</span>
+ <div class="hname" style="margin-top:5px">${extraCatLabel(cat)}</div></div>
+ <span style="font-size:24px;color:var(--gold2);flex:none">›</span></div>
+ <div class="vipexp"><div class="l" style="color:#4ade80">AVAILABLE BALANCE</div><div class="v ${t.rem<0?"neg":""}"><span>Rs</span> ${Math.round(t.rem).toLocaleString("en-PK")}</div></div>
+ <div class="headmini estsplit"><div><div class="l">Income Estimate</div><div class="v" style="color:#4ade80">${rs(t.incEst)}</div></div>
+ <div><div class="l">Expenses Estimate</div><div class="v" style="color:#f0d48a">${rs(t.est)}</div></div></div>
+ <div class="headmini estrest"><div><div class="l">Transfer Amount</div><div class="v" style="color:#f0d48a">${rs(t.tr)}</div></div>
+ <div><div class="l">Expenses</div><div class="v">${rs(t.ex)}</div></div>
+ <div><div class="l">Remaining Amount</div><div class="v ${t.rem<0?"neg":""}" style="${t.rem<0?"":"color:#f0d48a"}">${rs(t.rem)}</div></div></div></button>`}
+function headExtraCatHeadHTML(cat){const t=extraCatTotals(cat);
+ const pr=currentProfile(),un=unreadCount();
+ const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
+ :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
+ const block=(l,v,cls)=>`<div class="headblock"><div class="l">${l}</div><div class="v ${cls||""}">${rs(v)}</div></div>`;
+ return `<header class="topbar cardhead hascreate"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${extraCatIcon(cat)}</div><div class="headtitle"><div class="headkicker">Head • Extra</div><h1>${extraCatLabel(cat)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div>
+ <div class="cardheadamt"><div class="vipexp"><div class="l" style="color:#4ade80">AVAILABLE BALANCE</div><div class="v ${t.rem<0?"neg":""}"><span>Rs</span> ${Math.round(t.rem).toLocaleString("en-PK")}</div></div>
+ <div class="headblocks estsplit">${block("Income Estimate",t.incEst,"gold")}${block("Expenses Estimate",t.est,"gold")}</div>
+ <div class="headblocks estrest">${block("Transfer Amount",t.tr,"gold")}${block("Expenses",t.ex)}${block("Remaining Amount",t.rem,t.rem<0?"red":"gold")}</div></div></header>`
+ +headCreateBtn(["createHeadForm('extra','"+cat+"')","Create Card — "+extraCatLabel(cat)])}
+function renderHeadExtraCat(cat){const t=extraCatTotals(cat);
+ $("#app").innerHTML=headExtraCatHeadHTML(cat)+`
+ <div class="cardheadrow"><button class="btn alt sm" onclick="backToHeadExtraCats()">‹ Extra</button></div>
+ <div class="childheadrow"><h2>Child Cards</h2></div>
+ ${t.cards.length?t.cards.map(headCardHTML).join(""):'<div class="card"><div class="empty">Koi card nahi.</div></div>'}`+navHTML()}
 function renderExtra(){ensureFields();
  const h=selExtraCard?headById(selExtraCard):null;
  if(h&&h.scope==="extra")return renderExtraCard(h);
  selExtraCard=null;
- const cards=headsForScope("extra");
- $("#app").innerHTML=head("Extra","","✨","Extra Module",["createHeadForm('extra')","Create Card — Extra"])+
- (cards.length?cards.map(extraCardHTML).join(""):'<div class="empty">Koi card nahi.</div>')+navHTML()}
+ if(selExtraCat)return renderExtraCat(selExtraCat);
+ $("#app").innerHTML=head("Extra","","✨","Extra Module",["createExtraChoice()","Create Card — Extra"])+
+ EXTRA_CATS.map(a=>extraCatCardHTML(a[0])+extraCatCombineHTML(a[0])).join("")+navHTML()}
 function buyAssetForm(){ensureFields();const b=yearlyBalances();
  modal(`<div class="row between"><h3>🏪 Asset Kharidein — All Finance</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <p class="muted small">Cash ${rs(b.cash)} • Bank ${rs(b.bank)} • Saving ${rs(b.saving)}</p>
@@ -3683,7 +3775,7 @@ function headWindow(scope=mod==="extra"?"extra":mod==="yearly"?"allfinance":mod=
  <div class="row"><div class="field" style="margin:0"><input id="hName" placeholder="New head naam likhein"></div>
  <button class="btn gold" style="flex:none" onclick="addHead('${scope}')">+ Create Head</button></div>
  <div style="margin-top:12px">${list.length?list.map(h=>`<div class="listrow"><div class="ico">🏷️</div>
- <div class="grow"><b>${esc(h.name)}</b></div>
+ <div class="grow"><b>${esc(h.name)}</b>${h.scope==="extra"?`<div class="small muted">${extraCatIcon(extraCatOf(h))} ${extraCatLabel(extraCatOf(h))}</div>`:""}</div>
  <button class="btn alt sm" onclick="editHead('${h.id}')">✏️</button>
  <button class="btn danger sm" onclick="delHead('${h.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi head nahi.</div>'}</div>`)}
 
@@ -3695,15 +3787,27 @@ function saveEditBox(n){const vals=[];for(let i=0;i<n;i++)vals.push(document.get
  const fn=editSaveFn;editSaveFn=null;closeModal();if(fn)fn(vals)}
 function refreshHeadUI(){if(document.getElementById("modal")){headWindow();renderFinanceKeep()}else render()}
 function addHead(scope="monthly"){const n=$("#hName").value.trim();if(!n)return showMsg("Head naam likhein.");
- S.heads.push({id:uid(),name:n,scope,monthId:scope==="monthly"?((selMonth&&monthObj(selMonth))?selMonth:curMonth()):null,icon:"🏷️",date:today(),subheads:[],estimates:[],incomeEstimates:[],headExpenses:[],transfers:[]});save();refreshHeadUI()}
+ S.heads.push({id:uid(),name:n,scope,monthId:scope==="monthly"?((selMonth&&monthObj(selMonth))?selMonth:curMonth()):null,extraCat:scope==="extra"?(headExtraCat||selExtraCat||"extraexpenses"):undefined,icon:"🏷️",date:today(),subheads:[],estimates:[],incomeEstimates:[],headExpenses:[],transfers:[]});save();refreshHeadUI()}
 function editHead(id){const h=S.heads.find(x=>x.id===id);if(!h)return;
  if(h.scope==="monthly"&&!h.parentId){
   modal(`<div class="row between"><h3>✏️ Card Edit</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
   <div class="field"><label>Card Naam</label><input id="editMonthlyCardName" value="${esc(h.name)}"></div>
   <button class="btn gold" style="width:100%;margin-bottom:10px" onclick="saveMonthlyCardName('${h.id}')">Save</button>
   <button class="btn danger" style="width:100%" onclick="closeModal();delHead('${h.id}')">🗑 Card Delete Karein</button>`);return}
+ if(h.scope==="extra"){
+  modal(`<div class="row between"><h3>✏️ Card Edit</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
+  <div class="field"><label>Card Naam</label><input id="editExtraHeadName" value="${esc(h.name)}"></div>
+  <div class="field"><label>Card Kis Mein Hai</label><select id="editExtraHeadCat">${EXTRA_CATS.map(a=>`<option value="${a[0]}" ${extraCatOf(h)===a[0]?"selected":""}>${a[2]} ${a[1]}</option>`).join("")}</select></div>
+  <button class="btn gold" style="width:100%;margin-bottom:10px" onclick="saveExtraHeadEdit('${h.id}')">Save</button>
+  <button class="btn danger" style="width:100%" onclick="closeModal();delHead('${h.id}')">🗑 Card Delete Karein</button>`);return}
  editBox("Head Naam Edit",[["Head Naam",h.name]],v=>{const n=v[0].trim();if(!n)return;
   h.name=n;S.expenses.forEach(e=>{if(e.headId===h.id)e.headName=h.name});save();refreshHeadUI()})}
+function saveExtraHeadEdit(id){const h=S.heads.find(x=>x.id===id);if(!h)return;
+ const n=document.getElementById("editExtraHeadName").value.trim();if(!n)return showMsg("Card naam likhein.");
+ h.name=n;const catEl=document.getElementById("editExtraHeadCat");
+ if(catEl)h.extraCat=catEl.value==="responsibility"?"responsibility":"extraexpenses";
+ headExtraCat=h.extraCat;
+ S.expenses.forEach(e=>{if(e.headId===h.id)e.headName=h.name});save();closeModal();render()}
 function saveMonthlyCardName(id){const h=S.heads.find(x=>x.id===id);if(!h)return;
  const n=document.getElementById("editMonthlyCardName").value.trim();if(!n)return showMsg("Card naam likhein.");
  h.name=n;S.expenses.forEach(e=>{if(e.headId===h.id)e.headName=h.name});save();closeModal();render()}
@@ -4400,13 +4504,13 @@ function fmtHistTime(ts){if(!ts)return "";
  const d=new Date(ts);let hh=d.getHours();
  const ap=hh>=12?"PM":"AM";hh=hh%12||12;
  return String(hh).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+" "+ap}
-function parentCombineHistoryHTML(h){ensureFields();
+function parentCombineHistoryHTML(h,cardsOverride,keyOverride){ensureFields();
  /* Parent card ke apne purane record samet saare child cards:
     jo amount card par Transfer/Expenses mein gin raha hai, wohi
     entry yahan bhi lazmi aayegi — purani entries (jin par
     headTransferRecorded nahi) bhi, taake History kabhi khaali
     na rahe jab card par amount mojood ho. */
- const cards=[h,...childCardsOf(h.id)],byId={};
+ const cards=cardsOverride||[h,...childCardsOf(h.id)],byId={};const histKey=keyOverride||h.id;
  cards.forEach(c=>byId[c.id]=c);
  const rows=[],seenTr=new Set();
  cards.forEach(c=>{
@@ -4415,7 +4519,10 @@ function parentCombineHistoryHTML(h){ensureFields();
    date:x.invoiceDate||x.date||"",ts:histEntryTime(x,x.id)||histEntryTime(x,x.invoiceId)}));
   S.purchases.filter(inv=>inv.headCardId===c.id).forEach(inv=>inv.items.forEach(i=>rows.push({
    card:c,from:c.name,to:i.name||"Expenses",amount:(+i.price||0)*(+i.qty||0),sign:"−",
-   date:inv.date||i.date||"",ts:histEntryTime(inv,inv.id)})))});
+   date:inv.date||i.date||"",ts:histEntryTime(inv,inv.id)})));
+  (S.extraIncomes||[]).filter(x=>x.headId===c.id).forEach(x=>rows.push({card:c,
+   from:x.sourceName||"Member",to:(METHOD[x.method||"cash"]||"Cash")+" Account",
+   amount:+x.amount||0,sign:"+",date:x.date||"",ts:histEntryTime(x,x.id)}))});
  S.expenses.forEach(e=>{
   if(e.kind==="headToAccount"){
    const c=byId[e.sourceHeadId]||(!e.sourceHeadId?byId[e.headId]:null);
@@ -4447,8 +4554,8 @@ function parentCombineHistoryHTML(h){ensureFields();
     Ek hi waqt par IN pehle, OUT baad mein. */
  rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts-b.ts)||((a.sign==="+"?0:1)-(b.sign==="+"?0:1)));
  return `<div class="card combinehist">
- <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Combine History</h3></div><span class="chcount">${rows.length}</span>${histToggleBtn("combine|"+h.id)}</div>
- ${histHidden["combine|"+h.id]?"":rows.length?`<div class="combinehistbody"><table class="combinetable">
+ <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Combine History</h3></div><span class="chcount">${rows.length}</span>${histToggleBtn("combine|"+histKey)}</div>
+ ${histHidden["combine|"+histKey]?"":rows.length?`<div class="combinehistbody"><table class="combinetable">
  <colgroup><col class="ccard"><col class="cfrom"><col class="cto"><col class="cdate"><col class="camt"></colgroup>
  <thead><tr><th>Card</th><th>From</th><th>To</th><th>Date</th><th>Amount</th></tr></thead>
  <tbody>${rows.map(r=>{const inn=r.sign==="+";
@@ -4514,14 +4621,20 @@ function openHead(id){const h=headById(id);
  /* Module (Monthly Management / All Finance) ke Head tab se card click
     ho to Head module mein wohi linked card khulta hai. */
  mod="expenses";
- if(h){headScope=h.scope;if(h.monthId){selMonth=h.monthId;purMonth=h.monthId}}selHead=id;headTab="estimate";headPanelOpen=true;estSubTab="income";incEstDraft=null;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];estCurrent=null;hexpCart=[];hexpCurrent=null;openHeadInv=null;headTrTo="cash";headTrLiab=null;headTrAmtVal="";headTrSource=null;parentTransferOpen=false;posReset();navTop=true;render()}
+ if(h){headScope=h.scope;if(h.scope==="extra")headExtraCat=extraCatOf(h);if(h.monthId){selMonth=h.monthId;purMonth=h.monthId}}selHead=id;headTab="estimate";headPanelOpen=true;estSubTab="income";incEstDraft=null;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];estCurrent=null;hexpCart=[];hexpCurrent=null;openHeadInv=null;headTrTo="cash";headTrLiab=null;headTrAmtVal="";headTrSource=null;parentTransferOpen=false;posReset();navTop=true;render()}
 function backToHeads(){selHead=null;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];hexpCart=[];openHeadInv=null;headTrLiab=null;headTrAmtVal="";headTrSource=null;parentTransferOpen=false;navTop=true;render()}
 function backToParentCard(parentId){estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;openHead(parentId)}
-function createHeadForm(scope=headScope||"monthly"){ensureFields();headScope=scope;pickIcon=scope==="monthly"?"📅":"🏗️";const isCard=scope==="monthly";
+function createExtraChoice(){modal(`<h3>Create Card — Extra</h3>
+ ${EXTRA_CATS.map(a=>`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="createHeadForm('extra','${a[0]}')">${a[2]} ${a[1]}</button>`).join("")}
+ <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button></div>`)}
+function createHeadForm(scope=headScope||"monthly",cat){ensureFields();headScope=scope;
+ if(scope==="extra"){pendingExtraCat=["responsibility","extraexpenses"].includes(cat)?cat:(mod==="extra"?selExtraCat:headExtraCat);
+  if(!pendingExtraCat)return createExtraChoice()}
+ pickIcon=scope==="monthly"?"📅":"🏗️";const isCard=scope==="monthly";
  if(isCard&&(!selMonth||!monthObj(selMonth))){showMsg("Pehle Create New Month se month banayein, phir us month ke andar card banega.");return createMonthForm()}
  const cardNo=isCard?monthCardsOf(selMonth).length+1:0;
  const defDate=isCard&&today().slice(0,7)!==selMonth?selMonth+"-01":today();
- modal(`<div class="row between"><h3>${isCard?"📅 Create Card — "+mName(selMonth):scope==="extra"?"✨ Create Card — Extra":"🏷️ Create Head — "+headScopeLabel(scope)}</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
+ modal(`<div class="row between"><h3>${isCard?"📅 Create Card — "+mName(selMonth):scope==="extra"?extraCatIcon(pendingExtraCat)+" Create Card — "+extraCatLabel(pendingExtraCat):"🏷️ Create Head — "+headScopeLabel(scope)}</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <div class="field"><label>${isCard||scope==="extra"?"Card Name":"Head Name"}</label><input id="newHeadName" value="${isCard?esc(mName(selMonth)+" Card "+cardNo):""}" placeholder="${isCard||scope==="extra"?"Card ka naam likhein":"Maslan Construction"}"></div>
  <div class="field"><label>Date</label><input id="newHeadDate" type="date" value="${defDate}"></div>
  <label>Icon Select Karein</label><div class="iconpick" style="margin-bottom:14px">${HEAD_ICONS.map(i=>`<button type="button" class="${i===pickIcon?"sel":""}" onclick="setIcon('${i}')">${i}</button>`).join("")}</div>
@@ -4529,15 +4642,15 @@ function createHeadForm(scope=headScope||"monthly"){ensureFields();headScope=sco
 function createHeadModule(){ensureFields();const n=document.getElementById("newHeadName").value.trim();
  if(!n)return showMsg(headScope==="monthly"?"Card naam likhein.":"Head naam likhein.");
  if(headScope==="monthly"&&(!selMonth||!monthObj(selMonth)))return showMsg("Pehle month banayein, phir us ke andar card banega.");
- const h={id:uid(),name:n,scope:headScope||"monthly",monthId:headScope==="monthly"?selMonth:null,icon:pickIcon||"🏷️",date:document.getElementById("newHeadDate").value||today(),
+ const h={id:uid(),name:n,scope:headScope||"monthly",monthId:headScope==="monthly"?selMonth:null,extraCat:headScope==="extra"?(pendingExtraCat||"extraexpenses"):undefined,icon:pickIcon||"🏷️",date:document.getElementById("newHeadDate").value||today(),
   subheads:[],estimates:[],incomeEstimates:[],headExpenses:[],transfers:[]};
  S.heads.push(h);save();closeModal();
  if(h.scope==="monthly"){selHead=null;navTop=true;render();
   showMsg("Card ban gaya.")}
- else if(h.scope==="extra"&&mod==="extra"){render();
-  showMsg("Card ban gaya — yehi card Head > Extra mein bhi show ho raha hai, dono linked hain.")}
+ else if(h.scope==="extra"&&mod==="extra"){selExtraCat=h.extraCat;render();
+  showMsg("Card ban gaya — "+extraCatLabel(h.extraCat)+" ke andar hai, yehi card Head > Extra > "+extraCatLabel(h.extraCat)+" mein bhi show ho raha hai, dono linked hain.")}
  else if(h.scope==="extra"){openHead(h.id);
-  showMsg("Card ban gaya — yehi card Extra module mein bhi auto ban gaya hai, dono linked hain.")}
+  showMsg("Card ban gaya — "+extraCatLabel(h.extraCat)+" ke andar hai, yehi card Extra module > "+extraCatLabel(h.extraCat)+" mein bhi auto ban gaya hai, dono linked hain.")}
  else openHead(h.id)}
 function createInnerCardForm(parentId){ensureFields();const p=headById(parentId);if(!p)return;
  pickIcon="🛒";const cardNo=childCardsOf(parentId).length+1;
@@ -4900,6 +5013,8 @@ function renderHeadDetail(h){
    :manageEstimateBody(h,closed));
  const backBtn=inner
   ?`<button class="btn alt sm" onclick="backToParentCard('${h.parentId}')">‹ ${parent?esc(parent.name):"Monthly Card"}</button>`
+  :h.scope==="extra"
+  ?`<button class="btn alt sm" onclick="backToHeads()">‹ ${extraCatLabel(extraCatOf(h))}</button>`
   :`<button class="btn alt sm" onclick="backToHeads()">‹ ${headScopeLabel(h.scope)} Heads</button>`;
  $("#app").innerHTML=cardHeadHTML(h,inner?"Child Card":headScopeLabel(h.scope)+" Card")+`
  <div class="cardheadrow">${backBtn}<span class="rowbtns">${editBtn}</span></div>
@@ -4933,6 +5048,14 @@ function renderMonthlyExpenses(){ensureFields();
      parent khulne par history nahi aati, sirf child cards aate hain. */
   $("#app").innerHTML=head("Head — Monthly","","📦","Head • Monthly",pending?["createMonthlyChoice('"+pending.id+"')","Create"]:["createMonthForm()","Create New Month"])+
   cards.map(c=>headCardHTML(c)+parentCombineHistoryHTML(c)).join("")+navHTML();return}
+ if(headScope==="extra"){
+  if(headExtraCat)return renderHeadExtraCat(headExtraCat);
+  const total=headsForScope("extra").length;
+  $("#app").innerHTML=head("Head — Extra","","✨","Head • Extra",["createExtraChoice()","Create Card — Extra"])+`
+  <button class="btn alt sm" style="margin-bottom:10px" onclick="backToHeadScopes()">‹ Head</button>
+  <div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">Created Heads — Extra</h3>
+  <span class="badge y">${total} Cards</span></div>
+  ${EXTRA_CATS.map(a=>headExtraCatCardHTML(a[0])+extraCatCombineHTML(a[0])).join("")}`+navHTML();return}
  const list=headsForScope(headScope);
  $("#app").innerHTML=head("Head — "+headScopeLabel(headScope),"",(HEAD_SCOPES.find(a=>a[0]===headScope)||[])[2]||"🏷️","Head • "+headScopeLabel(headScope),["createHeadForm('"+headScope+"')","Create Head — "+headScopeLabel(headScope)])+`
  <button class="btn alt sm" style="margin-bottom:10px" onclick="backToHeadScopes()">‹ Head</button>
@@ -5063,4 +5186,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 13:01 PKT -->
+<!-- Household Financial Admin update 2026-12-31 14:55 PKT -->
