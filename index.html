@@ -382,6 +382,20 @@ html{overflow-anchor:none}body{overflow-anchor:none}
 .cardlimit{background:linear-gradient(140deg,#0d2a57,#06152e);color:#fff;border:1.5px solid #c9a24b;border-radius:16px;padding:12px 14px;margin-bottom:11px;font-size:13px;line-height:1.55}
 .cardlimit b{color:#f0d48a}
 
+/* Extra module ka card Monthly card jaisa hai (Income / Transfer /
+   Remaining) — Head card (Estimate / Expenses) jaisa bilkul nahi */
+.extramini{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:13px;background:rgba(3,13,32,.5);border:1px solid rgba(240,212,138,.35);border-radius:13px;overflow:hidden}
+.extramini div{padding:9px 10px;min-width:0}.extramini div+div{border-left:1px solid rgba(255,255,255,.16)}
+.extramini .l{color:#e9d9ae;font-size:9px;font-weight:850;letter-spacing:.04em;line-height:1.25}
+.extramini .v{color:#fff;font-size:clamp(12px,3.6vw,15px);font-weight:900;white-space:nowrap;margin-top:2px}
+/* Extra card ke aakhir mein Update button, us ke baad Close button */
+.updatecardbtn{position:relative;width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid #c9a24b;border-radius:20px;padding:13px 14px;margin:2px 0 12px;background:linear-gradient(135deg,#f7e3a1,#e9c45e 55%,#c9a24b);color:#2a1e00;font:inherit;cursor:pointer;box-shadow:0 14px 30px rgba(201,162,75,.4),inset 0 1px 0 rgba(255,255,255,.65);overflow:hidden;transition:transform .15s ease,box-shadow .15s ease}
+button.updatecardbtn:active{transform:scale(.98);box-shadow:0 7px 18px rgba(201,162,75,.35)}
+.updatecardbtn .ccic{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:radial-gradient(circle at 35% 28%,#1c447e,#06152e 72%);border:2px solid #fff2c4;box-shadow:0 6px 14px rgba(8,26,56,.4)}
+.updatecardbtn .cctext{flex:1;min-width:0}
+.updatecardbtn .cctext b{display:block;font-size:16.5px;font-weight:950;letter-spacing:.01em;line-height:1.2}
+.updatecardbtn .ccchev{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:950;color:#f0d48a;background:linear-gradient(140deg,#0d2a57,#06152e);box-shadow:0 5px 12px rgba(8,26,56,.4)}
+@media (prefers-reduced-motion:reduce){.updatecardbtn{transition:none}button.updatecardbtn:active{transform:none}}
 /* Monthly: Income | Transfer patti (Grand Total ke neeche) + History sheet table */
 .itstrip{display:flex;gap:5px;background:linear-gradient(140deg,#0d2a57,#06152e);border:1.5px solid #c9a24b;border-radius:16px;padding:5px;margin:0 0 11px;box-shadow:0 10px 22px rgba(8,26,56,.28)}
 .itstrip button{flex:1;min-width:0;border:0;background:transparent;color:#e9eff9;border-radius:12px;padding:12px 4px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -3457,14 +3471,45 @@ function extraCardHistoryHTML(h){ensureFields();
  ${histHidden["extra|"+h.id]?"":groups.length?`<div class="payhistbody">${payHistInvoicesHTML("mgmt",groups)}</div>`
   :'<div class="empty">Koi entry nahi.</div>'}
  </div>`}
+/* Extra module ki list mein sirf ye card aata hai — Balance Overview
+   ya koi aur extra cheez nahi. Card ki shakal Monthly card jaisi
+   hai: Remaining Balance bara, neeche Total Income | Total Transfer.
+   Head > Extra mein yehi card headCardHTML se banta hai (Estimate /
+   Transfer / Expenses / Remaining), bilkul baqi Head cards jaisa,
+   kyun ke wahan card Expenses karne ka hai. */
+function extraCardHTML(h){const inc=extraIncomeOf(h.id),tr=extraTransferOf(h.id),rem=inc-tr;
+ return `<button class="headlistcard vipmonth extracard" onclick="openExtraCard('${h.id}')">
+ <div class="row"><div class="ico" style="width:54px;height:54px;font-size:27px">${esc(h.icon||"✨")}</div>
+ <div class="grow"><span class="vipbadge">${h.closed?"🔒 CLOSED":"EXTRA CARD"}</span>
+ <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
+ ${h.date?`<div class="small muted">${esc(fmtDate(h.date))}</div>`:""}</div>
+ <span style="font-size:24px;color:var(--gold2)">›</span></div>
+ <div class="vipexp"><div class="l" style="color:#4ade80">REMAINING BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div>
+ <div class="sub">Income − Transfer</div></div>
+ <div class="extramini"><div><div class="l">⬇ TOTAL INCOME</div><div class="v">${rs(inc)}</div></div>
+ <div><div class="l">⇄ TOTAL TRANSFER</div><div class="v">${rs(tr)}</div></div></div></button>`}
+function updateExtraCard(id){const h=headById(id);if(!h||h.scope!=="extra")return;
+ pickIcon=h.icon||"✨";
+ modal(`<div class="row between"><h3>✏️ Update Card — ${esc(h.name)}</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
+ <div class="field"><label>Card Name</label><input id="updExtraName" value="${esc(h.name)}" placeholder="Card ka naam likhein"></div>
+ <div class="field"><label>Date</label><input id="updExtraDate" type="date" value="${esc(h.date||today())}"></div>
+ <label>Icon Select Karein</label><div class="iconpick" style="margin-bottom:14px">${["✨",...HEAD_ICONS].map(i=>`<button type="button" class="${i===pickIcon?"sel":""}" onclick="setIcon('${i}')">${i}</button>`).join("")}</div>
+ <button class="btn gold" style="width:100%" onclick="saveExtraCardUpdate('${h.id}')">✓ Update</button>`)}
+function saveExtraCardUpdate(id){const h=headById(id);if(!h||h.scope!=="extra")return;
+ const n=document.getElementById("updExtraName").value.trim();
+ if(!n)return showMsg("Card naam likhein.");
+ h.name=n;h.icon=pickIcon||h.icon||"✨";
+ const d=document.getElementById("updExtraDate").value;if(d)h.date=d;
+ S.expenses.forEach(e=>{if(e.headId===h.id)e.headName=h.name});
+ save();closeModal();render();
+ showMsg("Card update ho gaya — Extra module aur Head > Extra dono mein yehi updated card show ho raha hai.")}
 function renderExtraCard(h){
  const inc=extraIncomeOf(h.id),tr=extraTransferOf(h.id),closed=!!h.closed;
  const closeBtn=closed
   ?`<div class="closecardbtn isclosed" role="status"><span class="ccic">🔒</span><span class="cctext"><b>Card Closed</b>${h.closedDate?`<small>${esc(fmtDate(h.closedDate))}</small>`:""}</span><span class="ccchev">✓</span></div><button type="button" class="reopencardbtn" onclick="reopenHeadCard('${h.id}')">↩ Card Dobara Kholein</button>`
   :`<button type="button" class="closecardbtn" onclick="closeHeadCard('${h.id}')"><span class="ccic">🔒</span><span class="cctext"><b>Close Card</b></span><span class="ccchev">›</span></button>`;
- $("#app").innerHTML=cardHeadHTML(h,"Extra Card")+`
- <div class="cardheadrow"><button class="btn alt sm" onclick="backToExtraCards()">‹ Extra Cards</button>
- <span class="rowbtns"><button class="btn alt sm" aria-label="Card edit" title="Card edit" onclick="editHead('${h.id}')">✏️</button></span></div>
+ $("#app").innerHTML=head(h.name,"",h.icon||"✨","Extra Card"+(closed?" • 🔒 Closed":""))+`
+ <div class="cardheadrow"><button class="btn alt sm" onclick="backToExtraCards()">‹ Extra Cards</button></div>
  <div class="aboxes">
  <div class="abox"><div class="l">⬇ Total Income</div><div class="v">${rs(inc)}</div></div>
  <div class="abox"><div class="l">⇄ Total Transfer</div><div class="v">${rs(tr)}</div></div>
@@ -3477,6 +3522,7 @@ function renderExtraCard(h){
  ${extraStrip==="income"&&extraFormOpen&&!closed?extraIncomePanelHTML(h):""}
  ${extraStrip==="transfer"&&extraFormOpen&&!closed?mgmtTransferHTML(h.id):""}
  ${extraCardHistoryHTML(h)}
+ <button type="button" class="updatecardbtn" onclick="updateExtraCard('${h.id}')"><span class="ccic">✏️</span><span class="cctext"><b>Update</b></span><span class="ccchev">›</span></button>
  ${closeBtn}`+navHTML()}
 function renderExtra(){ensureFields();
  const h=selExtraCard?headById(selExtraCard):null;
@@ -3484,10 +3530,7 @@ function renderExtra(){ensureFields();
  selExtraCard=null;
  const cards=headsForScope("extra");
  $("#app").innerHTML=head("Extra","","✨","Extra Module",["createHeadForm('extra')","Create Card — Extra"])+
- `<div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">✨ Extra Cards</h3>
- <span class="badge y">${cards.length} Cards</span></div>
- <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="createHeadForm('extra')">+ Create Card</button>
- ${cards.length?cards.map(c=>headCardHTML(c,"openExtraCard('"+c.id+"')")).join(""):'<div class="card"><div class="empty">Koi card nahi.</div></div>'}`+navHTML()}
+ (cards.length?cards.map(extraCardHTML).join(""):'<div class="empty">Koi card nahi.</div>')+navHTML()}
 function buyAssetForm(){ensureFields();const b=yearlyBalances();
  modal(`<div class="row between"><h3>🏪 Asset Kharidein — All Finance</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <p class="muted small">Cash ${rs(b.cash)} • Bank ${rs(b.bank)} • Saving ${rs(b.saving)}</p>
@@ -4371,11 +4414,11 @@ function createHeadForm(scope=headScope||"monthly"){ensureFields();headScope=sco
  if(isCard&&(!selMonth||!monthObj(selMonth))){showMsg("Pehle Create New Month se month banayein, phir us month ke andar card banega.");return createMonthForm()}
  const cardNo=isCard?monthCardsOf(selMonth).length+1:0;
  const defDate=isCard&&today().slice(0,7)!==selMonth?selMonth+"-01":today();
- modal(`<div class="row between"><h3>${isCard?"📅 Create Card — "+mName(selMonth):"🏷️ Create Head — "+headScopeLabel(scope)}</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
- <div class="field"><label>${isCard?"Card Name":"Head Name"}</label><input id="newHeadName" value="${isCard?esc(mName(selMonth)+" Card "+cardNo):""}" placeholder="${isCard?"Card ka naam likhein":"Maslan Construction"}"></div>
+ modal(`<div class="row between"><h3>${isCard?"📅 Create Card — "+mName(selMonth):scope==="extra"?"✨ Create Card — Extra":"🏷️ Create Head — "+headScopeLabel(scope)}</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
+ <div class="field"><label>${isCard||scope==="extra"?"Card Name":"Head Name"}</label><input id="newHeadName" value="${isCard?esc(mName(selMonth)+" Card "+cardNo):""}" placeholder="${isCard||scope==="extra"?"Card ka naam likhein":"Maslan Construction"}"></div>
  <div class="field"><label>Date</label><input id="newHeadDate" type="date" value="${defDate}"></div>
  <label>Icon Select Karein</label><div class="iconpick" style="margin-bottom:14px">${HEAD_ICONS.map(i=>`<button type="button" class="${i===pickIcon?"sel":""}" onclick="setIcon('${i}')">${i}</button>`).join("")}</div>
- <button class="btn gold" style="width:100%" onclick="createHeadModule()">${isCard?"+ Create Card — "+mName(selMonth):"+ Create Head"}</button>`)}
+ <button class="btn gold" style="width:100%" onclick="createHeadModule()">${isCard?"+ Create Card — "+mName(selMonth):scope==="extra"?"+ Create Card":"+ Create Head"}</button>`)}
 function createHeadModule(){ensureFields();const n=document.getElementById("newHeadName").value.trim();
  if(!n)return showMsg(headScope==="monthly"?"Card naam likhein.":"Head naam likhein.");
  if(headScope==="monthly"&&(!selMonth||!monthObj(selMonth)))return showMsg("Pehle month banayein, phir us ke andar card banega.");
@@ -4903,4 +4946,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 12:25 PKT -->
+<!-- Household Financial Admin update 2026-12-31 12:37 PKT -->
