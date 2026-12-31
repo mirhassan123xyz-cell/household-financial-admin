@@ -587,8 +587,8 @@ button.trpick{font:inherit;color:inherit}
 .liabbox .lbrem{text-align:center;margin-top:6px;padding-top:6px;border-top:1px dashed #f0c4bf}
 .liabbox .lbrem .lbl{font-size:9.5px}
 .liabbox .lbrem .lbv{font-size:clamp(18px,5.6vw,23px);color:#e67e00;line-height:1.15}
-/* Members > Liabilities: teen cards — Monthly / Monthly Management / All Finance */
-.liabscopecards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+/* Members > Liabilities: chaar cards — Monthly / Monthly Management / All Finance / Extra */
+.liabscopecards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .liabscopecard{border:1.5px solid var(--line);background:#fff;border-radius:17px;padding:12px 7px 10px;text-align:center;cursor:pointer;font:inherit;box-shadow:0 7px 18px rgba(8,26,56,.08);min-width:0}
 .liabscopecard .ic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0 auto 6px;border-radius:50%;font-size:20px;background:radial-gradient(circle at 35% 30%,#fdecea,#f5c6c0)}
 .liabscopecard b{display:block;font-size:11.5px;line-height:1.25;color:var(--navy);min-height:29px}
@@ -903,7 +903,7 @@ const save=()=>{if(typeof role!=="undefined"&&role==="user")return false;
  try{localStorage.setItem("hfm_zero_20261229","1")}catch(e){}
  if(!ok)showMsg("Storage full hai — photo chhoti rakhein aur Settings se Backup download kar lein.");
  return ok};
-let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null,monTrMode="head",monTrTo="bank",headTrTo="cash",headTrLiab=null,headTrAmtVal="",headTrSource=null,parentTransferOpen=false;
+let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,extraTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null,monTrMode="head",monTrTo="bank",headTrTo="cash",headTrLiab=null,headTrAmtVal="",headTrSource=null,parentTransferOpen=false;
 const userById=id=>S.users.find(u=>u.id===id);
 const monthObj=id=>S.months.find(m=>m.id===id);
 const paysOf=(mid,uid2)=>S.payments.filter(p=>p.month===mid&&(!uid2||p.userId===uid2));
@@ -933,21 +933,21 @@ function monthNet(mid){const b=zeroBal();
  return deductAmount(b,purchPoolTotal(mid))}
 function ensureFields(){if(!Array.isArray(S.monthlyClosings))S.monthlyClosings=[];if(!Array.isArray(S.yearlyClosings))S.yearlyClosings=[];if(!S.openingOffset)S.openingOffset={cash:0,bank:0,saving:0};if(!Array.isArray(S.assets))S.assets=[];if(!Array.isArray(S.liabilities))S.liabilities=[];if(!Array.isArray(S.mgmtYears))S.mgmtYears=[];
  S.liabilities.forEach(l=>{if(l.borrowAccount&&l.borrowAccount!=="liabilities")l.borrowAccount="liabilities";
-  if(!["manage","monthly","yearly"].includes(l.repayScope))l.repayScope="monthly";
+  if(!["manage","monthly","yearly","extra"].includes(l.repayScope))l.repayScope="monthly";
   /* Liability ka link usi card/module se hai jahan woh create hui:
      Monthly (monthId) / Monthly Management (mgmtYear) / All Finance.
      Purani liabilities ka link un ki adaigi wali management se ban jata hai. */
-  if(!["manage","monthly","yearly"].includes(l.scope))l.scope=l.repayScope;
+  if(!["manage","monthly","yearly","extra"].includes(l.scope))l.scope=l.repayScope;
   if(l.scope==="manage"&&!l.monthId)l.monthId=(l.borrowDate||today()).slice(0,7);
   if(!l.mgmtYear)l.mgmtYear=+(l.monthId||l.borrowDate||today()).slice(0,4)});if(!Array.isArray(S.heads))S.heads=[];if(!Array.isArray(S.notifications))S.notifications=[];if(!S.adminProfile||typeof S.adminProfile!=="object")S.adminProfile={name:"Admin",photo:""};if(!S.adminProfile.name)S.adminProfile.name="Admin";if(!Array.isArray(S.expenses))S.expenses=[];if(!Array.isArray(S.units))S.units=["Kg","Litre","Piece","Dozen","Day","Bag"].map(n=>({id:uid(),name:n}));
- if(!S.headScopeV2){const hm={manage:"monthly",monthly:"yearly",yearly:"allfinance"};
+ if(!S.headScopeV2){const hm={manage:"monthly",monthly:"yearly",yearly:"allfinance",extra:"extra"};
   S.heads.forEach(h=>{h.scope=hm[h.scope]||"yearly";(h.transfers||[]).forEach(t=>{if(hm[t.source])t.source=hm[t.source]})});S.headScopeV2=true}
- S.heads.forEach(h=>{if(!["monthly","yearly","allfinance"].includes(h.scope)){const src=(h.transfers||[]).map(t=>t.source);h.scope=src.includes("allfinance")?"allfinance":src.includes("monthly")&&!src.includes("yearly")?"monthly":"yearly"}if(!h.icon)h.icon="🏷️";if(!h.date)h.date=today();if(!Array.isArray(h.subheads))h.subheads=[];if(!Array.isArray(h.estimates))h.estimates=[];if(!Array.isArray(h.headExpenses))h.headExpenses=[];if(!Array.isArray(h.transfers))h.transfers=[]});
+ S.heads.forEach(h=>{if(!["monthly","yearly","allfinance","extra"].includes(h.scope)){const src=(h.transfers||[]).map(t=>t.source);h.scope=src.includes("extra")?"extra":src.includes("allfinance")?"allfinance":src.includes("monthly")&&!src.includes("yearly")?"monthly":"yearly"}if(!h.icon)h.icon="🏷️";if(!h.date)h.date=today();if(!Array.isArray(h.subheads))h.subheads=[];if(!Array.isArray(h.estimates))h.estimates=[];if(!Array.isArray(h.headExpenses))h.headExpenses=[];if(!Array.isArray(h.transfers))h.transfers=[]});
  if(!Array.isArray(S.months))S.months=[];
  S.heads.forEach(h=>{if(h.scope==="monthly"&&!h.monthId){h.monthId=(h.date||"").slice(0,7)||curMonth();
   if(!S.months.some(m=>m.id===h.monthId))S.months.push({id:h.monthId,closed:false})}})}
-const HEAD_SCOPES=[["monthly","Monthly","📦",""],["yearly","Monthly Management","🗓️",""],["allfinance","All Finance","🏆",""]];
-const poolForHeadScope=x=>x==="monthly"?"manage":x==="allfinance"?"yearly":"monthly";
+const HEAD_SCOPES=[["monthly","Monthly","📦",""],["yearly","Monthly Management","🗓️",""],["allfinance","All Finance","🏆",""],["extra","Extra","✨",""]];
+const poolForHeadScope=x=>x==="monthly"?"manage":x==="allfinance"?"yearly":x==="extra"?"extra":"monthly";
 const headScopeLabel=x=>(HEAD_SCOPES.find(a=>a[0]===x)||HEAD_SCOPES[0])[1];
 /* Head ke teeno block apne module se linked hain, bilkul Monthly ki tarah:
    Monthly block <-> Monthly module, Monthly Management block <-> Monthly
@@ -988,12 +988,13 @@ const liabCompleteReady=l=>!liabClosed(l)&&(+l.amount||0)>0&&(liabAvail(l)+liabP
    Bank aur Saving ki tarah. All Finance mein bani wahin rehti hai. */
 const liabYear=l=>+(l.mgmtYear||(l.monthId||l.borrowDate||today()).slice(0,4));
 function liabEffScope(l){ensureFields();
+ if(l.scope==="extra")return "extra"; /* Extra liability hamesha Extra module mein rehti hai */
  if(l.scope==="yearly")return "yearly";
  if(l.scope==="monthly")return yearClosed(liabYear(l))?"yearly":"monthly";
  const mid=l.monthId||(l.borrowDate||today()).slice(0,7);
  if(!isClosedMonth(mid))return "manage";
  return yearClosed(+mid.slice(0,4))?"yearly":"monthly"}
-const LIAB_SCOPES=[["manage","Monthly","🎛️"],["monthly","Monthly Management","🗓️"],["yearly","All Finance","🏆"]];
+const LIAB_SCOPES=[["manage","Monthly","🎛️"],["monthly","Monthly Management","🗓️"],["yearly","All Finance","🏆"],["extra","Extra","✨"]];
 const liabScopeLabel=x=>(LIAB_SCOPES.find(a=>a[0]===x)||LIAB_SCOPES[0])[1];
 /* Ek module ki liabilities: scope ke saath Monthly mein month aur
    Monthly Management mein saal bhi match hota hai. */
@@ -1030,7 +1031,7 @@ function allMonthIds(){const ids=new Set(S.months.map(m=>m.id));
  S.payments.forEach(p=>ids.add(p.month));S.purchases.forEach(p=>ids.add(p.month));
  return [...ids].filter(Boolean).sort()}
 const isClosedMonth=mid=>{const m=monthObj(mid);return !!(m&&m.closed)};
-function rawScope(x){return x.scope==="yearly"?"yearly":x.scope==="manage"?"manage":"monthly"}
+function rawScope(x){return x.scope==="yearly"?"yearly":x.scope==="manage"?"manage":x.scope==="extra"?"extra":"monthly"}
 function effScope(x){const sc=rawScope(x),mid=(x.date||"").slice(0,7),y=+mid.slice(0,4);
  if(sc==="manage")return isClosedMonth(mid)?(yearClosed(y)?"yearly":"monthly"):"manage";
  if(sc!=="monthly")return sc;
@@ -1039,11 +1040,11 @@ const trancheTotal=l=>(l.borrowTranches||[]).reduce((a,t)=>a+(+t.amount||0),0);
 function borrowOf(l){if(!l.borrowRecorded||l.borrowAccount==="liabilities")return null;
  const base=l.borrowBaseAmount!=null?+l.borrowBaseAmount:Math.max(0,(+l.amount||0)-trancheTotal(l));
  if(!(base>0))return null;
- return{amount:base,account:acctKey(l.borrowAccount),scope:l.borrowScope==="yearly"?"yearly":"monthly",
+ return{amount:base,account:acctKey(l.borrowAccount),scope:["yearly","manage","extra"].includes(l.borrowScope)?l.borrowScope:"monthly",
   date:l.borrowDate||l.closingDate||today()}}
 function borrowsOf(l){const out=[];const b=borrowOf(l);if(b)out.push(b);
  (l.borrowTranches||[]).forEach(t=>out.push({amount:+t.amount||0,account:acctKey(t.account),
-  scope:t.scope==="yearly"?"yearly":t.scope==="manage"?"manage":"monthly",date:t.date||today(),poolYear:t.poolYear||null}));
+  scope:["yearly","manage","extra"].includes(t.scope)?t.scope:"monthly",date:t.date||today(),poolYear:t.poolYear||null}));
  return out}
 function borrowEffScope(br){const mid=(br.date||"").slice(0,7),y=+mid.slice(0,4);
  if(br.scope==="manage")return isClosedMonth(mid)?(yearClosed(y)?"yearly":"monthly"):"manage";
@@ -1083,15 +1084,17 @@ function poolBalances(scope){ensureFields();const b=zeroBal();
 const manageBalances=()=>poolBalances("manage");
 const monthlyBalances=()=>poolBalances("monthly");
 const yearlyBalances=()=>poolBalances("yearly");
+const extraBalances=()=>poolBalances("extra"); /* Extra module ka apna pool — Cash/Bank/Saving sirf Extra ke andar */
 /* Liability adaigi ki management: Monthly (open month) / Monthly Management / Yearly Management (All Finance) */
-const LIAB_REPAY=[["manage","Monthly"],["monthly","Monthly Management"],["yearly","All Finance"]];
+const LIAB_REPAY=[["manage","Monthly"],["monthly","Monthly Management"],["yearly","All Finance"],["extra","Extra"]];
 const liabRepayScope=l=>liabEffScope(l);
 const liabRepayLabel=x=>(LIAB_REPAY.find(a=>a[0]===x)||LIAB_REPAY[1])[1];
-function liabRepayBalances(x,l){if(x==="yearly")return yearlyBalances();
+function liabRepayBalances(x,l){if(x==="extra")return extraBalances();
+ if(x==="yearly")return yearlyBalances();
  if(x==="monthly")return monthlyYearSnapshot(l?liabYear(l):finYear||new Date().getFullYear());
  return l&&l.monthId?manageMonthBalances(l.monthId):manageBalances()}
 function balances(){const b=zeroBal();
- ["manage","monthly","yearly"].forEach(sc=>{const p=poolBalances(sc);
+ ["manage","monthly","yearly","extra"].forEach(sc=>{const p=poolBalances(sc);
   b.cash+=p.cash;b.bank+=p.bank;b.saving+=p.saving});
  return finishBal(b)}
 function yearBalances(y){ensureFields();const b=zeroBal();
@@ -1099,7 +1102,7 @@ function yearBalances(y){ensureFields();const b=zeroBal();
     taake pichle saal ka Yearly paisa naye saal ke Dashboard se ghayab na ho. */
  allMonthIds().filter(mid=>+mid.slice(0,4)<=+y).forEach(mid=>{const n=monthNet(mid);
   b.cash+=n.cash;b.bank+=n.bank;b.saving+=n.saving});
- ["manage","monthly","yearly"].forEach(sc=>applyFlowUpTo(b,sc,+y));
+ ["manage","monthly","yearly","extra"].forEach(sc=>applyFlowUpTo(b,sc,+y));
  return finishBal(b)}
 function balancesUpTo(mid){const b=zeroBal();
  allMonthIds().filter(m=>m<=mid).forEach(m=>{const n=monthNet(m);
@@ -1137,7 +1140,7 @@ function recordMonthlyClosing(mid){ensureFields();
 function mgmtYearsList(){ensureFields();
  const ys=new Set([...(S.mgmtYears||[]).map(Number),new Date().getFullYear()]);
  S.months.forEach(m=>ys.add(+m.id.slice(0,4)));
- S.liabilities.forEach(l=>{if(l.scope!=="yearly")ys.add(liabYear(l))});
+ S.liabilities.forEach(l=>{if(l.scope==="manage"||l.scope==="monthly")ys.add(liabYear(l))});
  return [...ys].filter(y=>y>1900).sort((a,b)=>a-b)}
 function resolveFinYear(){const ys=mgmtYearsList();
  if(finYear&&ys.includes(+finYear))return +finYear;
@@ -1154,7 +1157,7 @@ function decemberCloseYears(){ensureFields();const t=today(),now=new Date(),cy=n
  return [...ys].sort((a,b)=>a-b).filter(y=>!yearClosed(y)&&t>=y+"-12-01"&&
   (y===cy&&cm===12||y===cy-1&&cm===1||
    (S.mgmtYears||[]).map(Number).includes(y)||S.months.some(m=>+m.id.slice(0,4)===y)||
-   S.liabilities.some(l=>l.scope!=="yearly"&&liabYear(l)===y)))}
+   S.liabilities.some(l=>(l.scope==="manage"||l.scope==="monthly")&&liabYear(l)===y)))}
 function createMgmtYearForm(){ensureFields();const cy=new Date().getFullYear();
  const years=[];for(let y=cy-10;y<=cy+10;y++)years.push(y);
  modal(`<div class="createhead"><div class="chic">🗓️</div><div><b>Create Monthly Management</b></div></div>
@@ -1250,13 +1253,13 @@ function openMyProfile(){if(!role)return;const pr=currentProfile();
 function headCreateBtn(create){if(!create)return"";
  return `<button type="button" class="headcreate" aria-label="${esc(create[1])}" title="${esc(create[1])}" onclick="${create[0]}"><span class="hcplus">+</span><span class="hclabel">Create</span></button>`}
 function head(title,sub,icon,kicker,create){const pr=currentProfile(),un=unreadCount();
- const icons={"Dashboard":"🏠","Members":"👥","Monthly":"🎛️","Inventory":"📦","Head":"🏷️","Monthly Management":"🗓️","All Finance":"🏆","Savings":"🐷","Reports Center":"📊","History & Audit":"📋","Settings & Backup":"⚙️","Purchasing":"🛒","Income / Contributions":"👛","My Profile":"👤"};
+ const icons={"Dashboard":"🏠","Members":"👥","Monthly":"🎛️","Inventory":"📦","Head":"🏷️","Monthly Management":"🗓️","All Finance":"🏆","Extra":"✨","Savings":"🐷","Reports Center":"📊","History & Audit":"📋","Settings & Backup":"⚙️","Purchasing":"🛒","Income / Contributions":"👛","My Profile":"👤"};
  const ic=icon&&icon!==true?icon:(icons[title]||"🏷️");
  const kick=kicker||"Household Financial";
  const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
  :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
  return `<header class="topbar${create?" hascreate":""}"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(ic)}</div><div class="headtitle"><div class="headkicker">${esc(kick)}</div><h1>${esc(title)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div></header>`+headCreateBtn(create)}
-const MODULES=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["manage","🎛️","Monthly"],["inventory","📦","Inventory"],["expenses","🏷️","Head"],["finance","🗓️","Monthly Management"],["yearly","🏆","All Finance"],["savings","🐷","Savings"],["reports","📊","Reports Center"],["history","📋","History & Audit"],["settings","⚙️","Settings & Backup"]];
+const MODULES=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["manage","🎛️","Monthly"],["inventory","📦","Inventory"],["expenses","🏷️","Head"],["finance","🗓️","Monthly Management"],["yearly","🏆","All Finance"],["extra","✨","Extra"],["savings","🐷","Savings"],["reports","📊","Reports Center"],["history","📋","History & Audit"],["settings","⚙️","Settings & Backup"]];
 function currentAccess(){if(role!=="user")return MODULES.map(m=>m[0]);const u=userById(loginUser);return u&&Array.isArray(u.access)&&u.access.length?u.access:MODULES.map(m=>m[0])}
 function visibleModules(){const a=currentAccess();return MODULES.filter(m=>a.includes(m[0]))}
 function goMod(m){const need=m==="purchasing"||m==="income"?"manage":m;
@@ -1264,7 +1267,7 @@ function goMod(m){const need=m==="purchasing"||m==="income"?"manage":m;
  if(m==="purchasing"){manageTab="purchasing";m="manage"}else if(m==="income"){manageTab="income";m="manage"}
  else if(m==="manage"){manageTab="income";monOpen=null;monStrip=null;monFormOpen=false}
  if(m==="expenses"){headScope=null;selHead=null}
- if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;mod=m;toggleDrawer(false);navTop=true;render()}
+ if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;if(m==="extra")extraTrOpen=false;mod=m;toggleDrawer(false);navTop=true;render()}
 function toggleDrawer(open){const d=document.getElementById("drawerWrap");if(d)d.classList.toggle("open",!!open)}
 function drawerHTML(){return `<div class="drawerwrap" id="drawerWrap" onclick="if(event.target===this)toggleDrawer(false)"><aside class="drawer">
 <div class="row between"><h3>Household Finance</h3><button class="btn alt sm" onclick="toggleDrawer(false)">✕</button></div>
@@ -1628,7 +1631,7 @@ function assetProfileHTML(a){ensureFields();
   `<div class="histfoot"><span>🧾 Total Expenses: ${rs(expMonth)}</span><span>${exps.length} ${exps.length===1?"entry":"entries"}</span></div>`)}
  <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="assetExpenseWindow('${a.id}')">⊕ Add Expense</button>`}
 function liabForm(id,scope){ensureFields();const l=id?liabById(id):null;if(l&&liabClosed(l))return showMsg("Ye liability close ho chuki hai — card aur history sirf dekh sakte hain, edit nahi hoga.");
- const sc=l?l.scope:(["manage","monthly","yearly"].includes(scope)?scope:(liabScopeTab||"manage"));
+ const sc=l?l.scope:(["manage","monthly","yearly","extra"].includes(scope)?scope:(liabScopeTab||"manage"));
  const openMonths=S.months.filter(m=>!m.closed).slice().sort((a,b)=>a.id<b.id?1:-1);
  const defMonth=l&&l.monthId?l.monthId:(selMonth&&!isClosedMonth(selMonth)?selMonth:(openMonths[0]||{}).id||curMonth());
  const years=mgmtYearsList().filter(y=>!yearClosed(y)||(l&&liabYear(l)===y));
@@ -1649,7 +1652,7 @@ function liabForm(id,scope){ensureFields();const l=id?liabById(id):null;if(l&&li
  <div class="field"><label>Qarz Lene ki Date</label><input id="lbDate" type="date" value="${l?l.borrowDate||today():today()}"></div>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="saveLiab('${id||""}')">Save Liability</button></div>`)}
 function saveLiab(id){ensureFields();
- const scope=["manage","monthly","yearly"].includes($("#lbScope").value)?$("#lbScope").value:"manage";
+ const scope=["manage","monthly","yearly","extra"].includes($("#lbScope").value)?$("#lbScope").value:"manage";
  const monthId=scope==="manage"?($("#lbMonth").value||curMonth()):null;
  const mgmtYear=scope==="monthly"?+$("#lbYear").value:(monthId?+monthId.slice(0,4):new Date().getFullYear());
  const d={lender:$("#lbLender").value.trim(),reason:$("#lbReason").value.trim(),
@@ -2028,8 +2031,8 @@ function togglePayHist(key){payHistOpen[key]=!payHistOpen[key];
    rehti hai, chup kar submit nahi hoti. */
 function trCtxList(ctx){
  if(ctx==="mon")return trPending.mon.filter(e=>e.p.month===selMonth);
- if(ctx==="mgmt"){const sc=mod==="yearly"?"yearly":"monthly",fy=resolveFinYear();
-  return trPending.mgmt.filter(e=>e.p.scope===sc&&(sc==="yearly"||e.p.fy===fy))}
+ if(ctx==="mgmt"){const sc=mod==="yearly"?"yearly":mod==="extra"?"extra":"monthly",fy=resolveFinYear();
+  return trPending.mgmt.filter(e=>e.p.scope===sc&&(sc!=="monthly"||e.p.fy===fy))}
  return trPending.head.filter(e=>e.p.headId===selHead)}
 function trPendingHTML(ctx,list,disabled){
  const total=list.reduce((a,e)=>a+(+e.amount||0),0);
@@ -2058,9 +2061,9 @@ function buildTrEntry(ctx){ensureFields();
   return{entry:{id:uid(),kind:"mon",label:fromLab+" → "+toLab,sub,amount:amt,
    p:{mode:monTrMode,from:trFrom,to:monTrTo,liabId:trLiab,toLiabId:monTrToLiab,parentId:trParent,cardId:trCard,month:selMonth,amt}}}}
  if(ctx==="mgmt"){captureMgmtTr();
-  const scope=mod==="yearly"?"yearly":"monthly",fy=resolveFinYear(),amt=+mgmtTrAmtVal||0;
+  const scope=mod==="yearly"?"yearly":mod==="extra"?"extra":"monthly",fy=resolveFinYear(),amt=+mgmtTrAmtVal||0;
   const fromLab=mgmtTrFrom==="liabilities"?liabLabel(mgmtTrLiab?liabById(mgmtTrLiab):null):acctLabel(mgmtTrFrom);
-  let toLab;const sub=scope==="yearly"?"All Finance":"Monthly Management "+fy;
+  let toLab;const sub=scope==="extra"?"Extra":scope==="yearly"?"All Finance":"Monthly Management "+fy;
   if(mgmtTrDest==="account")toLab=mgmtTrTo==="liabilities"?liabLabel(mgmtTrToLiab?liabById(mgmtTrToLiab):null)+" — qarz wapas":acctLabel(mgmtTrTo);
   else{const head=mgmtTrHead?headById(mgmtTrHead):null;
    toLab=head?"🏷️ "+head.name+(mgmtTrCard&&mgmtTrCard!=="__head"?" — "+headCardName(head,mgmtTrCard):" Card"):"Head card select karein"}
@@ -2113,7 +2116,7 @@ function submitTrPending(ctx){
  clearTrAmt(ctx);
  /* Submit ke baad form khula rahe aur neeche Payment History mein
     nayi invoice khuli hui nazar aaye. */
- payHistOpen[ctx+"|"+batchId]=true;histShow("pay|"+ctx+"|");histShow("mon|");histShow("mgmtfin|");histShow("mgmtyear");histShow("combine|");
+ payHistOpen[ctx+"|"+batchId]=true;histShow("pay|"+ctx+"|");histShow("mon|");histShow("mgmtfin|");histShow("mgmtyear");histShow("mgmtextra");histShow("combine|");
  if(ctx==="mon"){monStrip="transfer";monFormOpen=true}
  if(ctx==="head"){const h=selHead?headById(selHead):null;
   if(h&&!headTrIsParent(h)){headTab="transfer";headPanelOpen=true}}
@@ -3135,7 +3138,7 @@ function printMonthlyClosing(mid){printReport("Monthly Closing Report — "+mNam
    mein wohi cards circles mein show hote hain. */
 function mgmtTransferRowHTML(open){return `<div class="trrowbar"><button type="button" aria-expanded="${!!open}" aria-label="Transfer form ${open?"band":"kholein"}" onclick="mgmtTrToggle()"><span>⇄ Transfer</span><span class="trrowarrow ${open?"open":""}">▾</span></button></div>`}
 function mgmtTrToggle(){captureMgmtTr();
- if(mod==="yearly")yearTrOpen=!yearTrOpen;else finTrOpen=!finTrOpen;render()}
+ if(mod==="yearly")yearTrOpen=!yearTrOpen;else if(mod==="extra")extraTrOpen=!extraTrOpen;else finTrOpen=!finTrOpen;render()}
 function headPanelHTML(scope="monthly"){ensureFields();const list=headsForScope(scope);
  /* Ye panel module ke andar hai lekin cards wohi hain jo Head >
     Monthly Management / Head > All Finance mein hain — ek hi list,
@@ -3311,6 +3314,36 @@ function renderYearly(){ensureFields();
  ${payGroups.length?payHistInvoicesHTML("mgmt",payGroups)
   :'<div class="empty">Koi entry nahi.</div>'}
  </div>`}</div>`+navHTML()}
+/* EXTRA MODULE — Monthly Management / All Finance jaisi hi setting:
+   Balance Overview (Cash/Bank/Saving/Liabilities), Total, Grand Total,
+   Transfer (Account se Account | Account se Head) aur Payment History.
+   Neeche Extra Cards hain — yehi cards Head > Extra block mein hain,
+   dono jagah ek hi list hai: Extra module mein banaya card Head > Extra
+   mein, Head > Extra mein banaya card yahan show hota hai. Extra ki
+   Liability (Members > Liabilities > Extra card) ka Available Amount
+   sirf Extra ke accounts aur Extra cards mein utilize hota hai, aur
+   qarz wapas bhi Extra se hi hota hai — teenon aapas mein linked hain,
+   har amount ek hi pool mein rehta hai, double nahi hota. */
+function renderExtra(){ensureFields();
+ const b=extraBalances();
+ const feed=[...S.expenses.filter(e=>effScope(e)==="extra").map(e=>({d:e.date,t:"exp",e})),
+  ...S.transfers.filter(t=>effScope(t)==="extra").map(t=>({d:t.date,t:"tr",e:t}))]
+  .sort((a,b2)=>a.d<b2.d?1:-1);
+ const payGroups=payHistGroups(feed.slice().reverse().map(feedRow));
+ const cards=headsForScope("extra");
+ $("#app").innerHTML=head("Extra","","✨","Extra Module",["createHeadForm('extra')","Create Card — Extra"])+balBlocks(b,"extra")+
+ mgmtTransferRowHTML(extraTrOpen)+
+ (extraTrOpen?mgmtTransferHTML():"")+
+ `<div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">✨ Extra Cards</h3>
+ <span class="badge y">${cards.length} Cards</span></div>
+ <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="createHeadForm('extra')">+ Create Card</button>
+ ${cards.length?cards.map(headCardHTML).join(""):'<div class="card"><div class="empty">Koi card nahi.</div></div>'}
+ <div class="card payhistcard">
+ <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div>${histToggleBtn("mgmtextra")}</div>
+ ${histHidden["mgmtextra"]?"":`<div class="payhistbody">
+ ${payGroups.length?payHistInvoicesHTML("mgmt",payGroups)
+  :'<div class="empty">Koi entry nahi.</div>'}
+ </div>`}</div>`+navHTML()}
 function buyAssetForm(){ensureFields();const b=yearlyBalances();
  modal(`<div class="row between"><h3>🏪 Asset Kharidein — All Finance</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <p class="muted small">Cash ${rs(b.cash)} • Bank ${rs(b.bank)} • Saving ${rs(b.saving)}</p>
@@ -3352,7 +3385,7 @@ function printYearlyClosing(year){ensureFields();const c=S.yearlyClosings.find(x
  <tr><td><b>Saal Total</b></td><td><b>${rs(tot.tin)}</b></td><td><b>${rs(tot.exp)}</b></td><td><b>${rs(tot.rem)}</b></td><td colspan="4"></td></tr></table></div>
  <div style="margin-top:14px">${closingDetailHTML(c)}</div>`)}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-function headWindow(scope=mod==="yearly"?"allfinance":mod==="manage"?"monthly":"yearly"){const list=headsForScope(scope);modal(`<div class="row between"><h3>Head — ${headScopeLabel(scope)}</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
+function headWindow(scope=mod==="extra"?"extra":mod==="yearly"?"allfinance":mod==="manage"?"monthly":"yearly"){const list=headsForScope(scope);modal(`<div class="row between"><h3>Head — ${headScopeLabel(scope)}</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <div class="row"><div class="field" style="margin:0"><input id="hName" placeholder="New head naam likhein"></div>
  <button class="btn gold" style="flex:none" onclick="addHead('${scope}')">+ Create Head</button></div>
  <div style="margin-top:12px">${list.length?list.map(h=>`<div class="listrow"><div class="ico">🏷️</div>
@@ -3399,7 +3432,7 @@ function delHead(id){const h=S.heads.find(x=>x.id===id);
  if(h&&((h.transfers||[]).length||(h.headExpenses||[]).length||S.expenses.some(e=>e.headId===id)||S.purchases.some(p=>p.headCardId===id)))
   return showMsg("Is Head mein transfer/expenses history hai — pehle woh expenses delete karein, phir Head delete hoga, taake hisaab na bigde.");
  if(!askPakka("Head delete karein?"))return;S.heads=S.heads.filter(h=>h.id!==id);if(selHead===id)selHead=null;save();refreshHeadUI()}
-function renderFinanceKeep(){if(["finance","expenses","savings","yearly"].includes(mod))render()}
+function renderFinanceKeep(){if(["finance","expenses","savings","yearly","extra"].includes(mod))render()}
 let expAccount="cash";
 function finExpensesHTML(){ensureFields();const st=splitFormState.me||{};
  return `<div class="card"><h3>🧾 Expenses — Split by Account</h3>
@@ -3459,7 +3492,7 @@ function liabSelectListHTML(){ensureFields();const list=liabListFor(transferScop
    To mein doosra option "Account / Liabilities" hai. */
 let mgmtTrLiab=null,mgmtTrHead=null,mgmtTrCard=null,mgmtTrDest="head",mgmtTrFrom="cash",mgmtTrTo="bank",mgmtTrToLiab=null,mgmtTrAmtVal="",mgmtTrScope=null;
 function captureMgmtTr(){const a=document.getElementById("tAmt");
- if(a&&(mod==="finance"||mod==="yearly"))mgmtTrAmtVal=a.value}
+ if(a&&(mod==="finance"||mod==="yearly"||mod==="extra"))mgmtTrAmtVal=a.value}
 function setMgmtTrDest(d){captureMgmtTr();mgmtTrDest=d;
  if(d==="account"&&mgmtTrFrom==="liabilities"&&mgmtTrTo==="liabilities")mgmtTrTo="cash";
  render()}
@@ -3495,9 +3528,9 @@ function mgmtTrPickCard(headId,cardId){mgmtTrHead=headId;mgmtTrCard=cardId;
   el.classList.toggle("sel",on);el.setAttribute("aria-pressed",on)});
  updTransferBal()}
 function mgmtTransferHTML(){ensureFields();
- const isYear=mod==="yearly",fy=isYear?null:resolveFinYear(),b=isYear?yearlyBalances():monthlyYearSnapshot(fy);
- const headScope=isYear?"allfinance":"yearly",heads=headsForScope(headScope).filter(h=>!headClosed(h)),
-  liabs=liabListFor(isYear?"yearly":"monthly",null,fy).slice().sort((x,y)=>liabAvail(y)-liabAvail(x));
+ const isYear=mod==="yearly",isExtra=mod==="extra",fy=(isYear||isExtra)?null:resolveFinYear(),b=isExtra?extraBalances():isYear?yearlyBalances():monthlyYearSnapshot(fy);
+ const headScope=isExtra?"extra":isYear?"allfinance":"yearly",heads=headsForScope(headScope).filter(h=>!headClosed(h)),
+  liabs=liabListFor(isExtra?"extra":isYear?"yearly":"monthly",null,fy).slice().sort((x,y)=>liabAvail(y)-liabAvail(x));
  /* Doosre module mein jayein to purani amount/account wahan nahi aayegi */
  if(mgmtTrScope!==headScope){mgmtTrScope=headScope;mgmtTrDest="head";mgmtTrFrom="cash";mgmtTrTo="bank";
   mgmtTrAmtVal="";mgmtTrLiab=null;mgmtTrToLiab=null;mgmtTrHead=null;mgmtTrCard=null}
@@ -3568,7 +3601,7 @@ function mgmtTransferHTML(){ensureFields();
  <div class="tramt"><label for="tAmt">Amount Likhein (Rs)</label>
  <input id="tAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0" value="${esc(mgmtTrAmtVal)}" oninput="updTransferBal()"></div>
  <p class="trwarn" id="tPreview" style="display:none"></p>
- ${trPendingHTML("mgmt",trPending.mgmt.filter(e=>e.p.scope===(isYear?"yearly":"monthly")&&(isYear||e.p.fy===fy)),false)}
+ ${trPendingHTML("mgmt",trPending.mgmt.filter(e=>e.p.scope===(isExtra?"extra":isYear?"yearly":"monthly")&&((isYear||isExtra)||e.p.fy===fy)),false)}
  </div></div>`}
 let transferScope="monthly";
 let modalTrPending=[],modalTrFrom="cash",modalTrTo="bank",modalTrAmtVal="",modalTrLiab=null;
@@ -3655,7 +3688,7 @@ function submitModalTrPending(){captureModalTr();
  payHistOpen["modaltr|"+batchId]=true;payHistOpen["savings|"+batchId]=true;payHistOpen["mgmt|"+batchId]=true;histShow("pay|modaltr|");histShow("pay|savings|");histShow("mgmtfin|");histShow("mgmtyear");
  save();render();transferWindow(true);
  showMsg("✓ Submit ho gaya — "+n+" "+(n===1?"transfer":"transfers")+", total "+rs(total)+". Neeche Payment History mein is Submit ki invoice ban gayi hai, click karke saari entries dekhein.")}
-function updTransferBal(){ensureFields();const b=mod==="yearly"?yearlyBalances():mod==="finance"?monthlyYearSnapshot(resolveFinYear()):(transferScope==="yearly"?yearlyBalances():monthlyYearSnapshot(resolveFinYear()));
+function updTransferBal(){ensureFields();const b=mod==="extra"?extraBalances():mod==="yearly"?yearlyBalances():mod==="finance"?monthlyYearSnapshot(resolveFinYear()):(transferScope==="yearly"?yearlyBalances():monthlyYearSnapshot(resolveFinYear()));
  const modalEl=document.getElementById("modal"),inModal=!!(modalEl&&modalEl.querySelector("#tFrom")),
   root=inModal?modalEl:document,q=id=>root.querySelector("#"+id);
  const selBalHTML=(name,label,amt)=>'<span class="sbname">'+esc(name)+'</span><span class="sbbal"><i>'+label+"</i><b>"+rs(amt)+"</b></span>";
@@ -3673,7 +3706,7 @@ function updTransferBal(){ensureFields();const b=mod==="yearly"?yearlyBalances()
   return}
  /* Monthly Management / All Finance ka circles wala form (Monthly jaisa):
     select circle ka balance neeche saaf bar mein, amount zyada ho to warning. */
- if(mod!=="finance"&&mod!=="yearly")return;
+ if(mod!=="finance"&&mod!=="yearly"&&mod!=="extra")return;
  captureMgmtTr();
  const fromLiab=mgmtTrFrom==="liabilities",destHead=mgmtTrDest!=="account";
  const selLiab=fromLiab&&mgmtTrLiab?liabById(mgmtTrLiab):null;
@@ -3713,7 +3746,7 @@ function updTransferBal(){ensureFields();const b=mod==="yearly"?yearlyBalances()
 function execMgmtTransfer(p){ensureFields();
  const scope=p.scope,fy=p.fy,from=p.from,to=p.to,amt=+p.amt||0;
  const destHead=p.dest!=="account";
- const poolBal=()=>scope==="yearly"?yearlyBalances():monthlyYearSnapshot(fy);
+ const poolBal=()=>scope==="extra"?extraBalances():scope==="yearly"?yearlyBalances():monthlyYearSnapshot(fy);
  if(destHead){
   /* Account se Head: Monthly Management ka amount Head > Monthly
      Management ke card mein, All Finance ka amount Head > All
@@ -3724,7 +3757,7 @@ function execMgmtTransfer(p){ensureFields();
      hoga. History se delete karne par source aur card dono wapas
      ho jate hain. */
   if(!(amt>0))return{err:"Amount likhein."};
-  const headScope=scope==="yearly"?"allfinance":"yearly";
+  const headScope=scope==="extra"?"extra":scope==="yearly"?"allfinance":"yearly";
   const heads=headsForScope(headScope);
   if(!heads.length)return{err:"Head > "+headScopeLabel(headScope)+" mein abhi koi card nahi — pehle wahan + Create Head se card banayein, phir wohi card yahan Transfer mein show hoga. Transfer nahi hua."};
   let l=null;
@@ -3914,6 +3947,10 @@ function headTrContext(h){ensureFields();
   return{pool:"yearly",moduleLabel:"All Finance",detailLabel:"All Finance",month:null,fy:null,
    balances:yearlyBalances(),liabs:liabListFor("yearly"),closed:false,closedMsg:"",
    date:date,poolYear:latestClosedYear()||+date.slice(0,4)}}
+ if(h.scope==="extra"){const date=today();
+  return{pool:"extra",moduleLabel:"Extra",detailLabel:"Extra",month:null,fy:null,
+   balances:extraBalances(),liabs:liabListFor("extra"),closed:false,closedMsg:"",
+   date:date,poolYear:null}}
  const fy=resolveFinYear(),closed=yearClosed(fy),cy=new Date().getFullYear();
  return{pool:"monthly",moduleLabel:"Monthly Management",detailLabel:"Monthly Management "+fy,month:null,fy:fy,
   balances:monthlyYearSnapshot(fy),liabs:liabListFor("monthly",null,fy),closed:closed,
@@ -4202,6 +4239,8 @@ function createHeadModule(){ensureFields();const n=document.getElementById("newH
  S.heads.push(h);save();closeModal();
  if(h.scope==="monthly"){selHead=null;navTop=true;render();
   showMsg("Card ban gaya.")}
+ else if(h.scope==="extra"&&mod==="extra"){render();
+  showMsg("Card ban gaya — yehi card Head > Extra mein bhi show ho raha hai, dono linked hain.")}
  else openHead(h.id)}
 function createInnerCardForm(parentId){ensureFields();const p=headById(parentId);if(!p)return;
  pickIcon="🛒";const cardNo=childCardsOf(parentId).length+1;
@@ -4709,7 +4748,7 @@ function scrollTrSelected(){document.querySelectorAll(".trcircles").forEach(row=
  if(!sel||row.scrollWidth<=row.clientWidth+1)return;
  row.scrollLeft=Math.max(0,sel.offsetLeft-(row.clientWidth-sel.offsetWidth)/2)})}
 function render(){closeModal();role="admin";view="admin";const keepY=window.scrollY||0,toTop=navTop;navTop=false;
- ({dashboard:renderDashboard,users:renderUsers,manage:renderManage,income:renderManage,inventory:renderInventory,purchasing:renderManage,expenses:renderMonthlyExpenses,finance:renderFinance,yearly:renderYearly,savings:renderSavings,reports:renderReports,history:renderHistory,settings:renderSettings}[mod]||renderDashboard)();
+ ({dashboard:renderDashboard,users:renderUsers,manage:renderManage,income:renderManage,inventory:renderInventory,purchasing:renderManage,expenses:renderMonthlyExpenses,finance:renderFinance,yearly:renderYearly,extra:renderExtra,savings:renderSavings,reports:renderReports,history:renderHistory,settings:renderSettings}[mod]||renderDashboard)();
  applyViewOnly(document);window.scrollTo(0,toTop?0:keepY);scrollTrSelected()}
 ensureFields();render();
 /* Page band/background hone par bhi data foran save ho jaye. */
@@ -4717,4 +4756,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 09:59 PKT -->
+<!-- Household Financial Admin update 2026-12-31 12:09 PKT -->
