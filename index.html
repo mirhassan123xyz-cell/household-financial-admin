@@ -786,14 +786,16 @@ header.topbar{display:block}
 .headrow{position:relative;z-index:2;display:flex;align-items:flex-start;gap:8px}
 .headtitle{flex:1;min-width:0;padding-top:1px}
 .headtitle h1{margin:1px 0 0;font-size:clamp(19px,5.4vw,24px);line-height:1.12;font-weight:950;color:#fff;overflow-wrap:anywhere}
-.headexplain{position:relative;z-index:2;margin:8px 2px 0 52px;font-size:11.5px;line-height:1.45;font-weight:650;color:#d8e2f2}
-/* Parent card sirf collective information dikhata hai; Estimate,
-   Expenses aur Transfer child card ke andar hote hain. */
-.parentoverview{background:linear-gradient(140deg,#fff8e6,#fff);border:1.5px solid #ecd9a4;border-radius:18px;padding:13px 14px;margin:0 0 13px;box-shadow:0 8px 20px rgba(201,162,75,.16)}
-.parentoverview .potitle{display:flex;align-items:center;gap:8px;font-weight:950;color:var(--navy);font-size:14px}
-.parentoverview p{margin:6px 0 0;color:#5b6a85;font-size:12.5px;line-height:1.5;font-weight:650}
-.parentchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.parentchips span{background:#fff;border:1px solid #e8d9ae;border-radius:99px;padding:6px 10px;font-size:11.5px;font-weight:900;color:var(--navy)}
+/* Card khulne par card khud header banta hai: naam upar, Available
+   Balance aur chaar amount blocks header ke andar; neeche sirf
+   child cards (parent) ya Estimate/Expenses/Transfer + History. */
+header.topbar.cardhead{padding-bottom:0}
+.cardheadamt{position:relative;z-index:2;margin:12px -12px 0;padding:12px 12px 15px;background:rgba(3,13,32,.45);border-top:1px solid rgba(240,212,138,.28)}
+.cardheadamt .vipexp{margin-top:0}
+.cardheadamt .headblocks{margin-top:11px;background:transparent;border-top:0}
+.cardheadamt .headblock{padding:2px 7px}
+.cardheadamt .headblock:first-child{padding-left:0}
+.cardheadrow .rowbtns{display:flex;gap:8px;align-items:center}
 .childheadrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 10px}
 .childheadrow h2{margin:0}
 </style></head><body>
@@ -1107,10 +1109,9 @@ function decemberCloseYears(){ensureFields();const t=today(),now=new Date(),cy=n
    S.liabilities.some(l=>l.scope!=="yearly"&&liabYear(l)===y)))}
 function createMgmtYearForm(){ensureFields();const cy=new Date().getFullYear();
  const years=[];for(let y=cy-10;y<=cy+10;y++)years.push(y);
- modal(`<div class="createhead"><div class="chic">🗓️</div><div><b>Create Monthly Management</b><span>Saal select karein — us saal ki Monthly Management ban jayegi</span></div></div>
+ modal(`<div class="createhead"><div class="chic">🗓️</div><div><b>Create Monthly Management</b></div></div>
  <div class="field"><label>Saal (Year) Select Karein</label><select id="mgmtYearSel">
  ${years.map(y=>`<option value="${y}" ${y===cy?"selected":""}>${y}${yearClosed(y)?" 🔒 Closed — All Finance mein hai":mgmtYearsList().includes(y)?" ✓ Bani hui hai":""}</option>`).join("")}</select></div>
- <p class="muted small">Us saal ke band (closed) months ka Cash, Bank, Saving aur Liabilities usi saal ki Monthly Management mein show honge. December mein neeche Close button aayega — close karne par sab All Finance ke same accounts mein chala jayega.</p>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="doCreateMgmtYear()">Create Monthly Management</button></div>`)}
 function doCreateMgmtYear(){ensureFields();const y=+document.getElementById("mgmtYearSel").value;
  if(yearClosed(y))return showMsg(y+" ki Monthly Management pehle se close hai — us ka amount All Finance mein hai.");
@@ -1123,7 +1124,7 @@ function monthlyYearSnapshot(y){const b=zeroBal();
   const n=monthNet(mid);b.cash+=n.cash;b.bank+=n.bank;b.saving+=n.saving});
  applyFlow(b,"monthly",+y);return finishBal(b)}
 function closeDecemberForm(y){modal(`<h3>🔒 Monthly Management Close — ${y}</h3>
- <p class="muted small">${y} ki Monthly Management ka Cash All Finance ke Cash mein, Bank Balance All Finance ke Bank Balance mein, aur Saving aur Liabilities bhi All Finance ke same accounts mein chali jayengi. Monthly Management ke blocks zero ho jayenge, history mehfooz rahegi.${S.months.some(m=>+m.id.slice(0,4)===+y&&!m.closed)?" Is saal ke jo months abhi open hain, woh bhi pehle close ho jayenge taake un ka amount bhi saath chala jaye.":""}</p>
+ <p class="muted small">Cash, Bank, Saving aur Liabilities All Finance ke same accounts mein chali jayengi.</p>
  <div class="field"><label>Password</label><input id="decClosePw" type="password" inputmode="numeric"></div>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="doCloseDecember(${y})">Monthly Management Close Karein</button></div>`)}
 function doCloseDecember(y){ensureFields();
@@ -1177,7 +1178,6 @@ function openNotifications(){
  const list=myNotifications().slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
  const unread=unreadCount();
  modal(`<h3>🔔 Notifications${unread?` <span class="badge r">${unread} nayi</span>`:""}</h3>
- ${role==="admin"?'<p class="muted small">Ye woh notifications/reminders hain jo aap ne members ko bheje hain. Nayi bhejne ke liye Settings &amp; Backup mein jayen.</p>':'<p class="muted small">Admin ki bheji hui notifications aur reminders yahan aate hain.</p>'}
  ${list.length?list.map(n=>{const isUnread=role==="user"&&!(n.readBy||[]).includes(loginUser);
   const toName=n.to==="all"?"Sab Members":((userById(n.to)||{}).name||"Member");
   const readCount=(n.readBy||[]).length;
@@ -1198,17 +1198,15 @@ function openMyProfile(){if(!role)return;const pr=currentProfile();
  modal(`<h3>👤 My Profile</h3><div class="row" style="align-items:center">
  ${pr.photo?`<img class="avatar" style="width:64px;height:64px" src="${safePhoto(pr.photo)}" alt="">`:`<div class="avatar" style="width:64px;height:64px">${esc((pr.name||"?").trim().charAt(0).toUpperCase()||"?")}</div>`}
  <div class="grow"><b style="font-size:17px">${esc(pr.name)}</b><div class="small muted">${esc(pr.sub)}</div></div></div>
- <p class="muted small">${role==="admin"?"Naam aur profile picture Settings &amp; Backup se change karein.":"Aap ki profile picture Admin member profile se set karta hai."}</p>
  <div class="row"><button class="btn alt" onclick="closeModal()">Band Karein</button>
  ${role==="admin"?'<button class="btn gold" onclick="closeModal();goMod(\'settings\')">Profile Settings</button>':""}</div>`)}
 function head(title,sub,icon,kicker){const pr=currentProfile(),un=unreadCount();
  const icons={"Dashboard":"🏠","Members":"👥","Monthly":"🎛️","Inventory":"📦","Head":"🏷️","Monthly Management":"🗓️","All Finance":"🏆","Savings":"🐷","Reports Center":"📊","History & Audit":"📋","Settings & Backup":"⚙️","Purchasing":"🛒","Income / Contributions":"👛","My Profile":"👤"};
  const ic=icon&&icon!==true?icon:(icons[title]||"🏷️");
  const kick=kicker||"Household Financial";
- const explain=sub||"Ghar ke hisaab ki har cheez yahan saaf aur mehfooz nazar aati hai.";
  const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
  :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
- return `<header class="topbar"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(ic)}</div><div class="headtitle"><div class="headkicker">${esc(kick)}</div><h1>${esc(title)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div><p class="headexplain">${esc(explain)}</p></header>`}
+ return `<header class="topbar"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(ic)}</div><div class="headtitle"><div class="headkicker">${esc(kick)}</div><h1>${esc(title)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div></header>`}
 const MODULES=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["manage","🎛️","Monthly"],["inventory","📦","Inventory"],["expenses","🏷️","Head"],["finance","🗓️","Monthly Management"],["yearly","🏆","All Finance"],["savings","🐷","Savings"],["reports","📊","Reports Center"],["history","📋","History & Audit"],["settings","⚙️","Settings & Backup"]];
 function currentAccess(){if(role!=="user")return MODULES.map(m=>m[0]);const u=userById(loginUser);return u&&Array.isArray(u.access)&&u.access.length?u.access:MODULES.map(m=>m[0])}
 function visibleModules(){const a=currentAccess();return MODULES.filter(m=>a.includes(m[0]))}
@@ -1221,7 +1219,6 @@ function goMod(m){const need=m==="purchasing"||m==="income"?"manage":m;
 function toggleDrawer(open){const d=document.getElementById("drawerWrap");if(d)d.classList.toggle("open",!!open)}
 function drawerHTML(){return `<div class="drawerwrap" id="drawerWrap" onclick="if(event.target===this)toggleDrawer(false)"><aside class="drawer">
 <div class="row between"><h3>Household Finance</h3><button class="btn alt sm" onclick="toggleDrawer(false)">✕</button></div>
-<p class="sub">Household Financial Management System</p>
 ${visibleModules().map(m=>`<button class="mod ${mod===m[0]?"sel":""}" onclick="goMod('${m[0]}')"><span>${m[1]}</span>${m[2]}</button>`).join("")}
 </aside></div>`}
 let modalRerender=null;
@@ -1295,8 +1292,8 @@ function renderIncome(){
  <div class="stat navy"><div class="l">Remaining Amount</div><div class="v">${rs(remainingOf(selMonth))}</div><div class="small" style="color:#c7d2e6">Expenses minus karke</div></div></div>`:""}
  <div class="card"><h3>Select Member</h3>
  <input id="msearch" placeholder="Member search / type karein…" value="${esc(q)}" oninput="renderIncomeKeep(this)">
- <div class="scroll" style="margin-top:10px">${members.length?members.map(u=>`<div class="member ${selMember===u.id?"sel":""}" onclick="selMember='${u.id}';render()">${avatar(u)}<div class="small"><b>${esc(u.name)}</b></div><div class="small muted">${rs(paysOf(selMonth||"",u.id).reduce((a,p)=>a+p.amount,0))}</div></div>`).join(""):'<div class="empty">Koi member nahi. Pehle Members module se Create Member karein.</div>'}</div>
- ${closed?'<p><span class="badge r">🔒 Ye month close hai — sirf dekh sakte hain, nayi payment nahi.</span></p>':`
+ <div class="scroll" style="margin-top:10px">${members.length?members.map(u=>`<div class="member ${selMember===u.id?"sel":""}" onclick="selMember='${u.id}';render()">${avatar(u)}<div class="small"><b>${esc(u.name)}</b></div><div class="small muted">${rs(paysOf(selMonth||"",u.id).reduce((a,p)=>a+p.amount,0))}</div></div>`).join(""):'<div class="empty">Koi member nahi.</div>'}</div>
+ ${closed?'<p><span class="badge r">🔒 Month Closed</span></p>':`
  <div class="row"><div class="field"><label>Payment (Rs)</label><input id="payAmt" type="number" inputmode="numeric" placeholder="3000"></div>
  <div class="field"><label>Date</label><input id="payDate" type="date" value="${today()}"></div></div>
  <button class="btn gold" style="width:100%" onclick="addPayment()">Submit Payment</button>`}</div>
@@ -1309,7 +1306,7 @@ function renderIncome(){
  ${selMonth&&!closed?`<button class="btn danger" style="width:100%;margin-top:12px" onclick="closeMonthForm()">🔒 Close This Month</button>`:""}</div>`+navHTML()}
 function renderIncomeKeep(el){const v=el.value,pos=el.selectionStart;renderIncome();const n=$("#msearch");n.focus({preventScroll:true});n.setSelectionRange(pos,pos)}
 function createMonthForm(){const now=curMonth();
- modal(`<h3>Create New Month</h3><p class="muted small">Guzra month create nahi hoga. Current ya aane wala month select karein.</p>
+ modal(`<h3>Create New Month</h3>
  <div class="field"><label>Month</label><input type="month" id="newMonth" min="${now}" value="${now}"></div>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="createMonth()">Create</button></div>`)}
 function createMonth(){const v=$("#newMonth").value;if(!v)return showMsg("Month select karein.");
@@ -1343,7 +1340,7 @@ function delPayment(id){const p=S.payments.find(x=>x.id===id);
  if(!askPakka("Ye payment delete karein? Cash se bhi remove ho jayegi."))return;
  S.payments=S.payments.filter(p=>p.id!==id);save();render()}
 function closeMonthForm(){modal(`<h3>🔒 Close This Month — ${mName(selMonth)}</h3>
- <p class="muted small">Close ke baad edit/delete aur nayi payment band ho jayegi. Month sirf dekha ja sakega.</p>
+ <p class="muted small">Close ke baad edit/delete band ho jayega.</p>
  <div class="field"><label>Password</label><input id="closePw" type="password" inputmode="numeric"></div>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="closeMonth()">Close Month</button></div>`)}
 function closeMonth(){if(!selMonth||isClosedMonth(selMonth))return showMsg("Ye month pehle se close hai.");
@@ -1406,7 +1403,7 @@ function renderPurchasing(){
   body=`<div class="card"><label>Month Select (sirf open month)</label>
   <select onchange="purMonth=this.value;render()">${open.length?open.map(m=>`<option value="${m.id}" ${m.id===purMonth?"selected":""}>${mName(m.id)}</option>`).join(""):'<option value="">Koi open month nahi</option>'}</select></div>
   <div class="scroll">${S.categories.map(c=>`<button class="chip ${selCat===c.id?"sel":""}" onclick="selCat='${c.id}';selProd=null;render()">${c.icon} ${esc(c.name)}</button>`).join("")}</div>
-  <div class="scroll">${prods.length?prods.map(p=>`<div class="member ${selProd===p.id?"sel":""}" onclick="selProd='${p.id}';render()"><div class="ico" style="margin:0 auto 5px">${p.icon}</div><div class="small"><b>${esc(p.name)}</b></div><div class="small muted">${rs(p.price)}/${esc(p.unit)}</div></div>`).join(""):'<div class="empty">Is category mein product nahi. Inventory se add karein.</div>'}</div>
+  <div class="scroll">${prods.length?prods.map(p=>`<div class="member ${selProd===p.id?"sel":""}" onclick="selProd='${p.id}';render()"><div class="ico" style="margin:0 auto 5px">${p.icon}</div><div class="small"><b>${esc(p.name)}</b></div><div class="small muted">${rs(p.price)}/${esc(p.unit)}</div></div>`).join(""):'<div class="empty">Koi product nahi.</div>'}</div>
   ${sp?`<div class="card"><h3>${sp.icon} ${esc(sp.name)}</h3><div class="row">
    <div class="field"><label>Quantity (${esc(sp.unit)})</label><input id="qQty" type="number" value="1"></div>
    <div class="field"><label>Price (Rs)</label><input id="qPrice" type="number" value="${sp.price}"></div></div>
@@ -1535,7 +1532,7 @@ function createAccountWindow(){
  if(memTab==="liabilities")return liabForm(null,liabScopeTab||"manage");
  return userForm()}
 function assetForm(id){ensureFields();const a=id?assetById(id):null;
- modal(`<div class="createhead"><div class="chic">🏪</div><div><b>${a?"Edit Asset":"Create Asset"}</b><span>${a?"Aap Asset edit kar rahe hain":"Aap Asset create kar rahe hain"}</span></div></div>
+ modal(`<div class="createhead"><div class="chic">🏪</div><div><b>${a?"Edit Asset":"Create Asset"}</b></div></div>
  <div class="field"><label>Asset Naam</label><input id="asName" value="${esc(a?a.name:"")}" placeholder="Maslan Shop Rent"></div>
  <div class="field"><label>Monthly Income (Rs)</label><input id="asInc" type="number" value="${a?a.monthlyIncome:""}"></div>
  <div class="field"><label>Note</label><input id="asNote" value="${esc(a?a.note||"":"")}"></div>
@@ -1591,9 +1588,9 @@ function liabForm(id,scope){ensureFields();const l=id?liabById(id):null;if(l&&li
  const defMonth=l&&l.monthId?l.monthId:(selMonth&&!isClosedMonth(selMonth)?selMonth:(openMonths[0]||{}).id||curMonth());
  const years=mgmtYearsList().filter(y=>!yearClosed(y)||(l&&liabYear(l)===y));
  const defYear=l?liabYear(l):(finYear&&years.includes(+finYear)?+finYear:new Date().getFullYear());
- modal(`<div class="createhead"><div class="chic">🤝</div><div><b>${l?"Edit Liability":"Create Liability"}</b><span>${l?"Aap Liability (Qarz) edit kar rahe hain":"Aap Liability (Qarz) create kar rahe hain"}</span></div></div>
+ modal(`<div class="createhead"><div class="chic">🤝</div><div><b>${l?"Edit Liability":"Create Liability"}</b></div></div>
  <div class="field"><label>Liability kis card mein create hogi? (link usi module se hoga)</label><select id="lbScope" onchange="document.getElementById('lbMonthWrap').style.display=this.value==='manage'?'block':'none';document.getElementById('lbYearWrap').style.display=this.value==='monthly'?'block':'none'">
- ${LIAB_SCOPES.map(a=>`<option value="${a[0]}" ${a[0]===sc?"selected":""}>${a[2]} ${a[1]} — amount ${a[1]} module ke Liabilities box mein aayega</option>`).join("")}</select>
+ ${LIAB_SCOPES.map(a=>`<option value="${a[0]}" ${a[0]===sc?"selected":""}>${a[2]} ${a[1]}</option>`).join("")}</select>
  <div class="small muted" style="margin-top:6px">Jo amount neeche likhenge woh <b>Available Amount</b> hoga aur sirf usi module mein utilize hoga. Monthly wali liability month close hone par Monthly Management mein, aur Monthly Management close hone par All Finance mein chali jayegi.</div></div>
  <div class="field" id="lbMonthWrap" style="display:${sc==="manage"?"block":"none"}"><label>Monthly — Month Select Karein</label><select id="lbMonth">
  ${openMonths.length?openMonths.map(m=>`<option value="${m.id}" ${m.id===defMonth?"selected":""}>📅 ${mName(m.id)}</option>`).join(""):`<option value="${curMonth()}">📅 ${mName(curMonth())}</option>`}</select></div>
@@ -1710,7 +1707,7 @@ function liabTrPendingHTML(l){
  <button type="button" class="posdel" aria-label="Entry list se hatayein" onclick="delLiabTrPending('${l.id}','${e.id}')">🗑</button></div>`).join("")}
  <div class="trpendtotal"><span>Total — Submit par ye amount qarz wapas hoga</span><span>${rs(total)}</span></div></div>`:""}
  <button type="button" class="btn gold trbtn" ${list.length?"":"disabled"} onclick="submitLiabTrPending('${l.id}')">✓ Submit Karein${list.length?" — "+list.length+" "+(list.length===1?"Payment":"Payments")+" • "+rs(total):""}</button>
- ${list.length?"":'<p class="trpendhint">Account select karke Amount likhein, phir <b>+ Add</b> dabayein — entry yahan list mein aayegi. Aakhir mein <b>✓ Submit</b> se payment submit hogi aur neeche Payment History mein invoice ban jayegi.</p>'}`}
+ `}
 function execLiabRepay(id,from,amt,date,batchId){ensureFields();
  const l=liabById(id);if(!l)return{err:"Liability nahi mili."};
  if(liabClosed(l))return{err:"Ye liability close ho chuki hai."};
@@ -1757,8 +1754,7 @@ function liabTransferWindow(id,keep){ensureFields();const l=liabById(id);if(liab
   sub:"Installment Payment "+(i+1)+" • "+fmtDateShort(x.date)+" • ✓ Paid",
   amount:+x.amount||0,sign:"−",cls:"neg",method:x.fromLabel||METHOD[x.from]||"Payment"})));
  modal(`<div class="row between"><h3>⇄ Qarz Wapas Karein — Transfer to Liability</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
- <p class="muted small">${esc(l.lender)} — Remaining <b>${rs(liabRemaining(l))}</b>. Ye payment qarz utarne wala amount hai: Remaining kam hoga, Available Amount (${rs(liabAvail(l))}) nahi badhega.</p>
- <p class="muted small">Adaigi <b>${lab}</b> se hogi — ye liability abhi ${lab} module mein hai, is liye qarz bhi wahin ke Cash, Bank ya Saving se utrega.</p>
+ <p class="muted small">${esc(l.lender)} — Remaining <b>${rs(liabRemaining(l))}</b> • Available <b>${rs(liabAvail(l))}</b></p>
  <div class="field"><label>Kahan se transfer karein? (${lab})</label><select id="ltFrom" onchange="liabTrFrom=this.value;document.getElementById('ltBal').textContent=this.options[this.selectedIndex].dataset.bal">
  ${[["cash","💵 Cash"],["bank","🏦 Bank"],["saving","🐷 Saving"]].map(x=>`<option value="${x[0]}" data-bal="${cap(x[0])} Balance: ${rs(b[x[0]])}" ${liabTrFrom===x[0]?"selected":""}>${x[1]} (${lab})</option>`).join("")}</select>
  <div class="small muted" id="ltBal" style="margin-top:6px">${cap(liabTrFrom)} Balance: ${rs(b[liabTrFrom])}</div></div>
@@ -1775,7 +1771,7 @@ function renderUsers(){ensureFields();
  if(!selLiab||!liabById(selLiab))selLiab=(S.liabilities[0]||{}).id||null;
  const u=selUser?userById(selUser):null,a=selAsset?assetById(selAsset):null,l=selLiab?liabById(selLiab):null;
  let body="";
- if(memTab==="assets")body=`<div class="scroll">${S.assets.length?S.assets.map(x=>`<div class="member ${selAsset===x.id?"sel":""}" onclick="selAsset='${x.id}';render()"><div class="avatar" style="width:56px;height:56px">🏪</div><div class="small"><b>${esc(x.name)}</b></div><div class="small muted">${rs(x.monthlyIncome)}/month</div></div>`).join(""):'<div class="empty">Koi asset account nahi — upar Create Asset dabayein.</div>'}</div>${a?assetProfileHTML(a):""}`;
+ if(memTab==="assets")body=`<div class="scroll">${S.assets.length?S.assets.map(x=>`<div class="member ${selAsset===x.id?"sel":""}" onclick="selAsset='${x.id}';render()"><div class="avatar" style="width:56px;height:56px">🏪</div><div class="small"><b>${esc(x.name)}</b></div><div class="small muted">${rs(x.monthlyIncome)}/month</div></div>`).join(""):'<div class="empty">Koi asset nahi.</div>'}</div>${a?assetProfileHTML(a):""}`;
  else if(memTab==="liabilities"){
   /* Liabilities par click karne se teen cards: Monthly, Monthly
      Management, All Finance. Jis card mein liability create hogi,
@@ -1790,25 +1786,25 @@ function renderUsers(){ensureFields();
    <span class="cnt">Remaining Amount • ${t.count} qarz</span>
    <span class="cnt" style="color:#15965c">Available ${rs(t.avail)}</span>
    <span class="cnt" style="color:#d7263d">Total Liability ${rs(t.total)}</span></button>`}).join("")}</div>
-  <div class="scroll">${scopeList.length?scopeList.map(x=>`<div class="liabpick ${selLiab===x.id?"sel":""}" onclick="selLiab='${x.id}';render()"><div class="lpav">🤝</div><div class="lpinfo"><span class="lpname">${esc(x.lender)}</span><span class="lpmeta">${liabClosed(x)?'<span class="closed">🔒 Closed — Complete</span>':`<span class="due"><i>Remaining</i> ${rs(liabRemaining(x))}</span><span><i>Available</i> ${rs(liabAvail(x))}</span>`}</span></div>${selLiab===x.id?'<span class="lpcheck">✓</span>':""}</div>`).join(""):`<div class="empty">${liabScopeLabel(liabScopeTab)} mein koi liability nahi — upar Create Liability dabayein, amount ${liabScopeLabel(liabScopeTab)} module ke Liabilities box mein aayega.</div>`}</div>${sl?liabDetailHTML(sl):""}`}
- else body=`<div class="scroll">${S.users.length?S.users.map(x=>`<div class="member ${selUser===x.id?"sel":""}" onclick="selUser='${x.id}';render()">${avatar(x,56)}<div class="small"><b>${esc(x.name.split(" ")[0])}</b></div></div>`).join(""):'<div class="empty">Koi member nahi — upar Create Member dabayein.</div>'}</div>${u?memberCardHTML(u):""}`;
+  <div class="scroll">${scopeList.length?scopeList.map(x=>`<div class="liabpick ${selLiab===x.id?"sel":""}" onclick="selLiab='${x.id}';render()"><div class="lpav">🤝</div><div class="lpinfo"><span class="lpname">${esc(x.lender)}</span><span class="lpmeta">${liabClosed(x)?'<span class="closed">🔒 Closed — Complete</span>':`<span class="due"><i>Remaining</i> ${rs(liabRemaining(x))}</span><span><i>Available</i> ${rs(liabAvail(x))}</span>`}</span></div>${selLiab===x.id?'<span class="lpcheck">✓</span>':""}</div>`).join(""):'<div class="empty">Koi liability nahi.</div>' }</div>${sl?liabDetailHTML(sl):""}`}
+ else body=`<div class="scroll">${S.users.length?S.users.map(x=>`<div class="member ${selUser===x.id?"sel":""}" onclick="selUser='${x.id}';render()">${avatar(x,56)}<div class="small"><b>${esc(x.name.split(" ")[0])}</b></div></div>`).join(""):'<div class="empty">Koi member nahi.</div>'}</div>${u?memberCardHTML(u):""}`;
  const selLiabCard=memTab==="liabilities"&&selLiab?liabById(selLiab):null;
  const memberHead=memTab==="assets"
   ?[a?a.name:"Assets",a?"Ye asset card hai — monthly income, expenses aur Payment History yahan ek jagah nazar aati hai.":"Asset accounts yahan bante hain, taake un ki income aur expenses alag saaf rahen.","🏪","Members • Asset Card"]
   :memTab==="liabilities"
   ?[selLiabCard?selLiabCard.lender:"Liabilities",selLiabCard?"Ye liability card hai — Available Amount, Remaining qarz aur Payment History yahan nazar aati hai.":"Qarz ke cards yahan hain — jis module mein liability bani, us ka hisaab usi module se linked rehta hai.","🤝","Members • "+liabScopeLabel(liabScopeTab||"manage")+" Liability Card"]
   :[u?u.name:"Members",u?"Ye member card hai — is month ki contribution, remaining amount aur Payment History yahan nazar aati hai.":"Ghar ke members yahan hain — member select karein, us ka card aur hisaab neeche khul jayega.","👥","Members • Member Card"];
- const createCfg=memTab==="assets"?["Create Asset","🏪 Asset account banayein — seedha form khulega"]
-  :memTab==="liabilities"?["Create Liability — "+liabScopeLabel(liabScopeTab||"manage"),"🤝 Is card mein liability banegi — amount "+liabScopeLabel(liabScopeTab||"manage")+" module ke Liabilities box mein aayega"]
-  :["Create Member","👥 Member account banayein — seedha form khulega"];
+ const createCfg=memTab==="assets"?["Create Asset"]
+  :memTab==="liabilities"?["Create Liability — "+liabScopeLabel(liabScopeTab||"manage")]
+  :["Create Member"];
  $("#app").innerHTML=head(memberHead[0],memberHead[1],memberHead[2],memberHead[3])+`<div class="tabs">${[["members","👥 Members"],["assets","🏪 Assets"],["liabilities","🤝 Liabilities"]].map(t=>`<button class="${memTab===t[0]?"sel":""}" onclick="memTab='${t[0]}';render()">${t[1]}</button>`).join("")}</div>
- <button class="createAcctBtn" onclick="createAccountWindow()"><span class="caic">+</span><span><b>${createCfg[0]}</b><span>${createCfg[1]}</span></span><span class="caarrow">›</span></button>
+ <button class="createAcctBtn" onclick="createAccountWindow()"><span class="caic">+</span><span><b>${createCfg[0]}</b></span><span class="caarrow">›</span></button>
  ${body}`+navHTML()}
 
 /* ---------- MANAGE (Income + Purchasing + Inventory) ---------- */
 function amountBoxes(mid){const closed=mid&&isClosedMonth(mid),inc=mid&&!closed?incomeOf(mid):0,exp=mid&&!closed?purchPoolTotal(mid)+manageExpTotal(mid):0;
- return `<div class="aboxes"><div class="abox"><div class="l">⬇ Total Income</div><div class="v">${rs(inc)}</div><div class="small muted">↑ this month</div></div>
- <div class="abox"><div class="l">🛒 Total Expenses</div><div class="v">${rs(exp)}</div><div class="small muted">purchasing + Monthly Head</div></div>
+ return `<div class="aboxes"><div class="abox"><div class="l">⬇ Total Income</div><div class="v">${rs(inc)}</div></div>
+ <div class="abox"><div class="l">🛒 Total Expenses</div><div class="v">${rs(exp)}</div></div>
  <div class="abox navy"><div class="l">👛 Remaining Balance</div><div class="v">${rs(inc-exp)}</div><div class="small" style="color:#c7d2e6">Income − Expenses</div></div></div>`}
 const METHOD={cash:"💵 Cash",bank:"🏦 Bank",saving:"🐷 Saving"};
 /* Month ke amount boxes ki setting:
@@ -1841,10 +1837,10 @@ function incomeBoxes(mid){
  ${liabBoxHTML(d.liabT)}
  </div>
  <div class="calcbox total"><div class="dic">🧮</div><div><div class="gl">Total</div><div class="gs">Cash + Bank</div></div><div class="gv">${rs(d.total)}</div></div>
- <div class="grandbar"><div class="dic">👛</div><div><div class="gl">Grand Total</div><div class="gs">${d.closed?"Month close — amount Monthly Management mein chala gaya":"Cash + Bank + Saving + Liabilities"}</div></div><div class="gv">${rs(d.grand)}</div></div>
+ <div class="grandbar"><div class="dic">👛</div><div><div class="gl">Grand Total</div><div class="gs">${d.closed?"🔒 Month Closed":"Cash + Bank + Saving + Liabilities"}</div></div><div class="gv">${rs(d.grand)}</div></div>
  <div class="aboxes">
- <div class="abox"><div class="l">⬇ Total Income</div><div class="v">${rs(inc)}</div><div class="small muted">is month ki income</div></div>
- <div class="abox"><div class="l">⇄ Total Transfer</div><div class="v">${rs(tr)}</div><div class="small muted">cardon mein transfer</div></div>
+ <div class="abox"><div class="l">⬇ Total Income</div><div class="v">${rs(inc)}</div></div>
+ <div class="abox"><div class="l">⇄ Total Transfer</div><div class="v">${rs(tr)}</div></div>
  <div class="abox navy"><div class="l">👛 Remaining Balance</div><div class="v">${rs(inc-tr)}</div><div class="small" style="color:#c7d2e6">Income − Transfer</div></div></div>`}
 function captureInc(){const a=document.getElementById("incAmt"),d=document.getElementById("incDate");
  if(a)incAmtVal=a.value;if(d&&d.value)incDateVal=d.value}
@@ -1860,11 +1856,11 @@ function addIncomePanelHTML(){
   ?(S.assets.length?S.assets.map(a=>{const paid=S.payments.filter(p=>p.month===selMonth&&p.assetId===a.id).reduce((x,p)=>x+p.amount,0);
     return `<div class="member ${selIncAsset===a.id?"sel":""}" onclick="incSelect('${a.id}')"><div class="avatar" style="width:56px;height:56px">🏪</div><div class="small"><b>${esc(a.name)}</b></div>
     <div class="small" style="color:${paid>=(+a.monthlyIncome||0)&&paid>0?"var(--green)":"#c98a00"};font-weight:800">${paid>0?rs(paid)+" paid":rs(a.monthlyIncome)+"/month"}</div></div>`}).join("")
-   :'<div class="empty">Koi asset account nahi. Members module se Create Account karein.</div>')
+   :'<div class="empty">Koi asset nahi.</div>')
   :(S.users.length?S.users.map(u=>{const paid=paysOf(selMonth||"",u.id).reduce((a,p)=>a+p.amount,0);
     return `<div class="member ${selMember===u.id?"sel":""}" onclick="incSelect('${u.id}')">${avatar(u,56)}<div class="small"><b>${esc(u.name.split(" ")[0])}</b></div>
     <div class="small" style="color:${paid>=(+u.fixed||0)?"var(--green)":"#c98a00"};font-weight:800">${paid>0?rs(paid)+" paid":rs(u.fixed)+" due"}</div></div>`}).join("")
-   :'<div class="empty">Koi member nahi. Members module se Create Account karein.</div>');
+   :'<div class="empty">Koi member nahi.</div>');
  return `<div class="card incpanel"><div class="row between"><h3>⊕ Add Income — ${mName(selMonth)}</h3><button class="btn alt sm" style="flex:none" onclick="toggleAddIncome()">✕ Band</button></div>
  <div class="tabs">${[["members","👥 Members"],["assets","🏪 Assets"]].map(t=>`<button class="${incSource===t[0]?"sel":""}" onclick="incSetSource('${t[0]}')">${t[1]}</button>`).join("")}</div>
  <div class="memrowbox"><div class="row between"><span class="small muted"><b>${isAsset?"Assets":"Members"} Select Karein</b></span><span class="small muted">Scroll ›</span></div>
@@ -1992,7 +1988,7 @@ function trPendingHTML(ctx,list,disabled){
  <button type="button" class="posdel" aria-label="Entry list se hatayein" onclick="delTrPending('${ctx}','${e.id}')">🗑</button></div>`).join("")}
  <div class="trpendtotal"><span>Total — Submit par ye amount transfer hoga</span><span>${rs(total)}</span></div></div>`:""}
  <button type="button" class="btn gold trbtn" ${disabled||!list.length?"disabled":""} onclick="submitTrPending('${ctx}')">✓ Submit Karein${list.length?" — "+list.length+" "+(list.length===1?"Transfer":"Transfers")+" • "+rs(total):""}</button>
- ${list.length?"":'<p class="trpendhint">Pehle From aur To card select karke Amount likhein, phir <b>+ Add</b> dabayein — entry yahan list mein aayegi. Aakhir mein <b>✓ Submit</b> se payment submit hogi aur neeche Payment History mein invoice ban jayegi.</p>'}`}
+ `}
 function buildTrEntry(ctx){ensureFields();
  const acctLabel=a=>METHOD[a]+" Account";
  const liabLabel=l=>"🤝 Liabilities"+(l?" ("+l.lender+")":"");
@@ -2209,17 +2205,17 @@ function transferPanelHTML(closed){ensureFields();
  ${liabs.length?`<div class="trcircles">${liabs.map(l=>circ(`data-mtoliab="${l.id}" onclick="monTrPickToLiab('${l.id}')"`,
    "🤝",l.lender,"Remaining",rs(liabRemaining(l)),l.id===monTrToLiab)).join("")}</div>
  <div class="trselbal" id="mtrToLiabBal" style="display:${monTrToLiab?"flex":"none"}">${monTrToLiab?selBal(liabById(monTrToLiab).lender,liabRemaining(liabById(monTrToLiab)),"Remaining Amount"):""}</div>`
- :'<div class="empty">Is month ki koi liability nahi — Members &gt; Liabilities &gt; Monthly card mein pehle liability banayein.</div>'}</div>`:""}`
+ :'<div class="empty">Koi liability nahi.</div>'}</div>`:""}`
  :`<div class="trlab">To — Monthly Card Select Karein</div>
  ${parents.length?`<div class="trcircles">${parents.map(par=>circ(`onclick="monTrParentChange('${par.id}')"`,
    esc(par.icon||"🪪"),par.name,"Estimate",rs(parentEstOf(par)),par.id===trParent,false,
    ["Available Amount",rs(headTotals(par).rem)])).join("")}</div>`
-  :`<div class="empty">${trMonth?mName(trMonth):"Is month"} ka koi open Monthly Card nahi — closed card Transfer ke To mein show nahi hota. Head &gt; Monthly mein pehle Monthly Card banayein, phir us ke andar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
+  :'<div class="empty">Koi card nahi.</div>' }
  ${selParent?`<div class="trcardblock">
  <div class="trlab">Card Select Karein — Beech Mein Available Amount, Neeche Estimate Price Hai</div>
  ${inners.length?`<div class="trcircles">${inners.map(innerCard).join("")}</div>
  <div class="trselbal" id="mtrCardBal" style="display:${selCard?"flex":"none"}">${selCard?selBal(selCard.card.name,headRemaining(selCard.card)):""}</div>`
- :`<div class="empty">"${esc(selParent.name)}" ke andar koi open card nahi — closed card Transfer ke To mein show nahi hota. Naya card banane ke liye Head &gt; Monthly mein ye card kholein aur upar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan show hoga.</div>`}
+ :'<div class="empty">Koi card nahi.</div>' }
  </div>`:""}`;
  return `<div class="card trpage">
  ${trModeBarHTML(monTrMode,"monTrModeSet")}
@@ -2238,7 +2234,7 @@ function transferPanelHTML(closed){ensureFields();
  <input id="trAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0" value="${esc(trAmtVal)}" oninput="updTrPreview()"></div>
  <p class="trwarn" id="trPreview" style="display:none"></p>
  ${trPendingHTML("mon",trPending.mon.filter(e=>e.p.month===selMonth),closed||!selMonth)}
- ${closed?'<p><span class="badge r">🔒 Ye month close hai — transfer nahi ho sakta.</span></p>':""}
+ ${closed?'<p><span class="badge r">🔒 Month Closed</span></p>':""}
  </div></div>`}
 function updTrPreview(){captureTr();
  const amt=+trAmtVal||0,fromLiab=trFrom==="liabilities";
@@ -2436,7 +2432,7 @@ function editReceipt(id){const b=payBatches(selMonth).find(x=>x.id===id);if(!b)r
  if(isClosedMonth(selMonth))return showMsg("Ye month close hai — receipt edit nahi ho sakti.");
  const groups=receiptMemberGroups(b.items);let seq=0;
  modal(`<h3>✏️ Receipt ${b.no} Edit Karein</h3>
- <p class="muted small">📅 ${fmtDate(b.date)} • ${mName(selMonth)} Month • ${b.items.length} payments sequence mein hain. Har bande ki amounts usi bande ke neeche hain — kisi bhi amount, account, date ya bande ko change karke Save karein, totals aur account balances real-time update ho jayenge.</p>
+ <p class="muted small">📅 ${fmtDate(b.date)} • ${mName(selMonth)}</p>
  ${groups.map(g=>`<div class="rcptmember">${g.asset?'<div class="avatar">🏪</div>':avatar(userById(g.userId),34)}
   <div class="grow"><b>${esc(g.name)}</b> <span class="badge ${g.asset?"y":"g"}">${g.asset?"Asset":"Member"}</span>
   <div class="small muted">${g.items.length} ${g.items.length===1?"payment":"payments"} — ${rs(g.total)}</div></div></div>
@@ -2482,7 +2478,7 @@ function manageIncomeBody(closed){
  <button class="${monStrip==="income"?"sel":""}" ${closed||!selMonth?"disabled":""} aria-pressed="${monStrip==="income"}" onclick="monStripSet('income')">👛 Income</button>
  <button class="${monStrip==="transfer"?"sel":""}" ${!selMonth?"disabled":""} aria-pressed="${monStrip==="transfer"}" onclick="monStripSet('transfer')">⇄ Transfer</button></div>
  ${selMonth?monArrowHTML(closed):""}
- ${closed?'<p><span class="badge r">🔒 Ye month close hai — sirf history dekh sakte hain, nayi income / transfer nahi. Transfer dabayein, phir neeche wale arrow se Transfer History dekhein.</span></p>':""}
+ ${closed?'<p><span class="badge r">🔒 Month Closed</span></p>':""}
  ${monStrip==="income"&&monFormOpen&&!closed&&selMonth?addIncomePanelHTML():""}
  ${monStrip==="transfer"&&selMonth&&monFormOpen&&!closed?transferPanelHTML(closed):""}
  ${monHistoryHTML(closed)}`}
@@ -2550,7 +2546,7 @@ function submitPurchase(){const r=purSyncFromDOM(),m=selMonth?monthObj(selMonth)
  savePurchase()}
 function purReportHTML(){
  if(!cart.length)return `<div class="headreport"><h4>🧾 Purchasing Report List</h4>
- <div class="empty">Plus (+) dabayen — entry yahan Number 1, 2, 3… ki report list mein add hoti jayegi.</div></div>`;
+ <div class="empty">Koi entry nahi.</div></div>`;
  const total=cart.reduce((a,i)=>a+i.price*i.qty,0);
  const head=`<tr><th>No.</th><th>Category</th><th>Product</th><th>Date</th><th>Unit</th><th class="amt2">Unit Price</th><th>Quantity</th><th class="amt2">Total</th><th></th></tr>`;
  const body=cart.map((i,x)=>`<tr><td class="num">${x+1}</td><td>${esc(i.catName||"")}</td>
@@ -2658,7 +2654,7 @@ function posReportHTML(kind,listTitle){const list=POS[kind].cart();
  <h4>${esc(listTitle)}</h4><span class="pill">${list.length} Item${list.length===1?"":"s"}</span></div>
  <div class="postablewrap"><table class="postable">
  <thead><tr><th>No</th><th>Product</th><th>Qty</th><th class="r">Price</th><th class="r">Total</th><th style="width:${POS[kind].edit?58:30}px"></th></tr></thead>
- <tbody>${list.length?rows:`<tr><td colspan="6" style="text-align:center;color:var(--mute);padding:16px 8px;white-space:normal">Product select karke Quantity likhein, phir Plus Add dabayen — entry yahan list mein add ho jayegi.</td></tr>`}</tbody>
+ <tbody>${list.length?rows:`<tr><td colspan="6" style="text-align:center;color:var(--mute);padding:16px 8px;white-space:normal">Koi entry nahi.</td></tr>`}</tbody>
  </table></div></div>`}
 function posFormHTML(kind,cfg){const st=posState[kind],r=POS[kind].row(),list=POS[kind].cart();
  const prods=S.products.filter(p=>p.catId===r.catId);
@@ -2723,12 +2719,11 @@ function managePurchasingBody(closed,cardId,histOnly){
  const grand=cart.reduce((a,i)=>a+i.price*i.qty,0)+curTotal;
  const ready=S.categories.length&&prods.length&&unitNames.length;
  const card=cardId?S.heads.find(x=>x.id===cardId):null;
- const limitBanner=card?`<div class="cardlimit">🪪 <b>${esc(card.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(card))}</b> • Expenses <b>${rs(headExpensesTotal(card))}</b> • Remaining <b>${rs(headRemaining(card))}</b><br>Is card mein sirf Remaining tak purchasing hogi. Is se zyada purchasing submit karne par error aayega.</div>`:"";
+ const limitBanner=card?`<div class="cardlimit">🪪 <b>${esc(card.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(card))}</b> • Expenses <b>${rs(headExpensesTotal(card))}</b> • Remaining <b>${rs(headRemaining(card))}</b></div>`:"";
  if(cardId)posClampDate(r,selMonth);
  const panel=cardId?posFormHTML("pur",{title:"🧾 Add Expenses — "+(card?card.name:""),listTitle:"Expenses Report List",submitLabel:"Submit",closed:closed,closedMsg:"🔒 Ye month close hai — purchasing nahi ho sakti.",submitDisabled:!(selMonth&&!closed&&(cart.length||(S.categories.length&&prods.length)))})
  :purPanel?`
  <div class="card"><h3>${cardId?"🧾 Expenses — Purchasing":"🛒 Add Purchasing"}</h3>
- <p class="muted small">Category select karein, product select karein, date auto aa jayegi, unit select karein, unit price aur quantity likhein — total khud ban jayega. Plus (+) dabane se ye entry neeche report list mein Number 1, 2, 3… ban kar add ho jayegi; phir agli entry likh kar Plus dabayen, aakhir mein Purchase karein.</p>
  ${ready?`<div class="exprow"><div class="expgrid">
  <div class="field"><label>Category Select Karein</label><select id="purCat" onchange="purSetCat(this.value)">${S.categories.map(c=>`<option value="${c.id}" ${c.id===r.catId?"selected":""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></div>
  <div class="field"><label>Product Select Karein</label><select id="purProd" onchange="purSetProd(this.value)">${prods.map(p=>`<option value="${p.id}" ${p.id===r.prodId?"selected":""}>${p.icon} ${esc(p.name)}</option>`).join("")}</select></div>
@@ -2739,12 +2734,12 @@ function managePurchasingBody(closed,cardId,histOnly){
  <div class="field" style="grid-column:1/-1"><label>Total</label><input id="purTotal" readonly value="${rs(curTotal)}"></div>
  </div><div class="exptotal"><span class="grow">Unit Price × Quantity = Total</span><b id="purTotalText">${rs(curTotal)}</b>
  <button class="plusrow" aria-label="Report list mein add karein" onclick="addPurRow()">+</button></div></div>`
- :`<div class="empty">${!S.categories.length?"Pehle Inventory se category banayein.":!prods.length?"Is category mein product nahi. Inventory se product add karein.":"Pehle Inventory se unit banayein."}</div>
+ :`<div class="empty">${!S.categories.length?"Koi category nahi.":!prods.length?"Koi product nahi.":"Koi unit nahi."}</div>
  ${S.categories.length?`<div class="field"><label>Category Select Karein</label><select id="purCat" onchange="purSetCat(this.value)">${S.categories.map(c=>`<option value="${c.id}" ${c.id===r.catId?"selected":""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></div>`:""}`}
  ${purReportHTML()}
  <div class="totalbar"><span>Grand Total</span><span id="purGrandTotal">${rs(grand)}</span></div>
  <button class="btn gold" style="width:100%;margin-top:11px" ${selMonth&&!closed&&(cart.length||ready)?"":"disabled"} onclick="submitPurchase()">✓ Submit / Purchase</button>
- ${closed?'<p><span class="badge r">🔒 Ye month close hai — purchasing nahi ho sakti.</span></p>':""}</div>`:"";
+ ${closed?'<p><span class="badge r">🔒 Month Closed</span></p>':""}</div>`:"";
  const invs=selMonth?purchOf(selMonth).filter(p=>!cardId||p.headCardId===cardId).slice().sort((a,b)=>a.date<b.date?1:-1):[];
  const purRows=invs.slice().reverse().flatMap(inv=>inv.items.map((i,x)=>({id:inv.id+"-"+x,batchId:inv.id,date:inv.date||i.date||"",
    from:card?"🪪 "+card.name+" Card":"🛒 Purchasing",to:(i.icon||"🛒")+" "+i.name,
@@ -2762,7 +2757,7 @@ function managePurchasingBody(closed,cardId,histOnly){
  if(cardId)return limitBanner+panel;
  return limitBanner+(purPanel?"":amountBoxes(selMonth))+
  `<div class="row" style="margin-bottom:10px"><button class="arrowbtn" aria-label="Purchasing panel show/hide" onclick="purPanel=!purPanel;render()">${purPanel?"⌃":"⌄"}</button>
- <span class="small muted">${purPanel?"Arrow dabayen — panel hide, amount boxes + history upar":"Arrow dabayen — purchasing panel show"}</span></div>`+panel+hist}
+ </div>`+panel+hist}
 function editCart(x){const i=cart[x];const unitNames=S.units.map(u=>u.name);
  if(i.unit&&!unitNames.includes(i.unit))unitNames.push(i.unit);
  modal(`<h3>Edit — ${esc(i.name)}</h3><div class="row">
@@ -2857,22 +2852,21 @@ function manageExpensesBody(closed){
  const srcOpt=(v,ic,l,bal)=>`<option value="${v}">${ic} ${l}${bal!=null?" — Balance "+rs(bal):""}</option>`;
  return incomeBoxes(selMonth)+`
  <div class="card"><h3>🧾 Expenses — Card Mein Transfer</h3>
- <p class="muted small">Pehle Month select karein, phir us month ke andar bana hua Card (maslan Rashan) select karein, phir Transfer Account aur Transfer Amount likh kar Transfer dabayen. Amount usi card ke Transfer Amount mein aa jayega.</p>
  <div class="field"><label>1) Month Select Karein</label>
  <select onchange="selMonth=this.value;purMonth=this.value;histInv=null;render()">${S.months.length?S.months.slice().sort((a,b)=>a.id<b.id?1:-1).map(x=>`<option value="${x.id}" ${x.id===selMonth?"selected":""}>📅 ${mName(x.id)}${x.closed?" 🔒 Closed":""}</option>`).join(""):'<option value="">Koi month nahi</option>'}</select></div>
  <div class="field"><label>2) Card Select Karein — Head</label>
  ${inners.length?`<select id="mgHead">${inners.map(({card:c,parent:p})=>`<option value="${c.id}">${esc(c.icon||"🪪")} ${esc(c.name)} — ${esc(p.name)} ke andar • Transfer ${rs(headTransferTotal(c))} • Remaining ${rs(headRemaining(c))}</option>`).join("")}</select>`
- :`<div class="empty">Is month ke andar abhi koi open card nahi — closed card yahan show nahi hota. Head &gt; Monthly mein ${selMonth?mName(selMonth):"month"} card kholein aur upar <b>+ Create Card</b> se Rashan jaisa card banayein — woh card yahan Head ban kar show hoga.</div>`}</div>
+ :'<div class="empty">Koi card nahi.</div>' }</div>
  <div class="field"><label>3) Transfer Account Select Karein — Payment Kahan Se Hai?</label><select id="mgSource" onchange="document.getElementById('mgLiabWrap').style.display=this.value==='liabilities'?'block':'none'">
  ${srcOpt("cash","💵","Cash",b.cash)}${srcOpt("bank","🏦","Bank",b.bank)}${srcOpt("saving","🐷","Saving",b.saving)}${srcOpt("liabilities","🤝","Liabilities",liabAvailTotal("manage",selMonth))}</select></div>
  <div class="field" id="mgLiabWrap" style="display:none"><label>Liability Account Select Karein — sirf is month ki</label>
  ${liabListFor("manage",selMonth).length?`<select id="mgLiab">${liabListFor("manage",selMonth).map(l=>`<option value="${l.id}">🤝 ${esc(l.lender)} — Available Amount ${rs(liabAvail(l))}</option>`).join("")}</select>`
- :'<div class="empty">Is month ki koi liability nahi — Members &gt; Liabilities &gt; Monthly card mein banayein.</div>'}</div>
+ :'<div class="empty">Koi liability nahi.</div>'}</div>
  <div class="row"><div class="field"><label>4) Transfer Amount (Rs)</label><input id="mgAmt" type="number" min="0" placeholder="Rs 0"></div>
  <div class="field"><label>Date</label><input id="mgDate" type="date" value="${today()}"></div></div>
  <div class="field"><label>Note</label><input id="mgNote" placeholder="Note likhein"></div>
  <button class="btn gold" style="width:100%" ${closed||!selMonth||!inners.length?"disabled":""} onclick="doManageExpense()">⇄ Transfer — Card Mein Amount Bhejein</button>
- ${closed?'<p><span class="badge r">🔒 Ye month close hai — nayi payment nahi.</span></p>':""}</div>
+ ${closed?'<p><span class="badge r">🔒 Month Closed</span></p>':""}</div>
  <div class="card"><h3>🧾 Expenses History — ${mName(selMonth)}</h3>
  ${list.length?list.map(e=>`<div class="listrow"><div class="ico">${e.kind==="headToAccount"?"⇄":"🧾"}</div>
  <div class="grow"><b>${esc(e.headName)}${e.kind==="headToAccount"?" Card":""}</b><div class="small muted">${esc(e.note||"")} • ${e.date} • ${e.kind==="headToAccount"?(e.toAccount==="liabilities"?"🤝 Liabilities":METHOD[e.toAccount]):e.liabBorrow?"🤝 Liabilities":METHOD[e.account||"cash"]}</div></div>
@@ -2913,7 +2907,7 @@ function monthCardHTML(mid){const d=monthBoxData(mid);
  return `<button class="headlistcard vipmonth monthcardbtn" onclick="openMonthCard('${mid}')">
  <div class="row" style="align-items:center"><div class="ico" style="width:52px;height:52px;font-size:26px;flex:none">📅</div>
  <div class="grow"><div class="hname" style="white-space:nowrap">${mName(mid)}</div>
- <div class="small muted">${d.closed?"🔒 Closed month":"Click karke andar ka data dekhein"}</div></div>
+ ${d.closed?'<div class="small muted">🔒 Closed</div>':""}</div>
  <span class="vipbadge" style="flex:none">${d.closed?"CLOSED":"OPEN"}</span><span style="font-size:26px;color:#f0d48a;font-weight:900;flex:none">›</span></div>
  <div class="vipexp"><div class="l">GRAND TOTAL</div><div class="v"><span>${rs(d.grand)}</span></div></div>
  <div class="headmini">${mini("💵 CASH",d.cash)}${mini("🏦 BANK",d.bank)}${mini("🐷 SAVING",d.saving)}${mini("🤝 LIABILITIES",d.liab,d.liab>0)}</div>
@@ -2930,10 +2924,10 @@ function renderManage(){
  if(!monOpen||!monthObj(monOpen)){
   const months=S.months.slice().sort((a,b)=>a.id<b.id?1:-1);
   $("#app").innerHTML=head("Monthly","Har month ka apna card yahan hai — month kholein, us ki Income, Transfer aur Payment History andar milegi.","🎛️","Monthly Module")+`
-  <button class="createMonthBtn" onclick="createMonthForm()"><span class="cmic">+</span><span><b>Create Month</b><span>Naya month banayein — us ka card neeche ban jayega</span></span><span class="cmarrow">›</span></button>
+  <button class="createMonthBtn" onclick="createMonthForm()"><span class="cmic">+</span><span><b>Create Month</b></span><span class="cmarrow">›</span></button>
   <div style="margin-bottom:12px">${liabBoxHTML(liabScopeTotals("manage"))}</div>
   ${months.length?months.map(x=>monthCardHTML(x.id)).join("")
-   :'<div class="card"><div class="empty">Abhi koi month nahi — upar <b>Create Month</b> dabakar pehla month banayein, us ka card yahan neeche ban jayega.</div></div>'}`+navHTML();return}
+   :'<div class="card"><div class="empty">Koi month nahi.</div></div>'}`+navHTML();return}
  selMonth=monOpen;purMonth=monOpen;
  const m=monthObj(monOpen),closed=!!m.closed;
  $("#app").innerHTML=head(mName(monOpen),closed?"Ye month close hai — is ka data aur Payment History sirf dekh sakte hain, nayi entry nahi hogi.":monStrip==="income"?"Is month ki Income yahan member se aati hai — Add karke submit karein, neeche Payment History ban jayegi.":monStrip==="transfer"?"Is month ka Transfer yahan hota hai — account se account ya account se child card mein amount bhejein.":"Ye is month ka card hai — Income, Transfer, balances aur Payment History yahan ek jagah hai.","📅","Monthly • Month Card"+(closed?" • Closed":""))+`
@@ -2943,9 +2937,8 @@ function renderManage(){
 
 let photoData="";
 function userForm(id){const u=id?userById(id):null;photoData=u?u.photo||"":"";
- modal(`<div class="createhead"><div class="chic">👥</div><div><b>${u?"Edit Member":"Create Member"}</b><span>${u?"Aap Member edit kar rahe hain":"Aap Member create kar rahe hain"}</span></div></div>
- <div class="field"><label>Profile Picture</label><input type="file" accept="image/*" onchange="readPhoto(this)"><p class="muted small">Ye picture member ki profile mein show hogi.</p>
- <div id="photoPrev" style="margin-top:8px">${photoData?`<img class="avatar" src="${photoData}">`:""}</div></div>
+ modal(`<div class="createhead"><div class="chic">👥</div><div><b>${u?"Edit Member":"Create Member"}</b></div></div>
+ <div class="field"><label>Profile Picture</label><input type="file" accept="image/*" onchange="readPhoto(this)"> <div id="photoPrev" style="margin-top:8px">${photoData?`<img class="avatar" src="${photoData}">`:""}</div></div>
  <div class="field"><label>Name</label><input id="uuName" value="${esc(u?u.name:"")}"></div>
  <div class="row"><div class="field"><label>Age</label><input id="uuAge" type="number" value="${esc(u?u.age:"")}"></div>
  <div class="field"><label>Fixed Price (Rs)</label><input id="uuFixed" type="number" value="${u?u.fixed:""}"></div></div>
@@ -3046,7 +3039,7 @@ function renderFinance(){
  $("#app").innerHTML=head("Monthly Management — "+fy,"Close hue months ka paisa yahan sambhalta hai — balances, Transfer aur Payment History isi saal ke hisaab se hai.","🗓️","Monthly Management Module")+
  `<button class="createMonthBtn" onclick="createMgmtYearForm()"><span class="cmic">+</span><span><b>Create Monthly Management</b><span>Kisi bhi saal ko select karke us ki Monthly Management banayein</span></span><span class="cmarrow">›</span></button>
  <div class="scroll">${mgmtYearsList().map(y=>`<button class="chip ${y===fy?"sel":""}" onclick="finYear=${y};render()">🗓️ ${y}${yearClosed(y)?" 🔒":""}</button>`).join("")}</div>
- ${yearClosed(fy)?'<p><span class="badge r">🔒 '+fy+' ki Monthly Management close hai — amount All Finance mein hai.</span></p>':""}`+
+ ${yearClosed(fy)?'<p><span class="badge r">🔒 '+fy+' Closed</span></p>':""}`+
  balBlocks(b,"monthly",fy)+
  mgmtTransferRowHTML(finTrOpen)+
  (finTrOpen?mgmtTransferHTML():"")+`
@@ -3095,13 +3088,12 @@ function headPanelHTML(scope="monthly"){ensureFields();const list=headsForScope(
     Monthly Management / Head > All Finance mein hain — ek hi list,
     ek hi balance. Card par click karne se Head mein wohi card khulta hai. */
  return `<div class="card"><div class="row between"><h3>🏷️ Create Head — ${headScopeLabel(scope)}</h3><span class="badge y">${list.length} Heads</span></div>
- <p class="muted small">Ye wohi heads/cards hain jo <b>Head &gt; ${headScopeLabel(scope)}</b> mein hain — yahan banaya card wahan aur wahan banaya card yahan show hoga. Transfer row ke arrow se form khol kar Cash, Bank, Saving ya Liabilities se amount bhejein, wohi amount card ke Transfer Amount aur Remaining Amount mein aa jayega. Assets sirf Members module se create hote hain.</p>
  <div class="field"><label>Head Name</label><input id="hName" placeholder="New head naam likhein"></div>
  <button class="btn gold" style="width:100%" onclick="addHead('${scope}')">+ Create Head</button>
  <div class="row between" style="margin:16px 0 10px"><h3 style="margin:0">Created Heads — ${headScopeLabel(scope)}</h3>
  <button class="btn alt sm" onclick="goHeadScope('${scope}')">Head &gt; ${headScopeLabel(scope)} ›</button></div>
  ${list.length?list.map(headCardHTML).join("")
- :`<div class="empty">Koi head nahi — pehla head banayein, ya Head &gt; ${headScopeLabel(scope)} mein Create Head se banayein. Wohi card yahan show hoga.</div>`}</div>`}
+ :'<div class="empty">Koi head nahi.</div>' }</div>`}
 function yearlyHeadHTML(){return headPanelHTML("allfinance")}
 function expModeTabs(mode,fn){return `<div class="tabs" style="margin-bottom:12px">
  <button class="${mode==="expenses"?"sel":""}" onclick="${fn}('expenses')">🧾 Expenses</button>
@@ -3114,10 +3106,10 @@ function assetExpenseWindow(id){ensureFields();if(id)selAsset=id;
 function setFinExpMode(m){captureSplitForm("me");finExpMode=m;if(document.getElementById("modal"))expenseForm();else render()}
 function headSelectHTML(id,scope="monthly",sel=null){const list=headsForScope(scope).filter(h=>!headTransferBlocked(h));return `<div class="field"><label>Head Select Karein — Head &gt; ${headScopeLabel(scope)} se linked</label>
  ${list.length?`<select id="${id}">${list.map(h=>{const p=h.parentId?S.heads.find(x=>x.id===h.parentId):null;return `<option value="${h.id}" ${sel===h.id?"selected":""}>${esc(h.icon||"🏷️")} ${esc(h.name)}${p?" — "+esc(p.name)+" ke andar":""}${h.monthId?" — "+mName(h.monthId):""} • Available ${rs(headRemaining(h))}</option>`}).join("")}</select>`
- :`<div class="empty">Koi open Head nahi — closed card yahan show nahi hota. Pehle Head &gt; ${headScopeLabel(scope)} mein head banayein. Wohi card yahan select hoga.</div>`}</div>`}
+ :'<div class="empty">Koi head nahi.</div>' }</div>`}
 function assetSelectHTML(id){ensureFields();return `<div class="field"><label>Assets Account Select Karein</label>
  ${S.assets.length?`<select id="${id}">${S.assets.map(a=>`<option value="${a.id}" ${selAsset===a.id?"selected":""}>🏪 ${esc(a.name)} — Monthly Income ${rs(a.monthlyIncome)}</option>`).join("")}</select>`
- :'<div class="empty">Koi Assets account nahi — Members se Create Account karein.</div>'}</div>`}
+ :'<div class="empty">Koi asset nahi.</div>'}</div>`}
 let splitPending={ye:[],me:[]},splitFormState={ye:{},me:{}};
 function captureSplitForm(prefix){const st=splitFormState[prefix]||(splitFormState[prefix]={});
  const g=id=>document.getElementById(id);
@@ -3143,7 +3135,7 @@ function splitPendingHTML(prefix){
  <button type="button" class="posdel" aria-label="Entry list se hatayein" onclick="delSplitPending('${prefix}','${e.id}')">🗑</button></div>`).join("")}
  <div class="trpendtotal"><span>Total — Submit par ye amount transfer hoga</span><span>${rs(total)}</span></div></div>`:""}
  <button type="button" class="btn gold trbtn" ${list.length?"":"disabled"} onclick="submitSplitPending('${prefix}')">✓ Submit Karein${list.length?" — "+list.length+" "+(list.length===1?"Entry":"Entries")+" • "+rs(total):""}</button>
- ${list.length?"":'<p class="trpendhint">Account mein Amount likh kar <b>+ Add</b> dabayein — entry yahan list mein aayegi. Aakhir mein <b>✓ Submit</b> se payment submit hogi aur neeche Payment History mein invoice ban jayegi.</p>'}`}
+ `}
 function addSplitPending(prefix){ensureFields();const st=captureSplitForm(prefix);
  const mode=prefix==="ye"?yearExpMode:finExpMode;
  const amounts={cash:+st.amounts.cash||0,bank:+st.amounts.bank||0,saving:+st.amounts.saving||0,
@@ -3240,7 +3232,7 @@ function yearlyExpensesHTML(){ensureFields();const st=splitFormState.ye||{};
  <div class="field"><label>Date</label><input id="yeDate" type="date" value="${esc(st.date||today())}"></div></div>
  ${splitAccHTML("ye")}
  ${splitPendingHTML("ye")}
- <p class="muted small">Har account mein Amount likh kar + Add dabayein, entry list mein add ho jayegi. Aakhir mein ✓ Submit dabane par har account se utne hi paise minus honge jitne list mein likhe hain, aur neeche Payment History mein invoice ban jayegi.</p></div>`}
+ </div>`}
 function yeTotal(){return splitTotal("ye")}
 function renderYearly(){ensureFields();
  const list=S.yearlyClosings.slice().sort((a,b)=>b.year-a.year);
@@ -3268,7 +3260,7 @@ function renderYearly(){ensureFields();
  </div></div>`+navHTML()}
 function buyAssetForm(){ensureFields();const b=yearlyBalances();
  modal(`<div class="row between"><h3>🏪 Asset Kharidein — All Finance</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
- <p class="muted small">All Finance balance: Cash ${rs(b.cash)} • Bank ${rs(b.bank)} • Saving ${rs(b.saving)}. Purchase price usi account se kategi, asset ban jayega, phir us ki income Monthly mein Add Income → Assets se aayegi.</p>
+ <p class="muted small">Cash ${rs(b.cash)} • Bank ${rs(b.bank)} • Saving ${rs(b.saving)}</p>
  <div class="field"><label>Asset Naam</label><input id="baName" placeholder="Maslan Shop / Dukaan"></div>
  <div class="row"><div class="field"><label>Purchase Price (Rs)</label><input id="baPrice" type="number"></div>
  <div class="field"><label>Monthly Income (Rs)</label><input id="baInc" type="number"></div></div>
@@ -3313,7 +3305,7 @@ function headWindow(scope=mod==="yearly"?"allfinance":mod==="manage"?"monthly":"
  <div style="margin-top:12px">${list.length?list.map(h=>`<div class="listrow"><div class="ico">🏷️</div>
  <div class="grow"><b>${esc(h.name)}</b></div>
  <button class="btn alt sm" onclick="editHead('${h.id}')">✏️</button>
- <button class="btn danger sm" onclick="delHead('${h.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi head nahi — pehla head banayein.</div>'}</div>`)}
+ <button class="btn danger sm" onclick="delHead('${h.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi head nahi.</div>'}</div>`)}
 
 let editSaveFn=null;
 function editBox(title,fields,fn){editSaveFn=fn;
@@ -3364,7 +3356,7 @@ function finExpensesHTML(){ensureFields();const st=splitFormState.me||{};
  <div class="field"><label>Date</label><input id="meDate" type="date" value="${esc(st.date||today())}"></div></div>
  ${splitAccHTML("me")}
  ${splitPendingHTML("me")}
- <p class="muted small">Har account mein Amount likh kar + Add dabayein, entry list mein add ho jayegi. Aakhir mein ✓ Submit dabane par har account se utne hi paise minus honge jitne list mein likhe hain, aur neeche Payment History mein invoice ban jayegi.</p></div>`}
+ </div>`}
 function expenseForm(){ensureFields();const st=splitFormState.me||{};
  modal(`<div class="row between"><h3>🧾 Expenses — Split by Account</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  ${expModeTabs(finExpMode,"setFinExpMode")}
@@ -3373,7 +3365,7 @@ function expenseForm(){ensureFields();const st=splitFormState.me||{};
  <div class="field"><label>Date</label><input id="meDate" type="date" value="${esc(st.date||today())}"></div></div>
  ${splitAccHTML("me")}
  ${splitPendingHTML("me")}
- <p class="muted small">Har account mein Amount likh kar + Add dabayein, entry list mein add ho jayegi. Aakhir mein ✓ Submit dabane par har account se utne hi paise minus honge jitne list mein likhe hain, aur neeche Payment History mein invoice ban jayegi.</p>`)}
+ `)}
 function setAcc(a,el){expAccount=a;el.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("sel",b===el))}
 function delExpense(id){ensureFields();const e0=S.expenses.find(x=>x.id===id);
  if(e0&&e0.kind==="assetPurchase")return showMsg("Ye asset purchase hai — delete karne se hisaab bigad jayega. Asset Members se delete karein to purchase bhi wapas ho jayegi.");
@@ -3510,7 +3502,7 @@ function mgmtTransferHTML(){ensureFields();
  ${heads.length?`<div class="trcircles">${heads.map(h=>circ(`onclick="mgmtTrHeadChange('${h.id}')"`,
    esc(h.icon||"🏷️"),h.name,"Estimate",rs(headEstimated(h)),h.id===mgmtTrHead,false,
    ["Available Amount",rs(headRemaining(h))])).join("")}</div>${headCardLine}`
-  :`<div class="empty">Head &gt; ${headScopeLabel(headScope)} mein abhi koi open card nahi — closed card Transfer ke To mein show nahi hota. Pehle wahan <b>+ Create Head</b> se card banayein — wohi card yahan Transfer mein show hoga, bilkul Monthly ki tarah.</div>
+  :`<div class="empty">Koi card nahi.</div>
  <button type="button" class="btn gold" style="width:100%;white-space:normal" onclick="goHeadScope('${headScope}')">Head &gt; ${headScopeLabel(headScope)} mein Card Banayein ›</button>`}`
  :`<div class="trlab">To — Account Select Karein</div>
  <div class="trcircles">${accCircs(mgmtTrTo,"mgmtTrToChange","Remaining",liabs.reduce((a,l)=>a+liabRemaining(l),0))}</div>
@@ -3542,7 +3534,7 @@ function modalTrPendingHTML(){
  <button type="button" class="posdel" aria-label="Entry list se hatayein" onclick="delModalTrPending('${e.id}')">🗑</button></div>`).join("")}
  <div class="trpendtotal"><span>Total — Submit par ye amount transfer hoga</span><span>${rs(total)}</span></div></div>`:""}
  <button type="button" class="btn gold trbtn" ${list.length?"":"disabled"} onclick="submitModalTrPending()">✓ Submit Karein${list.length?" — "+list.length+" "+(list.length===1?"Transfer":"Transfers")+" • "+rs(total):""}</button>
- ${list.length?"":'<p class="trpendhint">From aur To account select karke Amount likhein, phir <b>+ Add</b> dabayein — entry yahan list mein aayegi. Aakhir mein <b>✓ Submit</b> se payment submit hogi aur neeche Payment History mein invoice ban jayegi.</p>'}`}
+ `}
 function modalTrHistoryHTML(){
  const acct=a=>(METHOD[a]||cap(a||"cash"))+" Account";
  const rows=[...S.transfers.map(t=>({id:t.id,batchId:t.batchId||"",date:t.date||"",
@@ -3758,7 +3750,6 @@ function savingWindow(){const b=balances();
  modal(`<div class="row between"><h3>🐷 Saving</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <div class="stats"><div class="stat navy"><div class="l">Saving Balance</div><div class="v">${rs(b.saving)}</div></div>
  <div class="stat"><div class="l">Grand Total</div><div class="v">${rs(b.grand)}</div></div></div>
- <p class="muted small">Saving mein paise dalne ya nikalne ke liye Transfer use karein — From/To mein Saving Balance select karein.</p>
  <button class="btn gold" style="width:100%" onclick="transferWindow()">⇄ Transfer Kholein</button>`)}
 
 function allTxHTML(){
@@ -3806,7 +3797,7 @@ function renderDashboard(){const b=yearBalances(dashYear);
  <div class="calcbox total"><div class="dic">🧮</div><div><div class="gl">Total</div><div class="gs">Cash + Bank</div></div><div class="gv">${rs(b.cash+b.bank)}</div></div>
  <div class="grandbar"><div class="dic">👛</div><div><div class="gl">Grand Total</div><div class="gs">Cash + Bank + Saving + Liabilities • ${dashYear}</div></div><div class="gv">${rs(b.cash+b.bank+b.saving+liabilitiesTotal())} ›</div></div>
  <div class="card selmonth"><div class="smhead"><div class="smic">📅</div>
- <div><h3>Select Month</h3><div class="smsub">View monthly summary</div></div>
+ <div><h3>Select Month</h3></div>
  <div class="yearbadge">${dashYear}</div></div>
  <div class="mslider" id="mslider" onpointerdown="dashSlide(event)">
  <div class="track"></div><div class="prog" style="width:${pct}%"></div>
@@ -3900,7 +3891,7 @@ function headTransferPanelHTML(h){ensureFields();if(headTrIsParent(h))return "";
     esc(c.icon||"🪪"),c.name,"Estimate",rs(headEstimated(c)),source&&source.id===c.id,headClosed(c),
     ["Available Amount",rs(headRemaining(c))])).join("")}</div>
   <div class="trselbal" id="headTrFromBal" style="display:${source?"flex":"none"}">${source?selBal(source.name,"Available Balance",headRemaining(source)):""}</div>`
-  :'<div class="empty">Is Monthly Card ke andar abhi koi card nahi — upar + Create Card se card banayein, phir us card ka Available Balance yahan se transfer hoga.</div>'}`
+  :'<div class="empty">Koi card nahi.</div>'}`
  :`<div class="trlab">From — ${esc(h.name)} Card</div>
   <div class="trcircles">${circ(`onclick="updHeadTrPreview()"`,esc(h.icon||"🏷️"),h.name,"Estimate",rs(headEstimated(h)),true,false,
     ["Available Amount",rs(headRemaining(h))])}</div>
@@ -3919,14 +3910,14 @@ function headTransferPanelHTML(h){ensureFields();if(headTrIsParent(h))return "";
  ${ctx.liabs.length?`<div class="trcircles">${ctx.liabs.map(l=>circ(`data-headtrliab="${l.id}" onclick="headTrPickLiab('${l.id}')"`,
    "🤝",l.lender,"Remaining",rs(liabRemaining(l)),l.id===headTrLiab)).join("")}</div>
  <div class="trselbal" id="headTrToLiabBal" style="display:${selLiab?"flex":"none"}">${selLiab?selBal(selLiab.lender,"Remaining Amount",liabRemaining(selLiab)):""}</div>`
- :`<div class="empty">${esc(ctx.detailLabel)} ki koi liability nahi — Members &gt; Liabilities &gt; ${esc(ctx.moduleLabel)} card mein pehle liability banayein.</div>`}
+ :'<div class="empty">Koi liability nahi.</div>' }
  </div>`:""}</div>
  <div class="tramt"><label for="headTrAmt">Amount Likhein (Rs)</label>
  <input id="headTrAmt" type="number" min="0" inputmode="numeric" placeholder="Rs 0" value="${esc(headTrAmtVal)}" oninput="updHeadTrPreview()"></div>
  <p class="trwarn" id="headTrPreview" style="display:none"></p>
  ${trPendingHTML("head",trPending.head.filter(e=>e.p.headId===h.id),ctx.closed||cardClosed)}
  ${ctx.closed?`<p><span class="badge r">${esc(ctx.closedMsg)}</span></p>`:""}
- ${cardClosed?'<p><span class="badge r">🔒 Ye card close hai — Transfer band hai. Pehle neeche se Card Dobara Kholein, phir transfer hoga.</span></p>':""}
+ ${cardClosed?'<p><span class="badge r">🔒 Card Closed</span></p>':""}
  </div></div>`}
 function updHeadTrPreview(){captureHeadTr();
  const h=selHead?headById(selHead):null;if(!h)return;
@@ -4072,7 +4063,6 @@ function createHeadForm(scope=headScope||"monthly"){ensureFields();headScope=sco
  const cardNo=isCard?monthCardsOf(selMonth).length+1:0;
  const defDate=isCard&&today().slice(0,7)!==selMonth?selMonth+"-01":today();
  modal(`<div class="row between"><h3>${isCard?"📅 Create Card — "+mName(selMonth):"🏷️ Create Head — "+headScopeLabel(scope)}</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
- ${isCard?`<p class="muted small">Ye card <b>${mName(selMonth)}</b> ke andar banega. Isi month mein aur alag-alag cards bhi bana sakte hain.</p>`:""}
  <div class="field"><label>${isCard?"Card Name":"Head Name"}</label><input id="newHeadName" value="${isCard?esc(mName(selMonth)+" Card "+cardNo):""}" placeholder="${isCard?"Card ka naam likhein":"Maslan Construction"}"></div>
  <div class="field"><label>Date</label><input id="newHeadDate" type="date" value="${defDate}"></div>
  <label>Icon Select Karein</label><div class="iconpick" style="margin-bottom:14px">${HEAD_ICONS.map(i=>`<button type="button" class="${i===pickIcon?"sel":""}" onclick="setIcon('${i}')">${i}</button>`).join("")}</div>
@@ -4084,13 +4074,12 @@ function createHeadModule(){ensureFields();const n=document.getElementById("newH
   subheads:[],estimates:[],headExpenses:[],transfers:[]};
  S.heads.push(h);save();closeModal();
  if(h.scope==="monthly"){selHead=null;navTop=true;render();
-  showMsg("Card ban gaya — page par show ho raha hai. Card par click karein, andar Create Card option milega.")}
+  showMsg("Card ban gaya.")}
  else openHead(h.id)}
 function createInnerCardForm(parentId){ensureFields();const p=headById(parentId);if(!p)return;
  pickIcon="🛒";const cardNo=childCardsOf(parentId).length+1;
  const defDate=p.monthId&&today().slice(0,7)!==p.monthId?p.monthId+"-01":today();
  modal(`<div class="row between"><h3>🪪 Create Card — ${esc(p.name)} ke andar</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
- <p class="muted small">Ye card <b>${esc(p.name)}</b> (${p.monthId?mName(p.monthId):""}) ke andar banega. Card khulne par ek line mein <b>Estimate • Expenses • Transfer</b> options milenge. Category, Product aur Amount Inventory module se aayega.</p>
  <div class="field"><label>Card Name</label><input id="innerCardName" value="${esc(p.name+" Card "+cardNo)}" placeholder="Card ka naam likhein"></div>
  <div class="field"><label>Date</label><input id="innerCardDate" type="date" value="${defDate}"></div>
  <label>Icon Select Karein</label><div class="iconpick" style="margin-bottom:14px">${HEAD_ICONS.map(i=>`<button type="button" class="${i===pickIcon?"sel":""}" onclick="setIcon('${i}')">${i}</button>`).join("")}</div>
@@ -4102,12 +4091,12 @@ function createInnerCard(parentId){ensureFields();const p=headById(parentId);if(
   date:document.getElementById("innerCardDate").value||today(),
   subheads:[{id:uid(),name:n,icon:pickIcon||"🛒"}],estimates:[],headExpenses:[],transfers:[]};
  S.heads.push(h);save();closeModal();openHead(parentId);
- showMsg("Card ban gaya — \""+p.name+"\" card ke neeche show ho raha hai. Ye card Monthly > Expenses mein Head ban kar bhi show hoga. Card par click karke Estimate, Expenses aur Transfer kholein.")}
+ showMsg("Child Card ban gaya.")}
 function headSubline(h){const monthly=h.scope==="monthly",inner=monthly&&!!h.parentId;
  const parent=inner?S.heads.find(x=>x.id===h.parentId):null;
- if(monthly&&!inner)return (h.monthId?mName(h.monthId):"Monthly")+" • Parent Card • Andar "+childCardsOf(h.id).length+" Child Card"+(childCardsOf(h.id).length===1?"":"s")+" • "+(h.date||"");
- if(inner)return (h.monthId?mName(h.monthId):"Monthly")+" • Child Card"+(parent?" • "+parent.name+" ke andar":"")+" • "+(h.date||"");
- return headScopeLabel(h.scope)+" • "+(h.date||"")}
+ if(monthly&&!inner)return childCardsOf(h.id).length+" Child Card"+(childCardsOf(h.id).length===1?"":"s");
+ if(inner)return parent?parent.name:"";
+ return h.date||""}
 function headCardHTML(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
  /* Sab cards ki shakal ek jaisi hai, lekin badge saaf batata hai:
     Parent Card collective information dikhata hai, Child Card mein
@@ -4121,7 +4110,7 @@ function headCardHTML(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.r
  <div class="small muted">${esc(headSubline(h))}</div></div>
  <span style="font-size:24px;color:var(--gold2)">›</span></div>
  <div class="vipexp"><div class="l" style="color:#4ade80">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div>
- <div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div>
+</div>
  <div class="headmini"><div><div class="l">Estimated Amount</div><div class="v" style="color:#f0d48a">${rs(est)}</div></div>
  <div><div class="l">Transfer Amount</div><div class="v" style="color:#f0d48a">${rs(tr)}</div></div>
  <div><div class="l">Expenses</div><div class="v">${rs(ex)}</div></div>
@@ -4131,7 +4120,6 @@ function subheadTotals(h,id){return{
  exp:h.headExpenses.filter(x=>x.subheadId===id).reduce((a,x)=>a+x.amount,0)}}
 function headTabPanelHTML(h){
  if(headTab==="head")return `<div class="card"><h3>🏷️ Sub-Heads Banayein</h3>
- <p class="muted small">Maslan Construction ke andar Mistri, Material, Mazdoor, Parts.</p>
  <div class="row"><div class="field" style="margin:0"><label>Sub-Head Name</label>
  <input id="subHeadName" placeholder="Sub-head naam likhein"></div>
  <button class="btn gold" style="flex:none;align-self:flex-end" onclick="addSubHead('${h.id}')">+ Add Sub-Head</button></div>
@@ -4140,13 +4128,12 @@ function headTabPanelHTML(h){
  <div class="small muted">Estimate ${rs(t.est)} • Expenses ${rs(t.exp)}</div></div>
  <button class="btn alt sm" onclick="editSubHead('${h.id}','${sh.id}')">✏️</button>
  <button class="btn danger sm" onclick="delSubHead('${h.id}','${sh.id}')">🗑</button></div>`}).join("")
- :'<div class="empty">Abhi koi sub-head nahi — pehla sub-head banayein.</div>'}</div></div>`;
+ :'<div class="empty">Koi sub-head nahi.</div>'}</div></div>`;
  if(headTab==="unit")return unitPanelHTML();
  const isEst=headTab==="estimate";
  return entryPanelHTML(h,isEst?"estimate":"expenses")}
 function unitPanelHTML(){ensureFields();
  return `<div class="card"><h3>⚖️ Unit Banayein</h3>
- <p class="muted small">Maslan Kg, Litre, Piece, Dozen, Day, Bag, Trip. Ye units Estimate aur Expenses mein select honge.</p>
  <div class="row"><div class="field" style="margin:0"><label>Unit Name</label>
  <input id="headUnitName" placeholder="Unit naam likhein"></div>
  <button class="btn gold" style="flex:none;align-self:flex-end" onclick="addHeadUnit()">+ Create Unit</button></div>
@@ -4155,7 +4142,7 @@ function unitPanelHTML(){ensureFields();
  <div class="grow"><b>${esc(u.name)}</b></div>
  <button class="btn alt sm" onclick="editHeadUnit('${u.id}')">✏️</button>
  <button class="btn danger sm" onclick="delHeadUnit('${u.id}')">🗑</button></div>`).join("")
- :'<div class="empty">Abhi koi unit nahi — pehla unit banayein.</div>'}</div></div>`}
+ :'<div class="empty">Koi unit nahi.</div>'}</div></div>`}
 function addHeadUnit(){ensureFields();const n=document.getElementById("headUnitName").value.trim();
  if(!n)return showMsg("Unit naam likhein.");
  if(S.units.some(u=>u.name.toLowerCase()===n.toLowerCase()))return showMsg("Ye unit pehle se bana hua hai.");
@@ -4187,7 +4174,7 @@ function validEntry(kind,r){return r&&r.subheadId&&(+r.amount)>0&&r.unitId&&(+r.
 function draftReportHTML(h,kind){const isEst=kind==="estimate",rows=entryDraft(kind);
  const title=isEst?"🧮 Estimate Report List":"🧾 Expenses Report List";
  if(!rows.length)return `<div class="headreport"><h4>${title}</h4>
- <div class="empty">Plus (+) dabayen — entry yahan Number 1, 2, 3… ki report list mein add hoti jayegi.</div></div>`;
+ <div class="empty">Koi entry nahi.</div></div>`;
  const total=rows.reduce((a,r)=>a+(+r.amount||0),0);
  const head=`<tr><th>No.</th><th>Head</th><th>Unit</th><th class="amt2">Unit Price</th><th>Quantity</th><th>Date</th><th class="amt2">Total</th><th></th></tr>`;
  const body=rows.map((r,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(r.subheadName||"")}</b></td><td>${esc(r.unitName||"")}</td>
@@ -4200,13 +4187,12 @@ function removeDraftEntry(kind,i){entryDraft(kind).splice(i,1);render()}
 function entryPanelHTML(h,kind){const isEst=kind==="estimate",r=entryCurrent(kind,h),draft=entryDraft(kind);
  const label=isEst?"Estimate":"Expenses",icon=isEst?"🧮":"🧾";
  if(!h.subheads.length)return `<div class="card"><h3>${icon} ${label}</h3>
- <div class="empty">Pehle Head tab se sub-head banayein, phir yahan ${isEst?"estimate":"expenses"} add karein.</div></div>`;
+ <div class="empty">Koi sub-head nahi.</div></div>`;
  ensureFields();
  if(!S.units.length)return `<div class="card"><h3>${icon} Add ${label}</h3>
- <div class="empty">Pehle Unit tab se unit banayein, phir yahan ${isEst?"estimate":"expenses"} add karein.</div></div>`+headHistoryHTML(h,kind);
+ <div class="empty">Koi unit nahi.</div></div>`+headHistoryHTML(h,kind);
  const grand=draft.reduce((a,x)=>a+(+x.amount||0),0)+((+r.unitPrice||0)*(+r.qty||0));
  return `<div class="card"><h3>${icon} Add ${label}</h3>
- <p class="muted small">Head (sub-head) select karein, unit select karein, unit price aur quantity likhein — total khud ban jayega. Plus (+) dabane se ye entry neeche report list mein Number 1, 2, 3… ban kar add ho jayegi; phir agli entry likh kar Plus dabayen, aakhir mein Submit karein.</p>
  ${[r].map((r,i)=>`<div class="exprow"><div class="expgrid">
  <div class="field"><label>Head Select Karein</label><select id="${kind}Sub${i}">${h.subheads.map(sh=>`<option value="${sh.id}" ${sh.id===r.subheadId?"selected":""}>${esc(sh.icon||"🏷️")} ${esc(sh.name)}</option>`).join("")}</select></div>
  <div class="field"><label>Unit Select Karein</label><select id="${kind}Unit${i}">${S.units.map(u=>`<option value="${u.id}" ${u.id===r.unitId?"selected":""}>${esc(u.name)}</option>`).join("")}</select></div>
@@ -4345,7 +4331,7 @@ function headExpensesHistoryHTML(h){
   "Abhi koi expense nahi — Expenses mein product select karke Add aur Submit karein, yahan Invoice ban jayegi.",
   `<div class="histfoot"><span>🧾 Total Expenses: ${rs(rows.reduce((a,r)=>a+r.amount,0))}</span><span>${invs.length} ${invs.length===1?"invoice":"invoices"}</span></div>`)}
 function headExpensesBody(h){posClampDate(hexpRow(),h.monthId);
- const banner=`<div class="cardlimit" style="margin-bottom:10px">🪪 <b>${esc(h.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(h))}</b> • Expenses <b>${rs(headExpensesTotal(h))}</b> • Remaining <b>${rs(headRemaining(h))}</b><br>Is card mein sirf Remaining tak expenses honge. Is se zyada submit karne par error aayega.</div>`;
+ const banner=`<div class="cardlimit" style="margin-bottom:10px">🪪 <b>${esc(h.name)}</b> Card — Transfer Amount <b>${rs(headTransferTotal(h))}</b> • Expenses <b>${rs(headExpensesTotal(h))}</b> • Remaining <b>${rs(headRemaining(h))}</b></div>`;
  return posFormHTML("hexp",{title:"🧾 Add Expenses — "+h.name,banner:banner,listTitle:"Expenses Report List",submitLabel:"Submit — Invoice Banayein"})}
 
 function headHistoryHTML(h,kind){const isEst=kind==="estimate";
@@ -4406,37 +4392,31 @@ function delSubHead(headId,id){const h=headById(headId);if(!h)return;
 function headTabSet(x){captureHeadTr();headTab=x;headPanelOpen=true;render()}
 function headPanelToggle(){captureHeadTr();headPanelOpen=!headPanelOpen;render()}
 function parentTransferToggle(){captureHeadTr();parentTransferOpen=!parentTransferOpen;render()}
-function renderHeadDetail(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
- const block=(l,v,cls,sub)=>`<div class="headblock"><div class="l">${l}</div><div class="v ${cls||""}">${rs(v)}</div>${sub?`<div class="s">${sub}</div>`:""}</div>`;
+function cardHeadHTML(h,kicker){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
+ const pr=currentProfile(),un=unreadCount();
+ const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
+ :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
+ const block=(l,v,cls)=>`<div class="headblock"><div class="l">${l}</div><div class="v ${cls||""}">${rs(v)}</div></div>`;
+ return `<header class="topbar cardhead"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(h.icon||"🏷️")}</div><div class="headtitle"><div class="headkicker">${esc(kicker)}${h.closed?" • 🔒 Closed":""}</div><h1>${esc(h.name)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div>
+ <div class="cardheadamt"><div class="vipexp"><div class="l" style="color:#4ade80">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div></div>
+ <div class="headblocks">${block("Estimated Amount",est,"gold")}${block("Transfer Amount",tr,"gold")}${block("Expenses",ex)}${block("Remaining Amount",rem,rem<0?"red":"gold")}</div></div></header>`}
+function renderHeadDetail(h){
  const monthly=h.scope==="monthly",inner=monthly&&!!h.parentId,parent=inner?headById(h.parentId):null;
  const kids=monthly&&!inner?childCardsOf(h.id):[];
- /* Parent card sirf collective information dikhata hai.
-    Child card (aur Monthly Management / All Finance card) mein
-    Estimate | Expenses | Transfer hote hain aur un ke neeche
-    sirf ek Payment History hoti hai. */
- const cardBadge=h.closed?"🔒 CLOSED":monthly&&!inner?"PARENT CARD":inner?"CHILD CARD":"SELECTED";
- const cardTop=`<div class="headfull"><div class="headtop"><div class="row"><div class="hicon">${esc(h.icon||"🏷️")}</div>
- <div class="grow"><span class="badge y">${cardBadge}</span>
- <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
- <div class="hsub">${esc(headSubline(h))}</div></div>
- <button class="editpill" aria-label="Card edit" title="Card edit" onclick="editHead('${h.id}')">✏️</button></div>
- <div class="vipexp"><div class="l" style="color:#4ade80">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div><div class="sub">Transfer Amount: <b>${rs(tr)}</b> • Expenses Amount: <b>${rs(ex)}</b></div></div></div>
- <div class="headblocks">${block("Estimated Amount",est,"gold")}${block("Transfer Amount ↑",tr,"gold")}
- ${block("Expenses",ex)}${block("Remaining Amount",rem,rem<0?"red":"gold","Transfer − Expenses")}</div>
- <div class="headprogress"><i style="width:${est>0?Math.min(100,Math.max(0,tr/est*100)):0}%"></i></div></div>`;
+ /* Parent card khulne par parent khud header banta hai — andar
+    parent card dobara nahi aata, sirf child cards aate hain.
+    Child card khulne par child khud header banta hai — neeche
+    Estimate | Expenses | Transfer aur Payment History hoti hai. */
  const closeBtn=h.closed
-  ?`<div class="closecardbtn isclosed" role="status"><span class="ccic">🔒</span><span class="cctext"><b>Card Closed Hai</b><small>Is card mein Transfer band hai${h.closedDate?" • "+esc(fmtDate(h.closedDate)):""}</small></span><span class="ccchev">✓</span></div><button type="button" class="reopencardbtn" onclick="reopenHeadCard('${h.id}')">↩ Card Dobara Kholein</button>`
-  :`<button type="button" class="closecardbtn" onclick="closeHeadCard('${h.id}')"><span class="ccic">🔒</span><span class="cctext"><b>Close Card</b><small>Close hone par is card mein Transfer nahi hoga</small></span><span class="ccchev">›</span></button>`;
+  ?`<div class="closecardbtn isclosed" role="status"><span class="ccic">🔒</span><span class="cctext"><b>Card Closed</b>${h.closedDate?`<small>${esc(fmtDate(h.closedDate))}</small>`:""}</span><span class="ccchev">✓</span></div><button type="button" class="reopencardbtn" onclick="reopenHeadCard('${h.id}')">↩ Card Dobara Kholein</button>`
+  :`<button type="button" class="closecardbtn" onclick="closeHeadCard('${h.id}')"><span class="ccic">🔒</span><span class="cctext"><b>Close Card</b></span><span class="ccchev">›</span></button>`;
+ const editBtn=`<button class="btn alt sm" aria-label="Card edit" title="Card edit" onclick="editHead('${h.id}')">✏️</button>`;
  if(monthly&&!inner){
-  $("#app").innerHTML=head(h.name,"Ye Parent Card hai — andar ke "+kids.length+" child card"+(kids.length===1?"":"s")+" ki collective Estimate, Transfer, Expenses aur Available Balance yahan nazar aata hai. Kaam karne ke liye neeche child card kholein.",h.icon||"📅","Head • Monthly • Parent Card")+`
+  $("#app").innerHTML=cardHeadHTML(h,"Parent Card")+`
   <div class="cardheadrow"><button class="btn alt sm" onclick="backToHeads()">‹ Monthly Cards</button>
-  <button class="createCardBtn" onclick="createInnerCardForm('${h.id}')">+ Create Child Card</button></div>
-  ${cardTop}
-  <div class="parentoverview"><div class="potitle"><span>👨‍👧</span><span>Parent Card — Sirf Collective Information</span></div>
-  <p>Parent card se Estimate, Expenses aur Transfer nahi honge. Neeche kisi child card par click karein — wahan Estimate, Expenses, Transfer aur usi card ki Payment History milegi.</p>
-  <div class="parentchips"><span>${kids.length} Child Cards</span><span>Collective Estimate ${rs(est)}</span><span>Collective Available ${rs(rem)}</span></div></div>
+  <span class="rowbtns">${editBtn}<button class="createCardBtn" onclick="createInnerCardForm('${h.id}')">+ Create Child Card</button></span></div>
   <div class="childheadrow"><h2>Child Cards</h2><span class="badge y">${kids.length} Cards</span></div>
-  ${kids.length?kids.map(headCardHTML).join(""):'<div class="card"><div class="empty">Abhi is Parent Card ke andar koi Child Card nahi — upar <b>+ Create Child Card</b> se Rashan jaisa card banayein.</div></div>'}
+  ${kids.length?kids.map(headCardHTML).join(""):'<div class="card"><div class="empty">Koi Child Card nahi.</div></div>'}
   ${cardPaymentHistoryHTML(h,true)}
   ${closeBtn}`+navHTML();return}
  if(!["estimate","expenses","transfer"].includes(headTab))headTab="estimate";
@@ -4446,9 +4426,10 @@ function renderHeadDetail(h){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem
    :headTab==="expenses"?(inner?managePurchasingBody(closed,h.id):headExpensesBody(h))
    :manageEstimateBody(h,closed));
  const backBtn=inner
-  ?`<button class="btn alt sm" style="margin-bottom:11px" onclick="backToParentCard('${h.parentId}')">‹ ${parent?esc(parent.name):"Monthly Card"}</button>`
-  :`<button class="btn alt sm" style="margin-bottom:11px" onclick="backToHeads()">‹ ${headScopeLabel(h.scope)} Heads</button>`;
- $("#app").innerHTML=head(h.name,inner?"Ye Child Card hai — yahan Estimate, Expenses aur Transfer kar sakte hain; neeche is card ki Payment History hai.":"Ye "+headScopeLabel(h.scope)+" ka card hai — yahan Estimate, Expenses aur Transfer kar sakte hain; neeche is card ki Payment History hai.",h.icon||"🏷️",inner?"Head • Monthly • Child Card":"Head • "+headScopeLabel(h.scope)+" • Card")+backBtn+cardTop+`
+  ?`<button class="btn alt sm" onclick="backToParentCard('${h.parentId}')">‹ ${parent?esc(parent.name):"Monthly Card"}</button>`
+  :`<button class="btn alt sm" onclick="backToHeads()">‹ ${headScopeLabel(h.scope)} Heads</button>`;
+ $("#app").innerHTML=cardHeadHTML(h,inner?"Child Card":headScopeLabel(h.scope)+" Card")+`
+ <div class="cardheadrow">${backBtn}<span class="rowbtns">${editBtn}</span></div>
  <div class="headtabs2">${[["estimate","🧮 Estimate"],["expenses","🧾 Expenses"],["transfer","⇄ Transfer"]]
   .map(x=>`<button class="${headTab===x[0]?"sel":""}" aria-pressed="${headTab===x[0]}" onclick="headTabSet('${x[0]}')">${x[1]}</button>`).join("")}</div>
  <div class="headarrowrow">${["estimate","expenses","transfer"].map(x=>x===headTab
@@ -4461,8 +4442,8 @@ function renderMonthlyExpenses(){ensureFields();
  const h=selHead?headById(selHead):null;
  if(h)return renderHeadDetail(h);
  if(!headScope){$("#app").innerHTML=head("Head","Monthly, Monthly Management aur All Finance ke cards yahan hain — jo card kholenge, upar header usi card ka ban jayega.","🏷️","Head Module")+HEAD_SCOPES.map(a=>{const list=headsForScope(a[0]),subs=list.reduce((x,h)=>x+h.subheads.length,0),rem=list.reduce((x,h)=>x+headTransferTotal(h)-headExpensesTotal(h),0);
-  const meta=a[0]==="monthly"?`<span><b>${list.filter(h=>!h.parentId).length}</b> Month Cards</span><span><b>${S.purchases.length}</b> Purchasing</span><span><b>${S.products.length}</b> Products</span><span>Total <b>${rs(S.purchases.reduce((x,p)=>x+p.items.reduce((y,i)=>y+i.price*i.qty,0),0))}</b></span>`:`<span><b>${list.length}</b> Cards</span><span>Estimate • Expenses</span><span>Remaining <b>${rs(rem)}</b></span>`;
-  return `<button class="headscopecard" onclick="openHeadScope('${a[0]}')"><div class="row"><div class="hsic">${a[2]}</div><div class="grow"><div class="hsname">${a[1]}</div><div class="hssub">${a[3]}</div></div><span style="font-size:24px;color:#f0d48a">›</span></div><div class="hsmeta">${meta}</div></button>`}).join("")+navHTML();return}
+  const meta=`<span><b>${a[0]==="monthly"?list.filter(h=>!h.parentId).length:list.length}</b> Cards</span><span>Remaining <b>${rs(rem)}</b></span>`;
+  return `<button class="headscopecard" onclick="openHeadScope('${a[0]}')"><div class="row"><div class="hsic">${a[2]}</div><div class="grow"><div class="hsname">${a[1]}</div></div><span style="font-size:24px;color:#f0d48a">›</span></div><div class="hsmeta">${meta}</div></button>`}).join("")+navHTML();return}
  if(headScope==="monthly"){
   /* Sirf banaye hue Monthly cards show honge — months list / headings / extra cheezein nahi.
      Neeche sirf Create New Month option hai; month bante hi Create Card form khul jata hai. */
@@ -4476,13 +4457,12 @@ function renderMonthlyExpenses(){ensureFields();
   `<button class="addincbtn" onclick="createMonthForm()">+ Create New Month</button>`+navHTML();return}
  const list=headsForScope(headScope);
  $("#app").innerHTML=head("Head — "+headScopeLabel(headScope),"Ye cards "+headScopeLabel(headScope)+" module se linked hain — card kholein, Estimate, Expenses, Transfer aur Payment History andar milegi.",(HEAD_SCOPES.find(a=>a[0]===headScope)||[])[2]||"🏷️","Head • "+headScopeLabel(headScope))+`
- <button class="btn alt" style="margin-bottom:10px" onclick="backToHeadScopes()">← Monthly / Monthly Management / All Finance</button>
- <p class="muted small" style="margin:0 2px 10px">Ye cards <b>${headScopeLabel(headScope)} module</b> se linked hain — wahan Transfer row ke right arrow se form khulta hai, us ke To mein yehi cards gol circles mein show hote hain, aur wahan se bheja amount inhi cards ke Transfer Amount aur Remaining Amount mein aata hai.</p>
+ <button class="btn alt sm" style="margin-bottom:10px" onclick="backToHeadScopes()">‹ Head</button>
  <button class="addincbtn" onclick="createHeadForm('${headScope}')">+ Create Head — ${headScopeLabel(headScope)}</button>
  <div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">Created Heads — ${headScopeLabel(headScope)}</h3>
  <span class="badge y">${list.length} Heads</span></div>
  ${list.length?list.map(headCardHTML).join("")
- :'<div class="card"><div class="empty">Abhi is block mein koi head nahi — upar Create Head dabakar pehla head banayein.</div></div>'}`+navHTML()}
+ :'<div class="card"><div class="empty">Koi head nahi.</div></div>'}`+navHTML()}
 
 /* ---------- SAVINGS ---------- */
 function renderSavings(){const b=balances();
@@ -4503,7 +4483,7 @@ function renderSavings(){const b=balances();
  const outTot=rows.filter(r=>r.sign==="−").reduce((a,r)=>a+r.amount,0);
  $("#app").innerHTML=head("Savings","Saving account ka balance aur us mein aane-jaane wali har payment yahan nazar aati hai.","🐷","Savings Module")+`
  <div class="stats"><div class="stat navy"><div class="l">🐷 Saving Balance</div><div class="v">${rs(b.saving)}</div></div>
- <div class="stat"><div class="l">Grand Total</div><div class="v">${rs(b.cash+b.bank+b.saving+liabilitiesTotal())}</div><div class="small muted">Cash + Bank + Saving + Liabilities</div></div></div>
+ <div class="stat"><div class="l">Grand Total</div><div class="v">${rs(b.cash+b.bank+b.saving+liabilitiesTotal())}</div></div></div>
  <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="transferWindow()">⇄ Transfer (Cash / Bank / Saving)</button>
  ${payHistoryHTML("savings","Savings History — har Submit ki ek invoice, click karke entries dekhein",
   payHistGroups(rows),
@@ -4545,7 +4525,7 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
  <div class="row" style="align-items:center"><div id="adminPhotoPrev">${S.adminProfile.photo?`<img class="avatar" style="width:64px;height:64px" src="${safePhoto(S.adminProfile.photo)}">`:`<div class="avatar" style="width:64px;height:64px">${esc((S.adminProfile.name||"A").trim().charAt(0).toUpperCase())}</div>`}</div>
  <div class="grow"><div class="field" style="margin:0"><label>Admin Name</label><input id="adminName" value="${esc(S.adminProfile.name||"Admin")}"></div></div></div>
  <div class="field"><label>Profile Picture Upload</label><input type="file" accept="image/*" onchange="readAdminPhoto(this)">
- <p class="muted small">Ye naam aur picture upar header mein "H" ki jagah show honge.</p></div>
+ </div>
  <button class="btn gold" style="width:100%" onclick="saveAdminProfile()">Save Admin Profile</button></div>
  <div class="card"><h3>🔔 Notification / Reminder Bhejein</h3>
  <div class="field"><label>Kis ko bhejein</label><select id="notifTo">
@@ -4565,10 +4545,10 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
  <div class="grow"><b style="font-size:17px">${esc(pr.name)}</b><div class="small muted">${esc(pr.sub)}</div>
  <div class="small muted">Notifications upar bell 🔔 se dekhein${unreadCount()?" — "+unreadCount()+" nayi hain":""}.</div></div></div></div>`;
  $("#app").innerHTML=head("Settings & Backup","Profile, notifications aur data ka backup yahan se sambhalein, taake hisaab hamesha mehfooz rahe.","⚙️","Settings Module")+adminCards+`
- <div class="card"><h3>💾 Backup — Data Secure Rakhein</h3><p class="muted small">Members aur amounts is phone/browser mein save hote hain. Koi bhi bari changing se pehle <b>Export Backup</b> download kar lein — phir wahi file Import karne se saara data wapas aa jayega, dobara dalna nahi parega. Restore karne par maujooda data replace ho jayega.</p>
+ <div class="card"><h3>💾 Backup</h3><p class="muted small">Restore karne par maujooda data replace ho jayega.</p>
  <div class="row"><button class="btn gold" onclick="exportBackup()">⬇ Export Backup</button>
  <label class="btn alt" style="margin:0">⬆ Import Backup<input type="file" accept=".json,application/json" class="hidden" onchange="importBackup(this)"></label></div></div>
- <div class="card"><h3>0️⃣ All Accounts Zero</h3><p class="muted small">Saare accounts, balances aur history zero kar dein. Categories, products aur units structure ke liye reh jayenge, lekin un ki amounts bhi zero hongi.</p>
+ <div class="card"><h3>0️⃣ All Accounts Zero</h3>
  <button class="btn danger" style="width:100%" onclick="clearAllData()">All Accounts Zero Karein</button></div>
  <div class="card"><h3>🔒 Month Close Password</h3>
  <div class="field"><label>Current Password</label><input id="curPw" type="password" inputmode="numeric"></div>
@@ -4607,4 +4587,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 08:58 PKT -->
+<!-- Household Financial Admin update 2026-12-31 09:32 PKT -->
