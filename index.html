@@ -944,14 +944,22 @@ function ensureFields(){if(!Array.isArray(S.monthlyClosings))S.monthlyClosings=[
   S.heads.forEach(h=>{h.scope=hm[h.scope]||"yearly";(h.transfers||[]).forEach(t=>{if(hm[t.source])t.source=hm[t.source]})});S.headScopeV2=true}
  S.heads.forEach(h=>{if(!["monthly","yearly","allfinance","extra"].includes(h.scope)){const src=(h.transfers||[]).map(t=>t.source);h.scope=src.includes("extra")?"extra":src.includes("allfinance")?"allfinance":src.includes("monthly")&&!src.includes("yearly")?"monthly":"yearly"}if(!h.icon)h.icon="🏷️";if(!h.date)h.date=today();if(!Array.isArray(h.subheads))h.subheads=[];if(!Array.isArray(h.estimates))h.estimates=[];if(!Array.isArray(h.headExpenses))h.headExpenses=[];if(!Array.isArray(h.transfers))h.transfers=[]});
  if(!Array.isArray(S.months))S.months=[];
+ /* Extra module naya hai: purane members ki saved access list mein
+    "extra" nahi hota, is liye Modules menu mein Extra chhup jata tha.
+    Ek dafa har member ki access mein Extra add kar do taake Extra
+    module, Head ka Extra block aur Liabilities ka Extra card —
+    teenon har jagah show hon. */
+ if(!S.extraModuleV1){(S.users||[]).forEach(u=>{if(Array.isArray(u.access)&&u.access.length&&!u.access.includes("extra"))u.access.push("extra")});S.extraModuleV1=true}
  S.heads.forEach(h=>{if(h.scope==="monthly"&&!h.monthId){h.monthId=(h.date||"").slice(0,7)||curMonth();
   if(!S.months.some(m=>m.id===h.monthId))S.months.push({id:h.monthId,closed:false})}})}
 const HEAD_SCOPES=[["monthly","Monthly","📦",""],["yearly","Monthly Management","🗓️",""],["allfinance","All Finance","🏆",""],["extra","Extra","✨",""]];
 const poolForHeadScope=x=>x==="monthly"?"manage":x==="allfinance"?"yearly":x==="extra"?"extra":"monthly";
 const headScopeLabel=x=>(HEAD_SCOPES.find(a=>a[0]===x)||HEAD_SCOPES[0])[1];
-/* Head ke teeno block apne module se linked hain, bilkul Monthly ki tarah:
+/* Head ke chaaron block apne module se linked hain, bilkul Monthly ki tarah:
    Monthly block <-> Monthly module, Monthly Management block <-> Monthly
-   Management module, All Finance block <-> All Finance module. Teeno jagah
+   Management module, All Finance block <-> All Finance module, Extra block
+   <-> Extra module (aur Liabilities ka Extra card bhi isi se linked hai).
+   Har jagah
    ek hi heads/cards (S.heads scope se) show hote hain — module mein banaya
    card Head mein, Head mein banaya card module mein, aur module ke Transfer
    se bheja amount usi card ke Transfer/Available Balance mein show hota hai. */
@@ -1820,9 +1828,9 @@ function renderUsers(){ensureFields();
  let body="";
  if(memTab==="assets")body=`<div class="scroll">${S.assets.length?S.assets.map(x=>`<div class="member ${selAsset===x.id?"sel":""}" onclick="selAsset='${x.id}';render()"><div class="avatar" style="width:56px;height:56px">🏪</div><div class="small"><b>${esc(x.name)}</b></div><div class="small muted">${rs(x.monthlyIncome)}/month</div></div>`).join(""):'<div class="empty">Koi asset nahi.</div>'}</div>${a?assetProfileHTML(a):""}`;
  else if(memTab==="liabilities"){
-  /* Liabilities par click karne se teen cards: Monthly, Monthly
-     Management, All Finance. Jis card mein liability create hogi,
-     us ka link usi module se hoga. */
+  /* Liabilities par click karne se chaar cards: Monthly, Monthly
+     Management, All Finance, Extra. Jis card mein liability create
+     hogi, us ka link usi module se hoga. */
   if(!liabScopeTab)liabScopeTab=(LIAB_SCOPES.find(a=>liabListFor(a[0]).length)||LIAB_SCOPES[0])[0];
   const scopeList=S.liabilities.filter(x=>liabEffScope(x)===liabScopeTab);
   if(!scopeList.some(x=>x.id===selLiab))selLiab=(scopeList[0]||{}).id||null;
@@ -4756,4 +4764,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 12:09 PKT -->
+<!-- Household Financial Admin update 2026-12-31 12:13 PKT -->
