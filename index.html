@@ -723,6 +723,14 @@ button.trpick{font:inherit;color:inherit}
 .payhisthead{display:flex;align-items:center;gap:9px;padding:11px 13px;background:radial-gradient(280px 130px at 112% -40%,rgba(201,162,75,.5),transparent 60%),linear-gradient(120deg,#06152e,#0d2a57 60%,#123a75);color:#fff}
 .payhisthead .phic{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(240,212,138,.8);background:rgba(201,162,75,.16);color:#f0d48a;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:950}
 .payhisthead h3{margin:0;color:#fff;font-size:16px}
+/* Har History ke barabar Show/Hide button: dabane par history
+   chhup jati hai, sirf header rehta hai; dobara dabane par wapas. */
+.histtoggle{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(240,212,138,.65);background:rgba(201,162,75,.16);color:#f0d48a;font:inherit;font-size:11.5px;font-weight:950;border-radius:99px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.histtoggle:active{background:rgba(201,162,75,.32)}
+.histtoggle.onlight{background:#fdf3d8;border-color:#e3d9b8;color:#7a5c14}
+.histtoggle.onlight:active{background:#f7e7bd}
+.histheadrow{display:flex;align-items:center;gap:9px}
+.histheadrow h3{flex:1;min-width:0}
 .payhistbody{padding:8px}
 .payhistinv{width:100%;display:flex;align-items:center;gap:7px;border:1px solid #dbe6f7;background:linear-gradient(180deg,#fff,#f4f8ff);border-radius:13px;padding:8px 9px;margin-bottom:7px;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(8,26,56,.06)}
 .payhistinv.open{border-color:#b9cdee;background:#eef4ff;border-radius:13px 13px 0 0;margin-bottom:0}
@@ -798,6 +806,31 @@ header.topbar.cardhead{padding-bottom:0}
 .cardheadrow .rowbtns{display:flex;gap:8px;align-items:center}
 .childheadrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 10px}
 .childheadrow h2{margin:0}
+/* Parent card ke neeche child cards ki Combine History:
+   Card | From | To | Date + Time | Amount (IN green, OUT red). */
+.combinehist{padding:0;overflow:hidden;margin:-2px 0 14px}
+.combinehist .chcount{margin-left:auto;flex:none;min-width:28px;height:28px;padding:0 8px;border-radius:99px;display:flex;align-items:center;justify-content:center;background:rgba(240,212,138,.18);border:1px solid rgba(240,212,138,.65);color:#f0d48a;font-size:12.5px;font-weight:950}
+.combinehistbody{padding:8px}
+.combinetable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}
+.combinetable col.ccard{width:24%}.combinetable col.cfrom{width:15%}
+.combinetable col.cto{width:16%}.combinetable col.cdate{width:22%}
+.combinetable col.camt{width:23%}
+.combinetable th{background:#eef2f9;color:#44506a;text-align:left;padding:7px 5px;font-size:10.5px;font-weight:900;white-space:nowrap}
+.combinetable th:first-child{border-radius:8px 0 0 8px}
+.combinetable th:last-child{border-radius:0 8px 8px 0;text-align:right}
+.combinetable td{padding:8px 5px;border-bottom:1px solid #edf0f5;vertical-align:middle;color:var(--navy);font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.combinetable tbody tr:last-child td{border-bottom:0}
+.combinetable .chcard{display:flex;align-items:center;gap:6px;font-weight:900}
+.combinetable .chic{flex:none;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.combinetable .chic.in{background:#e2f5ea}.combinetable .chic.out{background:#fde8e8}
+.combinetable .chdate{font-size:10px;letter-spacing:-.02em;font-weight:850;white-space:nowrap}
+.combinetable .chtime{display:block;font-size:10px;color:var(--mute);font-weight:750;white-space:nowrap;margin-top:1px}
+.combinetable td.chamt{text-align:right;white-space:nowrap}
+.combinetable .chamt b{font-size:11px;letter-spacing:-.02em;font-weight:950}
+.combinetable .chamt b.pos{color:var(--green)}.combinetable .chamt b.neg{color:var(--red)}
+.combinetable .chbadge{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;font-size:9px;font-weight:950}
+.combinetable .chbadge.in{background:#e2f5ea;color:var(--green)}
+.combinetable .chbadge.out{background:#fde8e8;color:var(--red)}
 </style></head><body>
 <div id="toastBox" role="status"></div>
 <div id="confirmBox"><div class="cbsheet"><h3>⚠️ Pakka karein</h3><p id="confirmMsg"></p>
@@ -1235,7 +1268,7 @@ else if(!zeroMigration){save()}
 function logout(){role="admin";view="admin";mod="dashboard";loginUser=null;closeModal();render()}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
  const denyText=/add|create|edit|delete|submit|save|transfer|print|share|export|import|close month|december close|purchase|zero karein|password change|band|🗑|✏️|⊕|\+|✓ submit/i;
- const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|liabScopeTab=|finYear=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|headTabSet|headPanelToggle|parentTransferOpen|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|togglePayHist|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
+ const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|liabScopeTab=|finYear=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|headTabSet|headPanelToggle|parentTransferOpen|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|togglePayHist|toggleHistShow|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
  root.querySelectorAll("button,input,select,textarea,a,label").forEach(el=>{
   const oc=el.getAttribute("onclick")||"",txt=(el.textContent||"").trim();
   if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){
@@ -1266,8 +1299,8 @@ function userProfileHTML(u,admin){
  <div class="stats" style="margin-top:12px"><div class="stat"><div class="l">Total Contribution</div><div class="v">${rs(total)}</div></div>
  <div class="stat navy"><div class="l">Remaining This Month</div><div class="v">${rs(rem)}</div><div class="small" style="color:#c7d2e6">Fixed ${rs(u.fixed)} − Paid ${rs(paid)}</div></div></div>
  <div class="card payhistcard">
- <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div></div>
- ${months.length?`<div class="payhistbody">${months.map(m=>`
+ <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div>${histToggleBtn("profile|"+u.id)}</div>
+ ${histHidden["profile|"+u.id]?"":months.length?`<div class="payhistbody">${months.map(m=>`
  <div class="listrow" style="cursor:pointer" onclick="openProfileMonth=openProfileMonth==='${m}'?null:'${m}';render()">
  <div class="grow"><b>${mName(m)}</b></div><span class="amt">${rs(paysOf(m,u.id).reduce((a,p)=>a+p.amount,0))}</span><span>${openProfileMonth===m?"⌃":"⌄"}</span></div>
  ${openProfileMonth===m?memberReceiptsHTML(u,m):""}`).join("")}</div>`
@@ -1296,8 +1329,8 @@ function renderIncome(){
  <div class="row"><div class="field"><label>Payment (Rs)</label><input id="payAmt" type="number" inputmode="numeric" placeholder="3000"></div>
  <div class="field"><label>Date</label><input id="payDate" type="date" value="${today()}"></div></div>
  <button class="btn gold" style="width:100%" onclick="addPayment()">Submit Payment</button>`}</div>
- <div class="card"><h3>Payment History ${selMonth?"— "+mName(selMonth):""}</h3>
- ${pays.length?pays.map(p=>{const u=userById(p.userId);const mt=paysOf(selMonth,p.userId).filter(x=>x.date<=p.date).reduce((a,x)=>a+x.amount,0);
+ <div class="card"><div class="histheadrow"><h3>Payment History ${selMonth?"— "+mName(selMonth):""}</h3>${histToggleBtn("income|"+(selMonth||""),true)}</div>
+ ${histHidden["income|"+(selMonth||"")]?"":pays.length?pays.map(p=>{const u=userById(p.userId);const mt=paysOf(selMonth,p.userId).filter(x=>x.date<=p.date).reduce((a,x)=>a+x.amount,0);
   return `<div class="listrow">${avatar(u,40)}<div class="grow"><b>${esc(u?u.name:"?")}</b><div class="small muted">📅 ${fmtDate(p.date)} • ${mName(p.month||selMonth)} Month</div></div>
   <div style="text-align:right"><div class="amt pos">${rs(p.amount)}</div><div class="small muted">${METHOD[p.method||"cash"]} Account</div><div class="small muted">Month Total ${rs(mt)}</div></div>
   ${closed?"":`<button class="btn alt sm" onclick="editPayment('${p.id}')">✏️</button><button class="btn danger sm" onclick="delPayment('${p.id}')">🗑</button>`}</div>`}).join("")
@@ -1415,7 +1448,7 @@ function renderPurchasing(){
   <button class="btn" style="width:100%;margin-top:10px" ${cart.length&&purMonth?"":"disabled"} onclick="savePurchase()">💾 Purchasing Save Karein (Inventory)</button></div>`;
  }else{
   const months=S.months.slice().sort((a,b)=>a.id<b.id?1:-1);
-  body=`<div class="card"><h3>History — Months</h3>${months.length?months.map(m=>`
+  body=`<div class="card"><div class="histheadrow"><h3>History — Months</h3>${histToggleBtn("purmonths",true)}</div>${histHidden["purmonths"]?"":months.length?months.map(m=>`
    <div class="listrow"><div class="grow" style="cursor:pointer" onclick="histMonth=histMonth==='${m.id}'?null:'${m.id}';histInv=null;render()">
    <b>${mName(m.id)}</b> ${m.closed?'<span class="badge r">🔒 Closed</span>':'<span class="badge g">Open</span>'}
    <div class="small muted">${purchOf(m.id).length} inventories</div></div>
@@ -1444,7 +1477,7 @@ function savePurchase(){const mid=selMonth||purMonth;if(!mid||!cart.length)retur
  if(hc){const tr=headTransferTotal(hc),ex=headExpensesTotal(hc),rem=tr-ex;
   if(total>rem){render();return showMsg("Error: \""+hc.name+"\" card mein sirf "+rs(Math.max(rem,0))+" Remaining hai (Transfer Amount "+rs(tr)+" − Expenses "+rs(ex)+") aur aap ne "+rs(total)+" ki purchasing ki hai. Purchasing submit nahi hui — pehle Monthly > Expenses se is card mein aur amount transfer karein, ya purchasing "+rs(Math.max(rem,0))+" tak rakhein.")}}
  const inv={id:uid(),month:mid,date:cart.map(i=>i.date||"").sort().pop()||today(),items:cart};if(hc)inv.headCardId=hc.id;
- S.purchases.push(inv);cart=[];save();purPanel=false;histMonth=mid;histInv=inv.id;payHistOpen["pur|"+inv.id]=true;payHistOpen["head|"+inv.id]=true;render();
+ S.purchases.push(inv);cart=[];save();purPanel=false;histMonth=mid;histInv=inv.id;payHistOpen["pur|"+inv.id]=true;payHistOpen["head|"+inv.id]=true;histShow("pay|pur|");histShow("pay|head|");histShow("combine|");render();
  if(hc)showMsg("Purchasing \""+hc.name+"\" card ke Expenses mein add ho gayi — card par Expenses Amount "+rs(headExpensesTotal(hc))+" aur Remaining "+rs(headRemaining(hc))+" show ho raha hai.")}
 function delPurchase(id){const inv=S.purchases.find(x=>x.id===id);if(!inv)return;
  if(isClosedMonth(inv.month))return showMsg("Ye month close hai — purchasing delete nahi ho sakti.");
@@ -1520,8 +1553,8 @@ function memberCardHTML(u){
  <div class="bubble" style="left:clamp(58px,${pct}%,calc(100% - 58px))">${MN[memMi]} ${memYear}</div>
  <div class="ball" style="left:${pct}%"></div></div></div>
  <div class="card payhistcard">
- <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div></div>
- ${pays.length?`<div class="payhistbody">${memberReceiptsHTML(u,mid)}</div>`
+ <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div>${histToggleBtn("member|"+u.id)}</div>
+ ${histHidden["member|"+u.id]?"":pays.length?`<div class="payhistbody">${memberReceiptsHTML(u,mid)}</div>`
  :'<div class="empty">Koi entry nahi.</div>'}</div>`}
 /* Create button seedha usi ka form kholta hai jo tab select hai —
    Members tab = Member form, Assets tab = Asset form, Liabilities tab = Liability form.
@@ -1741,7 +1774,7 @@ function submitLiabTrPending(id){captureLiabTr();
    return showMsg("Submit nahi hua — list ki entry "+(i+1)+" mein masla hai: "+r.err+" Koi bhi amount transfer nahi hua, list waisi ki waisi hai.")}}
  const total=list.reduce((a,e)=>a+e.amount,0),n=list.length,l=liabById(id);
  liabTrPending=liabTrPending.filter(e=>e.liabId!==id);liabTrAmtVal="";
- payHistOpen["liab|"+batchId]=true;payHistOpen["liabpay|"+batchId]=true;
+ payHistOpen["liab|"+batchId]=true;payHistOpen["liabpay|"+batchId]=true;histShow("pay|liab|");histShow("pay|liabpay|");
  save();closeModal();render();
  showMsg("✓ Submit ho gaya — "+n+" "+(n===1?"payment":"payments")+", total "+rs(total)+" qarz wapas ho gaya. Neeche Payment History mein is Submit ki invoice ban gayi hai. Remaining Amount ab "+rs(liabRemaining(l))+" hai.")}
 function liabTransferWindow(id,keep){ensureFields();const l=liabById(id);if(liabClosed(l))return showMsg("Ye liability close ho chuki hai — card aur history sirf dekh sakte hain.");const sc=liabRepayScope(l),b=liabRepayBalances(sc,l),lab=liabRepayLabel(sc);
@@ -1963,6 +1996,16 @@ function monTrPickToLiab(id){monTrToLiab=id;
    hisaab aadha nahi bigadta aur list waisi ki waisi rehti hai. */
 let trPending={mon:[],mgmt:[],head:[]};
 let payHistOpen={};
+/* Har History ki Show/Hide halat: key jis history ki hai, wahi
+   chhupati hai — dusri histories par asar nahi padta. */
+let histHidden={};
+function toggleHistShow(key){histHidden[key]=!histHidden[key];
+ if(document.getElementById("modal")&&modalRerender)modalRerender();else render()}
+function histToggleBtn(key,onlight){const hid=!!histHidden[key];
+ return `<button type="button" class="histtoggle${onlight?" onlight":""}" aria-expanded="${!hid}" aria-label="History ${hid?"show":"hide"} karein" onclick="toggleHistShow('${key}')">${hid?"👁 Show":"🙈 Hide"}</button>`}
+/* Nayi entry submit hone par us history ko khud show kar do,
+   taake bani hui invoice nazar aaye. */
+function histShow(prefix){Object.keys(histHidden).forEach(k=>{if(k.indexOf(prefix)===0)delete histHidden[k]})}
 const fmtDateShort=d=>{if(!d)return"—";const p=String(d).split("-");
  if(p.length<3)return String(d);return (+p[2])+" "+(MN[+p[1]-1]||"").slice(0,3)+", "+p[0]};
 function togglePayHist(key){payHistOpen[key]=!payHistOpen[key];
@@ -2057,7 +2100,7 @@ function submitTrPending(ctx){
  clearTrAmt(ctx);
  /* Submit ke baad form khula rahe aur neeche Payment History mein
     nayi invoice khuli hui nazar aaye. */
- payHistOpen[ctx+"|"+batchId]=true;
+ payHistOpen[ctx+"|"+batchId]=true;histShow("pay|"+ctx+"|");histShow("mon|");histShow("mgmtfin|");histShow("mgmtyear");histShow("combine|");
  if(ctx==="mon"){monStrip="transfer";monFormOpen=true}
  if(ctx==="head"){const h=selHead?headById(selHead):null;
   if(h&&!headTrIsParent(h)){headTab="transfer";headPanelOpen=true}}
@@ -2121,10 +2164,15 @@ function payHistInvoicesHTML(ctx,groups){
    +(open?phTableHTML(g.rows,g.total,g.extra):"")}).join("")}
 function payHistoryHTML(ctx,sub,groups,emptyMsg,footHTML){
  /* sub / emptyMsg / footHTML purani calls se aate hain lekin ab show
-    nahi hote — Payment History mein extra text nahi aayega. */
+    nahi hote — Payment History mein extra text nahi aayega.
+    Header ke barabar Show/Hide button hai; key card/account ke
+    hisaab se hai taake ek history chhupane se dusri na chhupe. */
+ const hidKey="pay|"+ctx+"|"+(ctx==="head"||ctx==="headest"||ctx==="headexp"?(selHead||"")
+  :ctx==="asset"?(selAsset||""):ctx==="liab"||ctx==="liabpay"?(selLiab||"")
+  :ctx==="pur"?((selMonth||"")+"|"+(selHead||"")):"");
  return `<div class="card payhistcard">
- <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div></div>
- ${groups.length?`<div class="payhistbody">${payHistInvoicesHTML(ctx,groups)}</div>`
+ <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div>${histToggleBtn(hidKey)}</div>
+ ${histHidden[hidKey]?"":groups.length?`<div class="payhistbody">${payHistInvoicesHTML(ctx,groups)}</div>`
   :'<div class="empty">Koi entry nahi.</div>'}
  </div>`}
 /* Monthly Management / All Finance ki feed entry ko Payment History
@@ -2388,8 +2436,8 @@ function monHistoryHTML(closed){
    `openPayInv=${open?"null":`'${x.key}'`};payHistOpen['mon|${x.key}']=false;render()`)
    +(open?phTableHTML(x.rows,x.total,x.extra):"")};
  return `<div class="card payhistcard">
- <div class="payhisthead"><span class="phic">&#10227;</span><div class="grow"><h3>Payment History</h3></div></div>
- ${all.length?`<div class="payhistbody">${all.map(invHTML).join("")}</div>`
+ <div class="payhisthead"><span class="phic">&#10227;</span><div class="grow"><h3>Payment History</h3></div>${histToggleBtn("mon|"+(selMonth||""))}</div>
+ ${histHidden["mon|"+(selMonth||"")]?"":all.length?`<div class="payhistbody">${all.map(invHTML).join("")}</div>`
   :'<div class="empty">Koi entry nahi.</div>'}
  </div>`}
 
@@ -2493,7 +2541,7 @@ function submitIncEntries(){if(!selMonth)return showMsg("Pehle month create/sele
  if(!incEntries.length)return showMsg("Pehle Add se entry shamil karein.");
  const batchId=uid(),batchDate=today();
  incEntries.forEach(e=>S.payments.push({id:uid(),month:selMonth,userId:e.userId||"",assetId:e.assetId||"",sourceType:e.sourceType,sourceName:e.name,amount:e.amount,date:e.date,method:e.method,batchId,batchDate}));
- incEntries=[];incOpen=false;monStrip="income";monFormOpen=false;openPayInv=batchId;save();render();showMsg("Income submit ho gayi — neeche History mein is submit ki ek receipt ban gayi hai, member-wise payments ke saath.")}
+ incEntries=[];incOpen=false;monStrip="income";monFormOpen=false;openPayInv=batchId;histShow("mon|");histShow("income|");histShow("member|");histShow("profile|");save();render();showMsg("Income submit ho gayi — neeche History mein is submit ki ek receipt ban gayi hai, member-wise payments ke saath.")}
 function purDefaults(catId,prodId,prev){
  const cat=S.categories.find(c=>c.id===catId)||S.categories[0]||null;
  const prods=cat?S.products.filter(x=>x.catId===cat.id):[];
@@ -2835,7 +2883,7 @@ function submitEstimate(){const h=headById(selHead);if(!h)return;
  estCart.forEach(i=>h.estimates.push({id:uid(),invoiceId:batchId,subheadId:h.subheads[0].id,
   subheadName:i.name,catName:i.catName,productId:i.productId,icon:i.icon,
   unitName:i.unit,unitPrice:i.price,qty:i.qty,amount:i.price*i.qty,date:i.date}));
- estCart=[];payHistOpen["head|"+batchId]=true;save();render();
+ estCart=[];payHistOpen["head|"+batchId]=true;histShow("pay|head|");histShow("pay|headest|");histShow("combine|");save();render();
  showMsg("Estimate submit ho gaya — is estimate ka total "+rs(total)+" hai. Neeche Payment History mein invoice ban gayi hai aur Estimated Amount block mein "+rs(headTotals(h).est)+" show ho raha hai.")}
 
 function manageEstimateBody(h,closed){posClampDate(estRow(),h.monthId);
@@ -2864,13 +2912,13 @@ function manageExpensesBody(closed){
  <div class="field"><label>Note</label><input id="mgNote" placeholder="Note likhein"></div>
  <button class="btn gold" style="width:100%" ${closed||!selMonth||!inners.length?"disabled":""} onclick="doManageExpense()">⇄ Transfer</button>
  ${closed?'<p><span class="badge r">🔒 Month Closed</span></p>':""}</div>
- <div class="card"><h3>🧾 Expenses History — ${mName(selMonth)}</h3>
- ${list.length?list.map(e=>`<div class="listrow"><div class="ico">${e.kind==="headToAccount"?"⇄":"🧾"}</div>
+ <div class="card"><div class="histheadrow"><h3>🧾 Expenses History — ${mName(selMonth)}</h3>${histToggleBtn("expenses|"+(selMonth||""),true)}</div>
+ ${histHidden["expenses|"+(selMonth||"")]?"":list.length?list.map(e=>`<div class="listrow"><div class="ico">${e.kind==="headToAccount"?"⇄":"🧾"}</div>
  <div class="grow"><b>${esc(e.headName)}${e.kind==="headToAccount"?" Card":""}</b><div class="small muted">${esc(e.note||"")} • ${e.date} • ${e.kind==="headToAccount"?(e.toAccount==="liabilities"?"🤝 Liabilities":METHOD[e.toAccount]):e.liabBorrow?"🤝 Liabilities":METHOD[e.account||"cash"]}</div></div>
  <span class="amt ${e.kind==="headToAccount"&&e.toAccount!=="liabilities"?"pos":"neg"}">${e.kind==="headToAccount"&&e.toAccount!=="liabilities"?"+":"−"} ${rs(e.kind==="headToAccount"?(+e.transferAmount||Math.abs(+e.amount||0)):e.amount)}</span>
  ${closed?"":`<button class="btn danger sm" onclick="delExpense('${e.id}')">🗑</button>`}</div>`).join("")
  :'<div class="empty">Koi entry nahi.</div>'}
- <div class="totalbar"><span>Total Expenses (${list.length})</span><span>${rs(list.reduce((a,e)=>a+e.amount,0))}</span></div></div>`}
+ ${histHidden["expenses|"+(selMonth||"")]?"":`<div class="totalbar"><span>Total Expenses (${list.length})</span><span>${rs(list.reduce((a,e)=>a+e.amount,0))}</span></div>`}</div>`}
 function doManageExpense(){ensureFields();
  if(!selMonth)return showMsg("Pehle month create/select karein.");
  if(isClosedMonth(selMonth))return showMsg("Ye month close hai — nayi payment nahi ho sakti.");
@@ -3042,8 +3090,8 @@ function renderFinance(){
  (finTrOpen?mgmtTransferHTML():"")+`
  <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="allTransactionsWindow()">📋 All Transactions</button>
  <div class="card payhistcard">
- <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div></div>
- <div class="payhistbody">
+ <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div>${histToggleBtn("mgmtfin|"+fy)}</div>
+ ${histHidden["mgmtfin|"+fy]?"":`<div class="payhistbody">
  ${closings.length?closings.map(c=>`<div class="closebox">
   <div class="listrow" style="cursor:pointer;border:0;padding:2px 0" onclick="finCloseOpen=finCloseOpen==='${c.month}'?null:'${c.month}';render()">
   <div class="ico">📅</div><div class="grow"><b>Monthly Closing</b><div class="small muted">${mName(c.month)}</div></div>
@@ -3053,7 +3101,7 @@ function renderFinance(){
  </div>`).join(""):''}
  ${payGroups.length?payHistInvoicesHTML("mgmt",payGroups)
   :'<div class="empty">Koi entry nahi.</div>'}
- </div></div>`+
+ </div>`}</div>`+
  decYears.map(y=>`<button class="closered" onclick="closeDecemberForm(${y})">🔒 ${y} Monthly Management Close — All Finance mein Transfer ›</button>`).join("")+
  navHTML()}
 function printReport(title,bodyHTML){modal(`<div class="row between"><h3>${esc(title)}</h3><button class="btn alt sm" onclick="document.body.classList.remove('printing');closeModal()">✕ Band</button></div>
@@ -3169,7 +3217,7 @@ function submitSplitPending(prefix){captureSplitForm(prefix);
    return showMsg("Submit nahi hua — list ki entry "+(i+1)+" ("+e.label+" • "+rs(e.total)+") mein masla hai. Koi bhi amount transfer nahi hua, list waisi ki waisi hai.")}}
  const total=list.reduce((a,e)=>a+e.total,0),n=list.length;
  splitPending[prefix]=[];splitFormState[prefix].amounts={};
- payHistOpen["asset|"+batchId]=true;payHistOpen["mgmt|"+batchId]=true;payHistOpen["head|"+batchId]=true;
+ payHistOpen["asset|"+batchId]=true;payHistOpen["mgmt|"+batchId]=true;payHistOpen["head|"+batchId]=true;histShow("pay|asset|");histShow("mgmtfin|");histShow("mgmtyear");histShow("pay|head|");histShow("combine|");
  save();closeModal();render();
  showMsg("✓ Submit ho gaya — "+n+" "+(n===1?"entry":"entries")+", total "+rs(total)+". Neeche Payment History mein is Submit ki invoice ban gayi hai, click karke saari entries dekhein.")}
 function splitAccHTML(prefix){const b=prefix==="ye"?yearlyBalances():monthlyYearSnapshot(resolveFinYear());
@@ -3243,8 +3291,8 @@ function renderYearly(){ensureFields();
  (yearTrOpen?mgmtTransferHTML():"")+
  `<button class="addincbtn" onclick="buyAssetForm()">🏪 Asset Kharidein — All Finance se</button>`+`
  <div class="card payhistcard">
- <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div></div>
- <div class="payhistbody">
+ <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Payment History</h3></div>${histToggleBtn("mgmtyear")}</div>
+ ${histHidden["mgmtyear"]?"":`<div class="payhistbody">
  ${list.length?list.map(c=>`<div class="closebox">
   <div class="listrow" style="cursor:pointer;border:0;padding:2px 0" onclick="yearCloseOpen=yearCloseOpen===${c.year}?null:${c.year};render()">
   <div class="ico">📅</div><div class="grow"><b>All Finance Closing ${c.year}</b><div class="small muted">01 Jan ${c.year} — 31 Dec ${c.year} • 🔒 Closed</div></div>
@@ -3254,7 +3302,7 @@ function renderYearly(){ensureFields();
  </div>`).join(""):''}
  ${payGroups.length?payHistInvoicesHTML("mgmt",payGroups)
   :'<div class="empty">Koi entry nahi.</div>'}
- </div></div>`+navHTML()}
+ </div>`}</div>`+navHTML()}
 function buyAssetForm(){ensureFields();const b=yearlyBalances();
  modal(`<div class="row between"><h3>🏪 Asset Kharidein — All Finance</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <p class="muted small">Cash ${rs(b.cash)} • Bank ${rs(b.bank)} • Saving ${rs(b.saving)}</p>
@@ -3596,7 +3644,7 @@ function submitModalTrPending(){captureModalTr();
    return showMsg("Submit nahi hua — list ki entry "+(i+1)+" ("+list[i].label+" • "+rs(list[i].amount)+") mein masla hai: "+r.err+" Koi bhi amount transfer nahi hua, list waisi ki waisi hai.")}}
  const total=list.reduce((a,e)=>a+e.amount,0),n=list.length;
  modalTrPending=[];modalTrAmtVal="";
- payHistOpen["modaltr|"+batchId]=true;payHistOpen["savings|"+batchId]=true;payHistOpen["mgmt|"+batchId]=true;
+ payHistOpen["modaltr|"+batchId]=true;payHistOpen["savings|"+batchId]=true;payHistOpen["mgmt|"+batchId]=true;histShow("pay|modaltr|");histShow("pay|savings|");histShow("mgmtfin|");histShow("mgmtyear");
  save();render();transferWindow(true);
  showMsg("✓ Submit ho gaya — "+n+" "+(n===1?"transfer":"transfers")+", total "+rs(total)+". Neeche Payment History mein is Submit ki invoice ban gayi hai, click karke saari entries dekhein.")}
 function updTransferBal(){ensureFields();const b=mod==="yearly"?yearlyBalances():mod==="finance"?monthlyYearSnapshot(resolveFinYear()):(transferScope==="yearly"?yearlyBalances():monthlyYearSnapshot(resolveFinYear()));
@@ -3993,12 +4041,66 @@ function execHeadTransfer(p){ensureFields();
  const nb=headTrContext(h).balances[p.to];
  return{msg:"Transfer ho gaya — "+rs(amt)+" \""+source.name+"\" card se "+ctx.moduleLabel+" ke "+cap(p.to)+" Account mein chala gaya. "+cap(p.to)+" Balance ab "+rs(nb)+" hai aur card ka Available Balance "+rs(headRemaining(source))+" reh gaya."}}
 
-/* Card ke neeche sirf EK Payment History hai.
-   Child card mein usi card ke Estimate, Expenses, Transfer In aur
-   Transfer Out ek hi jagah invoice style mein aate hain.
-   Parent card mein yehi history andar ke child cards ki collective
-   information dikhati hai — parent se koi Estimate, Expenses ya
-   Transfer nahi hota, is liye wahan edit/delete bhi nahi hai. */
+/* Parent card ke NEECHE (card band ho, list mein) us ke child cards
+   ki Combine History hoti hai: har child card mein aane wali amount
+   (Transfer In, + IN) aur kharch hone wali amount (Expenses /
+   Purchasing / Transfer Out, − OUT) date aur time ke hisaab se
+   register hoti rehti hai. Parent card KHULNE par ye history nahi
+   aati — wahan parent header banta hai aur sirf child cards aate
+   hain. Entry ka time us ki id se milta hai (uid mein banne ka
+   waqt hota hai), is liye purani entries ka time bhi show hota hai. */
+function histEntryTime(x,id){
+ const ts=+(x&&(x.ts||x.time))||0;
+ if(ts>1577836800000&&ts<4102444800000)return ts;
+ const s=String(id||"");
+ if(!/^[0-9a-z]{12,13}$/.test(s))return 0;
+ const n=parseInt(s.slice(0,8),36);
+ return n>1577836800000&&n<4102444800000?n:0}
+function fmtHistTime(ts){if(!ts)return "";
+ const d=new Date(ts);let hh=d.getHours();
+ const ap=hh>=12?"PM":"AM";hh=hh%12||12;
+ return String(hh).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+" "+ap}
+function parentCombineHistoryHTML(h){ensureFields();
+ const kids=childCardsOf(h.id),byId={};
+ kids.forEach(c=>byId[c.id]=c);
+ const rows=[];
+ kids.forEach(c=>{
+  (c.headExpenses||[]).forEach(x=>rows.push({card:c,from:c.name,
+   to:x.subheadName||"Expenses",amount:+x.amount||0,sign:"−",
+   date:x.invoiceDate||x.date||"",ts:histEntryTime(x,x.id)||histEntryTime(x,x.invoiceId)}));
+  S.purchases.filter(inv=>inv.headCardId===c.id).forEach(inv=>inv.items.forEach(i=>rows.push({
+   card:c,from:c.name,to:i.name||"Expenses",amount:(+i.price||0)*(+i.qty||0),sign:"−",
+   date:inv.date||i.date||"",ts:histEntryTime(inv,inv.id)})))});
+ S.expenses.forEach(e=>{
+  if(e.kind==="headToAccount"){
+   const c=byId[e.sourceHeadId]||(!e.sourceHeadId?byId[e.headId]:null);
+   if(!c)return;
+   rows.push({card:c,from:c.name,
+    to:e.toAccount==="liabilities"?"Liabilities":cap(e.toAccount||"cash"),
+    amount:+e.transferAmount||Math.abs(+e.amount||0),sign:"−",
+    date:e.date||"",ts:histEntryTime(e,e.id)})}
+  else if(e.headTransferRecorded&&byId[e.headId]){
+   const c=byId[e.headId];
+   rows.push({card:c,
+    from:e.liabBorrow?"Liabilities":cap(e.fromAccount||e.account||"cash"),
+    to:c.name,amount:+e.amount||0,sign:"+",
+    date:e.date||"",ts:histEntryTime(e,e.id)})}});
+ rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
+ return `<div class="card combinehist">
+ <div class="payhisthead"><span class="phic">⟳</span><div class="grow"><h3>Combine History</h3></div><span class="chcount">${rows.length}</span>${histToggleBtn("combine|"+h.id)}</div>
+ ${histHidden["combine|"+h.id]?"":rows.length?`<div class="combinehistbody"><table class="combinetable">
+ <colgroup><col class="ccard"><col class="cfrom"><col class="cto"><col class="cdate"><col class="camt"></colgroup>
+ <thead><tr><th>Card</th><th>From</th><th>To</th><th>Date</th><th>Amount</th></tr></thead>
+ <tbody>${rows.map(r=>{const inn=r.sign==="+";
+  return `<tr><td><span class="chcard"><span class="chic ${inn?"in":"out"}">${esc(r.card.icon||"🪪")}</span><span>${esc(r.card.name)}</span></span></td>
+  <td>${esc(r.from)}</td><td>${esc(r.to)}</td>
+  <td><span class="chdate">${fmtDateCol(r.date)}</span>${r.ts?`<span class="chtime">${fmtHistTime(r.ts)}</span>`:""}</td>
+  <td class="chamt"><b class="${inn?"pos":"neg"}">${r.sign}${rs(Math.abs(r.amount))}</b><br><span class="chbadge ${inn?"in":"out"}">${inn?"IN":"OUT"}</span></td></tr>`}).join("")}</tbody>
+ </table></div>`:'<div class="empty">Koi entry nahi.</div>'}
+ </div>`}
+/* Child card ke neeche sirf EK Payment History hai: usi card ke
+   Estimate, Expenses, Transfer In aur Transfer Out ek hi jagah
+   invoice style mein aate hain. */
 function cardPaymentHistoryHTML(h,collective){ensureFields();
  const ctx=headTrContext(h);
  const kids=collective?childCardsOf(h.id):[];
@@ -4299,7 +4401,7 @@ function submitHeadExpenses(){const h=headById(selHead);if(!h)return;
  hexpCart.forEach(i=>h.headExpenses.push({id:uid(),invoiceId,invoiceDate:invDate,
   subheadId:h.subheads[0].id,subheadName:i.name,catName:i.catName,productId:i.productId,
   icon:i.icon,unitName:i.unit,unitPrice:i.price,qty:i.qty,amount:i.price*i.qty,date:i.date}));
- hexpCart=[];openHeadInv=invoiceId;payHistOpen["headexp|"+invoiceId]=true;payHistOpen["head|"+invoiceId]=true;save();render();
+ hexpCart=[];openHeadInv=invoiceId;payHistOpen["headexp|"+invoiceId]=true;payHistOpen["head|"+invoiceId]=true;histShow("pay|headexp|");histShow("pay|head|");histShow("combine|");save();render();
  showMsg("Invoice ban gayi — total "+rs(total)+" hai. Neeche Expenses History mein invoice show ho rahi hai, click karke andar ke products show/hide kar sakte hain. Card par Remaining Amount "+rs(headRemaining(h))+" hai.")}
 
 function headInvoices(h){const groups=new Map();
@@ -4400,7 +4502,9 @@ function renderHeadDetail(h){
  const monthly=h.scope==="monthly",inner=monthly&&!!h.parentId,parent=inner?headById(h.parentId):null;
  const kids=monthly&&!inner?childCardsOf(h.id):[];
  /* Parent card khulne par parent khud header banta hai — andar
-    parent card dobara nahi aata, sirf child cards aate hain.
+    parent card dobara nahi aata, sirf child cards aate hain, aur
+    parent ki Combine History bhi nahi aati (woh sirf band parent
+    card ke neeche, list mein hoti hai).
     Child card khulne par child khud header banta hai — neeche
     Estimate | Expenses | Transfer aur Payment History hoti hai. */
  const closeBtn=h.closed
@@ -4413,7 +4517,6 @@ function renderHeadDetail(h){
   <span class="rowbtns">${editBtn}<button class="createCardBtn" onclick="createInnerCardForm('${h.id}')">+ Create Child Card</button></span></div>
   <div class="childheadrow"><h2>Child Cards</h2></div>
   ${kids.length?kids.map(headCardHTML).join(""):'<div class="card"><div class="empty">Koi Child Card nahi.</div></div>'}
-  ${cardPaymentHistoryHTML(h,true)}
   ${closeBtn}`+navHTML();return}
  if(!["estimate","expenses","transfer"].includes(headTab))headTab="estimate";
  const closed=!!(inner&&h.monthId&&isClosedMonth(h.monthId));
@@ -4447,8 +4550,10 @@ function renderMonthlyExpenses(){ensureFields();
    .slice().sort((a,b)=>String(b.monthId||"")<String(a.monthId||"")?-1:String(b.monthId||"")>String(a.monthId||"")?1:0);
   const pending=S.months.slice().sort((a,b)=>a.id<b.id?1:-1).find(x=>!monthCardsOf(x.id).length);
   if(cards.length){selMonth=cards[0].monthId||selMonth;purMonth=selMonth}
+  /* Har parent card ke neeche us ke child cards ki Combine History;
+     parent khulne par history nahi aati, sirf child cards aate hain. */
   $("#app").innerHTML=head("Head — Monthly","","📦","Head • Monthly")+
-  cards.map(headCardHTML).join("")+
+  cards.map(c=>headCardHTML(c)+parentCombineHistoryHTML(c)).join("")+
   (pending?`<button class="btn" style="width:100%;margin-bottom:11px" onclick="selMonth='${pending.id}';purMonth='${pending.id}';createHeadForm('monthly')">+ Create Card — ${mName(pending.id)}</button>`:"")+
   `<button class="addincbtn" onclick="createMonthForm()">+ Create New Month</button>`+navHTML();return}
  const list=headsForScope(headScope);
@@ -4582,4 +4687,4 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
 
-<!-- Household Financial Admin update 2026-12-31 09:38 PKT -->
+<!-- Household Financial Admin update 2026-12-31 09:47 PKT -->
