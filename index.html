@@ -1785,10 +1785,20 @@ const save=force=>{if(typeof role!=="undefined"&&role==="user")return false;
     hue card/notification/message tombstone se wapas nahi aayega.
     Backup restore / All Zero par force=true se merge nahi hota. */
  if(!force){try{const storedRaw=localStorage.getItem("hfm_v1");
-   if(storedRaw)mergeStoredAll(JSON.parse(storedRaw),true)}catch(e){}}
+   /* Speed: stored data wahi hai jo hum ne last parha/likha tha to
+      poora parse+merge dobara nahi — doosri tab ka naya data raw
+      badalte hi merge ho jayega, stale-tab protection waisi hi hai. */
+   if(storedRaw&&storedRaw!==lastStoredRaw)
+    mergeStoredAll(JSON.parse(storedRaw),true)}catch(e){}}
  const raw=JSON.stringify(S);let ok=false,primaryOk=false;
  try{localStorage.setItem("hfm_v1",raw);ok=true;primaryOk=true;lastStoredRaw=raw}catch(e){}
- try{localStorage.setItem("hfm_v1_backup_secure",raw);ok=true}catch(e){}
+ /* Mirror copy background mein likhi jati hai taake click/save par
+    screen na ruke; primary copy foran save hoti hai. */
+ if(force){try{localStorage.setItem("hfm_v1_backup_secure",raw);ok=true}catch(e){}}
+ else{clearTimeout(window.__hfMirrorT);
+  window.__hfMirrorT=setTimeout(()=>{try{
+   localStorage.setItem("hfm_v1_backup_secure",
+    localStorage.getItem("hfm_v1")||raw)}catch(e){}},1200)}
  try{localStorage.setItem("hfm_zero_20261229","1")}catch(e){}
  if(!ok)showMsg("Storage full hai — photo chhoti rakhein aur Settings se Backup download kar lein.");
  if(ok&&window.HouseholdOnline)window.HouseholdOnline.onLocalSave();
@@ -9223,7 +9233,7 @@ function refreshFromStorage(){
  try{handleStoredChange(localStorage.getItem("hfm_v1"))}catch(e){}}
 window.addEventListener("focus",refreshFromStorage);
 window.addEventListener("pageshow",refreshFromStorage);
-setInterval(refreshFromStorage,10000);
+setInterval(()=>{if(!document.hidden)refreshFromStorage()},30000);
 /* Page band/background hone par bhi data foran save ho jaye;
    wapas aane par bell/notification fresh ho jaye. */
 window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
@@ -9247,8 +9257,11 @@ window.HF_PW_CACHE=window.HF_PW_CACHE||{};
 let sb=null,session=null,profile=null,channel=null;
 let applyingRemote=false,pushTimer=null,pushing=false,pendingRender=false,booted=false;
 const META_KEY="hfm_online_meta_v1";
-function meta(){try{return JSON.parse(localStorage.getItem(META_KEY))||{}}catch(e){return{}}}
-function setMeta(patch){const m={...meta(),...patch};
+let metaCache=null;
+function meta(){if(metaCache)return metaCache;
+ try{metaCache=JSON.parse(localStorage.getItem(META_KEY))||{}}catch(e){metaCache={}}
+ return metaCache}
+function setMeta(patch){const m={...meta(),...patch};metaCache=m;
  try{localStorage.setItem(META_KEY,JSON.stringify(m))}catch(e){}return m}
 function onlineReady(){return !!(sb&&session&&profile)}
 function sanitizeState(src){
@@ -9258,11 +9271,16 @@ function sanitizeState(src){
   delete u.pwPlain;delete u.pwHash;delete u.pwSalt;delete u.pwIter;delete u.password});
  delete d.closePw;
  return d}
+let mirrorTimer=null;
 function localRawSave(){
  try{const raw=JSON.stringify(S);
   localStorage.setItem("hfm_v1",raw);
-  localStorage.setItem("hfm_v1_backup_secure",raw);
-  lastStoredRaw=raw}catch(e){}}
+  lastStoredRaw=raw;
+  clearTimeout(mirrorTimer);
+  mirrorTimer=setTimeout(()=>{try{
+   localStorage.setItem("hfm_v1_backup_secure",
+    localStorage.getItem("hfm_v1")||raw)}catch(e){}},1200);
+ }catch(e){}}
 function stripLocalSecrets(){
  let changed=false;
  (S.users||[]).forEach(u=>{if(!u)return;
@@ -9288,9 +9306,13 @@ function applyRemoteState(remoteState,version,opts){
   localRawSave()}finally{applyingRemote=false}
  setMeta({version:+version||0,dirty:false});
  if(opts.render!==false){
-  if(safeToRender())render();
+  if(safeToRender())scheduleRender();
   else{pendingRender=true;try{updateBellBadges()}catch(e){}}}
  return true}
+let renderQueued=false;
+function scheduleRender(){if(renderQueued)return;renderQueued=true;
+ requestAnimationFrame(()=>{renderQueued=false;
+  if(safeToRender())render();else pendingRender=true})}
 async function invoke(action,payload){
  const {data,error}=await sb.functions.invoke("household-api",
   {body:{action,...(payload||{})}});
@@ -9307,12 +9329,19 @@ async function fetchServerState(){
   .select("state,version,updated_at").eq("id",1).maybeSingle();
  if(error)throw error;
  return data}
+function credSig(u){return memberLoginId(u)+"|"+(u.pwSet?1:0)+"|"+
+ (u.moduleAccess||[]).slice().sort().join(",")}
+function credSyncNeeded(){const sigs=meta().credSigs||{};
+ return (S.users||[]).some(u=>u&&(u.pwPlain||sigs[u.id]!==credSig(u)))}
 async function syncMemberCredentials(){
  if(!profile||profile.role!=="admin")return;
- const jobs=[];
+ const jobs=[];const sigs={...(meta().credSigs||{})};
  (S.users||[]).forEach(u=>{
   if(!u)return;
   const userId=memberLoginId(u);
+  /* Speed: jis member ka login/access nahi badla, usay har save par
+     dobara server sync nahi karte — yahi sab se bari hang wajah thi. */
+  if(!u.pwPlain&&sigs[u.id]===credSig(u))return;
   if(userId&&(u.pwPlain||u.pwSet))jobs.push(invoke("sync_member",{
    member_id:u.id,user_id:userId,
    password:u.pwPlain||window.HF_PW_CACHE[u.id]||"",
@@ -9323,6 +9352,8 @@ async function syncMemberCredentials(){
    .catch(e=>({member_id:u.id,error:e.message})))});
  const results=jobs.length?await Promise.all(jobs):[];
  const failed=new Set(results.filter(r=>r&&r.error).map(r=>r.member_id));
+ (S.users||[]).forEach(u=>{if(u&&!failed.has(u.id))sigs[u.id]=credSig(u)});
+ setMeta({credSigs:sigs});
  if(failed.size)showMsg("Kuch member login online save nahi hue — password is phone mein mehfooz hai. Internet/setup check karke Admin dobara login karein.");
  /* Password local se sirf tab hate jab online encrypted save
     pakka ho gaya ho; fail ho to pwPlain mehfooz rehta hai. */
@@ -9379,7 +9410,8 @@ async function pushNow(){
   setMeta({version:+d.version||meta().version,dirty:false});
   try{if(channel)channel.send({type:"broadcast",event:"state_changed",
    payload:{version:+d.version||0}})}catch(e){}
-  if(profile.role==="admin")await syncMemberCredentials();
+  if(profile.role==="admin"&&credSyncNeeded())
+   syncMemberCredentials().catch(()=>{});
  }catch(e){
   if(/conflict|version/i.test(e.message||"")){
    try{localStorage.setItem("hfm_conflict_backup_"+Date.now(),
@@ -9410,7 +9442,14 @@ window.HouseholdOnline={
  pushNow:pushNow,
  revealPasswords:revealPasswords
 };
+let catchUpBusy=false,lastCatchUp=0;
 async function catchUp(){
+ if(!onlineReady()||!navigator.onLine||document.hidden)return;
+ const now=Date.now();
+ if(catchUpBusy||now-lastCatchUp<4000)return;
+ catchUpBusy=true;lastCatchUp=now;
+ try{await catchUpInner()}finally{catchUpBusy=false}}
+async function catchUpInner(){
  if(!onlineReady()||!navigator.onLine)return;
  try{
   if(meta().dirty){await pushNow();return}
@@ -9475,14 +9514,15 @@ function renderSetupWait(msg){
  <p class="loginnote">Thodi dair baad page dobara kholein. Aap ka maujooda data is phone mein mehfooz hai, kuch delete nahi hua.</p>
  </div></div>`}
 async function afterAuth(isAdminMode){
- const boot=await invoke("bootstrap",{});
+ /* Bootstrap aur state fetch saath saath — sequential wait khatam. */
+ const [boot,row]=await Promise.all([invoke("bootstrap",{}),
+  fetchServerState().catch(()=>null)]);
  profile=boot.profile;
  if(!profile)throw new Error("Is login ko Household access nahi hai.");
  if(isAdminMode&&profile.role!=="admin")
   throw new Error("Ye Admin login nahi hai. Member User Link se login karein.");
  if(!isAdminMode&&profile.role!=="member")
   throw new Error("Ye member login nahi hai.");
- const row=await fetchServerState();
  const serverVersion=row?(+row.version||0):0;
  if(profile.role==="admin"){
   if(boot.close_pw)S.closePw=boot.close_pw;
@@ -9490,8 +9530,6 @@ async function afterAuth(isAdminMode){
    /* Pehli dafa: is phone ka maujooda data online migrate hoga.
       Kuch dobara dalna nahi parega. */
    setMeta({version:0,dirty:true});
-   await pushNow();
-   await revealPasswords();
   }else{
    if(meta().dirty&&(+meta().version||0)<serverVersion){
     try{localStorage.setItem("hfm_preonline_backup_"+Date.now(),
@@ -9505,9 +9543,6 @@ async function afterAuth(isAdminMode){
       online account mein bhi set ho jayenge, phir local se hat
       jayenge. */
    (S.users||[]).forEach(u=>{if(u&&localPw[u.id])u.pwPlain=localPw[u.id]});
-   await syncMemberCredentials();
-   await revealPasswords();
-   localRawSave();
   }
   role="admin";view="admin";userMode=false;loginUser=null;
  }else{
@@ -9520,15 +9555,20 @@ async function afterAuth(isAdminMode){
   loginUser=u.id;selUser=u.id;role="user";view="user";userMode=true;
   userSessionSave(u);localRawSave();
  }
- subscribeRealtime();
+ /* Dashboard pehle show, baqi kaam background mein — login hang nahi. */
  navTop=true;render();
- if(meta().dirty)pushNow();
+ setTimeout(()=>{try{subscribeRealtime()}catch(e){}
+  if(profile&&profile.role==="admin"){
+   if(credSyncNeeded())syncMemberCredentials().catch(()=>{});
+   revealPasswords().catch(()=>{})}
+  if(meta().dirty)pushNow()},60);
 }
 window.hfAdminLoginSubmit=async function(){
  const email=(document.getElementById("hfAdminEmail")||{}).value||"";
  const pw=(document.getElementById("hfAdminPassword")||{}).value||"";
  if(!email.trim()||!pw)return renderAdminLogin("Admin Email aur Password dono likhein.");
- renderSetupWait("Admin login ho raha hai…");
+ const btn=document.querySelector(".logincard button[type=submit]");
+ if(btn){btn.disabled=true;btn.textContent="Login ho raha hai…"}
  try{
   const {data,error}=await sb.auth.signInWithPassword(
    {email:email.trim(),password:pw});
@@ -9549,6 +9589,8 @@ window.userLoginSubmit=async function(){
  if(!id||!pw){userLoginError="User ID aur Password dono likhein.";
   renderUserLogin();return}
  const email=id.toLowerCase().replace(/[^a-z0-9._-]/g,"")+"@members.household.financial";
+ const btn=document.querySelector(".logincard button[type=submit]");
+ if(btn){btn.disabled=true;btn.textContent="Login ho raha hai…"}
  try{
   const {data,error}=await sb.auth.signInWithPassword(
    {email,password:pw+CFG.memberPasswordSuffix});
@@ -9593,8 +9635,9 @@ window.addEventListener("focus",()=>{catchUp()});
 document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="visible")catchUp()});
 setInterval(()=>{
- if(pendingRender&&safeToRender()){pendingRender=false;render()}
-},1200);
+ if(pendingRender&&!document.hidden&&safeToRender()){
+  pendingRender=false;scheduleRender()}
+},1500);
 async function boot(){
  if(booted)return;booted=true;
  if(LOCAL_TEST){render();return}
