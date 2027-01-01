@@ -3,6 +3,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial Check</title>
 <meta name="color-scheme" content="light">
+<!-- Build 202701011555 — Member Head Card Create + Approval:
+     Koi bhi logged-in member Head ke andar naya card bana sakta
+     hai (Monthly Parent/Child, Monthly Management, All Finance
+     ya Extra > Extra Expenses), card naam, jagah/category,
+     detail, optional Estimate Amount, date aur icon ke saath.
+     Create par card asal Head card ki tarah save hota hai,
+     banane wala Creator naam + date/time ke saath show hota hai,
+     aur approval request sab baqi members aur Admin ko jati hai.
+     Har recipient ko bell badge/notification mention milta hai
+     (card, creator, Head/module, date/time); notification click
+     par poora card detail khulta hai — Available/Estimate/
+     Transfer/Expenses/Remaining asal data ke saath — aur neeche
+     bara Approve button aata hai. Approve par us shakhs ka naam
+     + date/time Approved mein save hota hai, duplicate nahi
+     banta. Admin bhi notification se card check karke Approve
+     kar sakta hai; Admin aur card banane wala member dono
+     Approved/Pending list aur Creator dekh sakte hain. Member
+     sirf naya Head card create, approval send aur apni request
+     Approve kar sakta hai; purana card/member/data Edit/Delete/
+     Transfer/Estimate/Expenses/Submit ab bhi band hai. Card,
+     requests aur approvals reload aur backup/restore mein
+     mehfooz rehte hain. Data/notification abhi isi phone/browser
+     mein hain; doosre phone ke liye online database lagega.
+     Existing Admin approval, module access, password aur
+     hisaab/data preserve hain. -->
 <!-- Build 202701011545 — Head Card Approval: Head ke andar bane
      har asal card (Monthly Parent/Child, Monthly Management,
      All Finance, Extra Expenses, purane Responsibility cards aur
@@ -178,7 +203,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build-version" content="202701011545">
+<meta name="build-version" content="202701011555">
 <link rel="icon" href="data:,">
 <style>
 :root{--navy:#081a38;--navy2:#12305f;--gold:#c9a24b;--gold2:#f0d48a;--bg:#f4f6fb;--card:#fff;--ink:#12203c;--mute:#6b7690;--line:#e6eaf2;--green:#15965c;--red:#c0392b}
@@ -581,6 +606,13 @@ html{overflow-anchor:none}body{overflow-anchor:none}
 .approvalselectrow.isdone{cursor:default;opacity:.82}
 .notifapproval{cursor:pointer;border-radius:12px;padding-left:8px;padding-right:8px}
 .notifapproval:focus-visible{outline:3px solid rgba(201,162,75,.75);outline-offset:2px}
+.approvalmeta{margin-top:10px;line-height:1.55;overflow-wrap:anywhere}
+.approvalamounts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.approvalamounts div{background:#f7f9fd;border:1px solid var(--line);border-radius:13px;padding:9px 10px;min-width:0}
+.approvalamounts .l{font-size:11px;font-weight:850;color:var(--mute);line-height:1.3}
+.approvalamounts .v{font-size:16px;font-weight:950;color:var(--navy);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.approvaldetailnote{margin-top:10px;background:#fff7e0;border:1px solid #f0d48a;border-radius:13px;padding:10px 11px;overflow-wrap:anywhere}
+.membercardnote{background:#fff7e0;border:1px solid #f0d48a;border-radius:13px;padding:10px 11px;margin:0 0 12px;font-weight:750}
 .viewonlybar{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#102f5f,#081a38);color:#fff;border:1px solid #c9a24b;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-weight:800}
 .viewonlybar .grow{flex:1}
 .accesschips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
@@ -1645,6 +1677,7 @@ const save=force=>{if(typeof role!=="undefined"&&role==="user")return false;
    if(storedRaw&&storedRaw!==lastStoredRaw){
     const storedData=JSON.parse(storedRaw);
     mergeStoredCredentials(storedData);
+    mergeStoredMemberCards(storedData);
     mergeStoredApprovals(storedData)}}catch(e){}}
  const raw=JSON.stringify(S);let ok=false,primaryOk=false;
  try{localStorage.setItem("hfm_v1",raw);ok=true;primaryOk=true;lastStoredRaw=raw}catch(e){}
@@ -1720,6 +1753,13 @@ function ensureFields(){if(!Array.isArray(S.monthlyClosings))S.monthlyClosings=[
     jata. Delete hue card ki orphan request show nahi hoti. */
  if(!Array.isArray(S.cardApprovals))S.cardApprovals=[];
  if(!Array.isArray(S.deletedApprovalIds))S.deletedApprovalIds=[];
+ if(!Array.isArray(S.deletedHeadIds))S.deletedHeadIds=[];
+ S.deletedHeadIds=[...new Set(S.deletedHeadIds.filter(x=>typeof x==="string"&&x))];
+ S.heads.forEach(h=>{if(!h)return;
+  if(!["member","admin"].includes(h.createdByType)){delete h.createdByType;delete h.createdById;delete h.createdByName;delete h.createdAt}
+  else{h.createdById=String(h.createdById||"");h.createdByName=String(h.createdByName||"");
+   h.createdAt=+h.createdAt||0}
+  if(typeof h.detail!=="string")delete h.detail});
  S.deletedApprovalIds=[...new Set(S.deletedApprovalIds.filter(x=>typeof x==="string"&&x))];
  const approvalDeleted=new Set(S.deletedApprovalIds),approvalSeen=new Map();
  S.cardApprovals.forEach(r=>{
@@ -1732,10 +1772,24 @@ function ensureFields(){if(!Array.isArray(S.monthlyClosings))S.monthlyClosings=[
   r.status=r.status==="approved"?"approved":"pending";
   r.sentAt=+r.sentAt||+r.ts||Date.now();r.ts=r.sentAt;
   r.approvedAt=r.status==="approved"?(+r.approvedAt||r.sentAt):null;
-  r.memberName=String(r.memberName||"Member");
+  r.recipientType=(r.recipientType==="admin"||r.memberId==="__admin")?"admin":"member";
+  if(r.recipientType==="admin")r.memberId="__admin";
+  r.memberName=String(r.memberName||(r.recipientType==="admin"?"Admin":"Member"));
+  r.senderType=r.senderType==="member"?"member":"admin";
+  r.senderId=String(r.senderId||(r.senderType==="admin"?"__admin":""));
+  r.senderName=String(r.senderName||(r.senderType==="admin"?"Admin":"Member"));
+  const creatorCard=r.cardType==="head"?S.heads.find(h=>h&&h.id===r.cardId):null;
+  if(creatorCard&&creatorCard.createdByType){
+   r.creatorType=creatorCard.createdByType;
+   r.creatorId=creatorCard.createdById||"";
+   r.creatorName=creatorCard.createdByName||""}
+  else{
+   r.creatorType=["member","admin"].includes(r.creatorType)?r.creatorType:r.senderType;
+   r.creatorId=String(r.creatorId||r.senderId||"");
+   r.creatorName=String(r.creatorName||r.senderName||"")}
   r.cardName=String(r.cardName||"Card");
   r.cardWhere=String(r.cardWhere||"Head");
-  const key=r.cardType+"|"+r.cardId+"|"+r.memberId,old=approvalSeen.get(key);
+  const key=r.cardType+"|"+r.cardId+"|"+r.recipientType+"|"+r.memberId,old=approvalSeen.get(key);
   if(!old){approvalSeen.set(key,r);return}
   const keep=(r.status==="approved"&&old.status!=="approved")?r:old;
   const other=keep===r?old:r;
@@ -2033,7 +2087,7 @@ function zeroData(keepPw,keepProfile){const cm=curMonth();
  return{users:[],months:[{id:cm,closed:false}],payments:[],categories:cats,products,
   units:["Kg","Litre","Piece","Dozen","Day","Bag","Trip"].map(n=>({id:uid(),name:n})),
   purchases:[],responsibilityPlans:[],heads:[],expenses:[],transfers:[],monthlyClosings:[],yearlyClosings:[],
-  assets:[],liabilities:[],mgmtYears:[],notifications:[],cardApprovals:[],deletedApprovalIds:[],adminProfile:keepProfile||{name:"Admin",photo:""},openingOffset:{cash:0,bank:0,saving:0},
+  assets:[],liabilities:[],mgmtYears:[],notifications:[],cardApprovals:[],deletedApprovalIds:[],deletedHeadIds:[],adminProfile:keepProfile||{name:"Admin",photo:""},openingOffset:{cash:0,bank:0,saving:0},
   ...(keepPw?{closePw:keepPw}:{}),demo:false,zeroAccounts:true,headScopeV2:true}}
 function clearAllData(){if(!askPakka("All accounts zero kar dein? Saara data delete ho jayega."))return;
  S=zeroData(S.closePw,S.adminProfile);save(true);mod="dashboard";render();showMsg("All accounts zero ho gaye. Ab apna asal data add karein.")}
@@ -2042,7 +2096,7 @@ function avatar(u,size){if(u&&u.photo)return `<img class="avatar" ${size?`style=
  return `<div class="avatar" ${size?`style="width:${size}px;height:${size}px"`:""}>${esc((u?u.name:"?").trim().charAt(0).toUpperCase()||"?")}</div>`}
 function currentProfile(){ensureFields();
  if(role==="admin")return{name:S.adminProfile.name||"Admin",photo:S.adminProfile.photo||"",sub:"Admin"};
- if(role==="user"){const u=userById(loginUser);if(u)return{name:u.name,photo:u.photo||"",sub:"Member / User — View Only"}}
+ if(role==="user"){const u=userById(loginUser);if(u)return{name:u.name,photo:u.photo||"",sub:"Member / User"}}
  return{name:"Household",photo:"",sub:""}}
 /* ---------- HEAD CARD APPROVAL ----------
    Admin Head ke andar bana asal card khol kar selected members
@@ -2064,7 +2118,14 @@ function approvalCardInfo(cardType,cardId,rec){
   const plan=(S.responsibilityPlans||[]).find(x=>x&&x.id===cardId);
   if(plan)return{cardType,cardId,exists:true,icon:"🤝",
    name:plan.title||"Responsibility Plan",
-   where:"Head • Extra • Responsibility"};
+   where:"Head • Extra • Responsibility",
+   detail:"",date:plan.startDate||"",closed:false,
+   creatorType:plan.createdByType||"",creatorId:plan.createdById||"",
+   creatorName:plan.createdByName||"",createdAt:+plan.createdAt||0,
+   amounts:[["Total Expected Price",respPriceState(plan.consumptions).none?"Price set nahi":respFmtRs(respPlanExpected(plan))],
+    ["Members",String(respPlanMembersNumber(plan))],
+    ["Starting Date",respFmtDate(plan.startDate)],
+    ["Repeat","Har "+respUnitLabel(respPlanRepeat(plan).num,respPlanRepeat(plan).unit)]]};
  }else{
   const h=(S.heads||[]).find(x=>x&&x.id===cardId);
   if(h){
@@ -2077,16 +2138,82 @@ function approvalCardInfo(cardType,cardId,rec){
    }else if(h.scope==="extra"){
     where+=" • "+extraCatLabel(extraCatOf(h));
    }
+   const t=headTotals(h);
+   const amounts=h.scope==="extra"
+    ?[["Available Balance",rs(t.rem)],["Income Estimate",rs(incomeEstimateTotal(h))],
+      ["Expenses Estimate",rs(t.est)],["Transfer Amount",rs(t.tr)],
+      ["Expenses",rs(t.ex)],["Remaining Amount",rs(t.rem)]]
+    :[["Available Balance",rs(t.rem)],["Estimated Amount",rs(t.est)],
+      ["Transfer Amount",rs(t.tr)],["Expenses",rs(t.ex)],
+      ["Remaining Amount",rs(t.rem)]];
    return{cardType,cardId,exists:true,icon:h.icon||"🏷️",
-    name:h.name||"Card",where};
+    name:h.name||"Card",where,detail:h.detail||"",date:h.date||"",
+    closed:!!h.closed,
+    creatorType:h.createdByType||"",creatorId:h.createdById||"",
+    creatorName:h.createdByName||"",createdAt:+h.createdAt||0,
+    amounts};
   }
  }
  return{cardType,cardId,exists:false,icon:"🏷️",
   name:(rec&&rec.cardName)||"Card",
-  where:(rec&&rec.cardWhere)||"Head"}}
+  where:(rec&&rec.cardWhere)||"Head",detail:"",date:"",closed:false,
+  creatorType:(rec&&rec.creatorType)||"",creatorId:(rec&&rec.creatorId)||"",
+  creatorName:(rec&&rec.creatorName)||"",createdAt:0,amounts:[]}}
 function approvalMemberName(rec){
+ if(rec&&(rec.recipientType==="admin"||rec.memberId==="__admin"))
+  return (S.adminProfile&&S.adminProfile.name)||rec.memberName||"Admin";
  const u=rec?userById(rec.memberId):null;
  return u?u.name:((rec&&rec.memberName)||"Member")}
+function approvalSenderName(rec){
+ if(rec&&rec.senderType==="member"){
+  const u=userById(rec.senderId);
+  return u?u.name:(rec.senderName||"Member")}
+ return (S.adminProfile&&S.adminProfile.name)||((rec&&rec.senderName)||"Admin")}
+function approvalCreatorName(info,rec){
+ const type=(info&&info.creatorType)||(rec&&rec.creatorType)||"",
+  id=(info&&info.creatorId)||(rec&&rec.creatorId)||"",
+  saved=(info&&info.creatorName)||(rec&&rec.creatorName)||"";
+ if(type==="admin")return (S.adminProfile&&S.adminProfile.name)||saved||"Admin";
+ if(type==="member"){const u=userById(id);return u?u.name:(saved||"Member")}
+ return saved}
+function approvalRecipientAvatar(rec,size){
+ if(rec&&(rec.recipientType==="admin"||rec.memberId==="__admin")){
+  ensureFields();
+  return avatar({name:approvalMemberName(rec),photo:S.adminProfile.photo||""},size)}
+ return avatar(userById(rec.memberId),size)}
+function approvalDetailHTML(info,rec){
+ const creator=approvalCreatorName(info,rec);
+ const creatorLine=creator
+  ?`<div>👤 <b>Creator:</b> ${esc(creator)}${info.createdAt?" • "+approvalDate(info.createdAt):""}</div>`:"";
+ const senderLine=rec
+  ?`<div>✉️ <b>Approval bheja:</b> ${esc(approvalSenderName(rec))} • ${approvalDate(rec.sentAt)}</div>`:"";
+ return `<div class="approvalmeta small">
+ <div><b>${esc(info.icon)} ${esc(info.name)}</b></div>
+ <div class="muted">${esc(info.where)}${info.date?" • 📅 "+esc(fmtDate(info.date)):""}${info.closed?" • 🔒 Closed":""}</div>
+ ${creatorLine}${senderLine}</div>
+ ${info.detail?`<div class="approvaldetailnote"><b>Detail:</b> ${esc(info.detail)}</div>`:""}
+ ${info.amounts&&info.amounts.length?`<div class="approvalamounts">${info.amounts.map(a=>`<div><div class="l">${esc(a[0])}</div><div class="v">${esc(a[1])}</div></div>`).join("")}</div>`:""}`}
+function approvalListHTML(cardType,cardId,info){
+ const list=approvalForCard(cardType,cardId);
+ const approved=list.filter(r=>r.status==="approved");
+ const pending=list.filter(r=>r.status!=="approved");
+ const creator=approvalCreatorName(info,list[0]);
+ const creatorRow=(info.creatorType==="member"||info.creatorType==="admin")&&creator
+  ?`<div class="approvalgroup"><h4>👤 Creator</h4><div class="listrow">
+   ${info.creatorType==="admin"?approvalRecipientAvatar({recipientType:"admin",memberId:"__admin"},40):avatar(userById(info.creatorId),40)}
+   <div class="grow"><b>${esc(creator)}</b>
+   <div class="small muted">Card banaya${info.createdAt?": "+approvalDate(info.createdAt):""}</div></div>
+   <span class="badge">Creator</span></div></div>`:"";
+ const row=rec=>{
+  const isAdmin=rec.recipientType==="admin"||rec.memberId==="__admin";
+  const u=isAdmin?null:userById(rec.memberId);
+  return `<div class="listrow">${approvalRecipientAvatar(rec,40)}
+  <div class="grow"><b>${esc(approvalMemberName(rec))}</b>${isAdmin?' <span class="small muted">(Admin)</span>':u?"":' <span class="small muted">(Member delete ho gaya)</span>'}
+  <div class="small muted">Bheja gaya: ${approvalDate(rec.sentAt)}${rec.status==="approved"?"<br>Approved: "+approvalDate(rec.approvedAt):""}</div></div>
+  ${approvalStatusBadge(rec)}</div>`};
+ return creatorRow
+  +(approved.length?`<div class="approvalgroup"><h4>✓ Approved</h4>${approved.map(row).join("")}</div>`:"")
+  +(pending.length?`<div class="approvalgroup"><h4>⏳ Pending</h4>${pending.map(row).join("")}</div>`:"")}
 function approvalDate(ts){
  if(!ts)return"—";
  const d=new Date(ts);
@@ -2114,7 +2241,9 @@ function mergeStoredApprovals(stored){
   copy.status=copy.status==="approved"?"approved":"pending";
   copy.sentAt=+copy.sentAt||+copy.ts||Date.now();copy.ts=copy.sentAt;
   copy.approvedAt=copy.status==="approved"?(+copy.approvedAt||copy.sentAt):null;
-  const key=copy.cardType+"|"+copy.cardId+"|"+copy.memberId;
+  copy.recipientType=(copy.recipientType==="admin"||copy.memberId==="__admin")?"admin":"member";
+  if(copy.recipientType==="admin")copy.memberId="__admin";
+  const key=copy.cardType+"|"+copy.cardId+"|"+copy.recipientType+"|"+copy.memberId;
   const old=byKey.get(key);
   if(!old){byKey.set(key,copy);return}
   const keep=(copy.status==="approved"&&old.status!=="approved")?copy:old;
@@ -2131,6 +2260,26 @@ function mergeStoredApprovals(stored){
   .filter(r=>!deleted.has(r.id))
   .sort((a,b)=>a.sentAt-b.sentAt);
  return before!==JSON.stringify([S.cardApprovals,S.deletedApprovalIds])}
+/* Member ne doosri tab/login se naya Head card banaya ho to purani
+   khuli Admin tab ke save se woh card kabhi delete/overwrite nahi
+   hoga: stored data mein jo card is tab mein nahi hai woh yahan
+   merge ho jata hai. Admin ne card delete kiya ho to us ki ID
+   deletedHeadIds mein rehti hai, is liye delete hua card wapas
+   nahi aata. */
+function mergeStoredMemberCards(stored){
+ if(!stored||!S||typeof S!=="object")return false;
+ if(!Array.isArray(S.heads))S.heads=[];
+ if(!Array.isArray(S.deletedHeadIds))S.deletedHeadIds=[];
+ const before=JSON.stringify([S.heads.map(h=>h&&h.id),S.deletedHeadIds]);
+ const deleted=new Set([
+  ...S.deletedHeadIds,
+  ...(Array.isArray(stored.deletedHeadIds)?stored.deletedHeadIds:[])]);
+ S.deletedHeadIds=[...deleted];
+ const have=new Set(S.heads.map(h=>h&&h.id));
+ (Array.isArray(stored.heads)?stored.heads:[]).forEach(h=>{
+  if(!h||!h.id||have.has(h.id)||deleted.has(h.id))return;
+  S.heads.push(JSON.parse(JSON.stringify(h)));have.add(h.id)});
+ return before!==JSON.stringify([S.heads.map(h=>h&&h.id),S.deletedHeadIds])}
 function removeCardApprovals(cardType,cardId){
  ensureFields();
  const removed=S.cardApprovals.filter(r=>r.cardType===cardType&&r.cardId===cardId);
@@ -2144,46 +2293,60 @@ function removeCardApprovals(cardType,cardId){
 function approvalPanelHTML(cardType,cardId){
  const info=approvalCardInfo(cardType,cardId);
  if(!info.exists)return"";
- if(role==="user"){
-  const rec=approvalForMember(cardType,cardId,loginUser);
-  if(!rec)return"";
-  const me=userById(loginUser);
-  const approved=rec.status==="approved";
-  return `<div class="card approvalcard">
-  <div class="approvalhead"><h3>✅ Card Approval</h3>${approvalStatusBadge(rec)}</div>
-  <p style="margin:10px 0 4px"><b>@${esc(me?me.name:approvalMemberName(rec))}</b>, Admin ne aap ko is card ki approval ke liye bheja hai.</p>
-  <div class="small muted">${esc(info.icon)} ${esc(info.name)} • ${esc(info.where)}<br>Bheja gaya: ${approvalDate(rec.sentAt)}${approved?"<br>Approved: "+approvalDate(rec.approvedAt):""}</div>
-  ${approved
-   ?'<button type="button" class="btn approvebig" disabled>✓ Approved</button>'
-   :`<button type="button" class="btn approvebig" onclick="approveCardApproval('${esc(rec.id)}')">✓ Approve</button>`}
-  </div>`;
- }
- if(role!=="admin")return"";
  const list=approvalForCard(cardType,cardId);
  const approved=list.filter(r=>r.status==="approved");
  const pending=list.filter(r=>r.status!=="approved");
- const row=rec=>{
-  const u=userById(rec.memberId);
-  return `<div class="listrow">${avatar(u,40)}
-  <div class="grow"><b>${esc(approvalMemberName(rec))}</b>${u?"":' <span class="small muted">(Member delete ho gaya)</span>'}
-  <div class="small muted">Bheja gaya: ${approvalDate(rec.sentAt)}${rec.status==="approved"?"<br>Approved: "+approvalDate(rec.approvedAt):""}</div></div>
-  ${approvalStatusBadge(rec)}</div>`};
+ if(role==="user"){
+  const rec=approvalForMember(cardType,cardId,loginUser);
+  const isCreator=info.creatorType==="member"&&info.creatorId===loginUser;
+  if(!rec&&!isCreator)return"";
+  const me=userById(loginUser);
+  const isApproved=!!(rec&&rec.status==="approved");
+  /* Creator ke card par naye member/Admin ko request na gayi ho
+     (maslan member baad mein bana ho) to Creator yahin se sab
+     baqi members + Admin ko bhej sakta hai — duplicate nahi. */
+  let missing=0;
+  if(isCreator){
+   const have=new Set(list.map(r=>r.recipientType+"|"+r.memberId));
+   missing=S.users.filter(u=>u.id!==loginUser&&!have.has("member|"+u.id)).length
+    +(have.has("admin|__admin")?0:1)}
+  return `<div class="card approvalcard">
+  <div class="approvalhead"><h3>✅ Card Approval</h3>${isCreator?'<span class="badge">👤 Creator</span>':approvalStatusBadge(rec)}</div>
+  <p style="margin:10px 0 4px">${isCreator
+   ?`<b>@${esc(me?me.name:approvalCreatorName(info,rec))}</b>, aap ne ye card banaya hai. Approved/Pending neeche nazar aa raha hai.`
+   :`<b>@${esc(me?me.name:approvalMemberName(rec))}</b>, ${esc(approvalSenderName(rec))} ne aap ko is card ki approval ke liye bheja hai.`}</p>
+  ${approvalDetailHTML(info,rec||list[0])}
+  ${(isCreator||info.creatorType==="member")?approvalListHTML(cardType,cardId,info):""}
+  ${isCreator
+   ?(missing?`<button type="button" class="btn gold approvalsend" onclick="sendMemberCardApproval('${esc(cardId)}')">✅ Sab Members + Admin ko Approval Bhejein</button>`:"")
+   :(isApproved
+    ?'<button type="button" class="btn approvebig" disabled>✓ Approved</button>'
+    :`<button type="button" class="btn approvebig" onclick="approveCardApproval('${esc(rec.id)}')">✓ Approve</button>`)}
+  </div>`;
+ }
+ if(role!=="admin")return"";
+ const recAdmin=approvalForMember(cardType,cardId,"__admin");
  return `<div class="card approvalcard">
  <div class="approvalhead"><h3>✅ Card Approval</h3>
  <span class="badge ${list.length&&!pending.length?"g":"y"}">${approved.length} Approved • ${pending.length} Pending</span></div>
+ ${recAdmin?`<p style="margin:10px 0 4px"><b>@${esc(approvalMemberName(recAdmin))}</b>, ${esc(approvalSenderName(recAdmin))} ne aap ko is card ki approval ke liye bheja hai.</p>`:""}
+ ${approvalDetailHTML(info,recAdmin||list[0])}
  <button type="button" class="btn gold approvalsend" onclick="openApprovalSend('${cardType}','${esc(cardId)}')">✅ Approval ke liye bhejein</button>
- ${list.length?`
-  ${approved.length?`<div class="approvalgroup"><h4>✓ Approved Members</h4>${approved.map(row).join("")}</div>`:""}
-  ${pending.length?`<div class="approvalgroup"><h4>⏳ Pending Members</h4>${pending.map(row).join("")}</div>`:""}`
+ ${list.length||info.creatorType?approvalListHTML(cardType,cardId,info)
  :'<p class="muted small" style="margin:12px 0 0">Abhi kisi member ko approval ke liye nahi bheja.</p>'}
+ ${recAdmin?(recAdmin.status==="approved"
+  ?'<button type="button" class="btn approvebig" disabled>✓ Approved</button>'
+  :`<button type="button" class="btn approvebig" onclick="approveCardApproval('${esc(recAdmin.id)}')">✓ Approve</button>`):""}
  </div>`}
 function openApprovalSend(cardType,cardId){
  if(role!=="admin")return showMsg("Sirf Admin approval ke liye bhej sakta hai.");
  ensureFields();
  const info=approvalCardInfo(cardType,cardId);
  if(!info.exists)return showMsg("Ye card ab mojood nahi hai.");
- const existing=new Map(approvalForCard(cardType,cardId).map(r=>[r.memberId,r]));
- const selectable=S.users.filter(u=>!existing.has(u.id));
+ const existing=new Map(approvalForCard(cardType,cardId)
+  .filter(r=>r.recipientType!=="admin").map(r=>[r.memberId,r]));
+ const isCreator=u=>info.creatorType==="member"&&info.creatorId===u.id;
+ const selectable=S.users.filter(u=>!existing.has(u.id)&&!isCreator(u));
  const allDone=S.users.length>0&&selectable.length===0;
  modal(`<div class="row between"><h3>✅ Approval ke liye bhejein</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <p style="margin:0 0 6px"><b>${esc(info.icon)} ${esc(info.name)}</b></p>
@@ -2192,14 +2355,14 @@ function openApprovalSend(cardType,cardId){
  <label class="approvalselectrow"><input id="approvalAllMembers" type="checkbox" ${allDone?"checked disabled":""} onchange="approvalToggleAll(this)">
  <span class="grow"><b>All Members</b><div class="small muted">Sab members ko approval request bhejein</div></span></label>
  ${S.users.map(u=>{
-  const rec=existing.get(u.id);
+  const rec=existing.get(u.id),creator=isCreator(u);
   const loginSet=!!(String(u.userId||"").trim()&&u.pwHash);
-  return `<label class="approvalselectrow${rec?" isdone":""}">
-  <input class="approval-member-check" type="checkbox" value="${esc(u.id)}" ${rec?"checked disabled":""} onchange="approvalMemberToggle()">
+  return `<label class="approvalselectrow${rec||creator?" isdone":""}">
+  <input class="approval-member-check" type="checkbox" value="${esc(u.id)}" ${rec?"checked disabled":creator?"disabled":""} onchange="approvalMemberToggle()">
   ${avatar(u,40)}
   <span class="grow"><b>${esc(u.name)}</b>
-  <div class="small muted">${rec?(rec.status==="approved"?"Approved: "+approvalDate(rec.approvedAt):"Pending — bheja gaya: "+approvalDate(rec.sentAt)):(loginSet?"Approval notification milegi":"Login abhi set nahi — login set hone par notification milegi")}</div></span>
-  ${rec?approvalStatusBadge(rec):""}</label>`}).join("")}
+  <div class="small muted">${creator?"Card banane wala Creator hai — us ko approval request nahi jati":rec?(rec.status==="approved"?"Approved: "+approvalDate(rec.approvedAt):"Pending — bheja gaya: "+approvalDate(rec.sentAt)):(loginSet?"Approval notification milegi":"Login abhi set nahi — login set hone par notification milegi")}</div></span>
+  ${creator?'<span class="badge">Creator</span>':rec?approvalStatusBadge(rec):""}</label>`}).join("")}
  <div class="row" style="margin-top:14px"><button class="btn alt" onclick="closeModal()">Cancel</button>
  <button class="btn gold" ${allDone?"disabled":""} onclick="sendCardApproval('${cardType}','${esc(cardId)}')">${allDone?"Sab ko bheja ja chuka hai":"✅ Approval Bhejein"}</button></div>`
  :'<div class="empty">Pehle Members mein member banayein, phir approval ke liye bhejein.</div><div class="row"><button class="btn alt" onclick="closeModal()">Band Karein</button></div>'}`)}
@@ -2223,7 +2386,7 @@ function sendCardApproval(cardType,cardId){
  if(!selectedIds.length)return showMsg("Pehle kam az kam ek member select karein, phir Approval Bhejein dabayein.");
  try{
   const stored=JSON.parse(localStorage.getItem("hfm_v1"));
-  if(stored)mergeStoredApprovals(stored);
+  if(stored){mergeStoredMemberCards(stored);mergeStoredApprovals(stored)}
  }catch(e){}
  ensureFields();
  const existing=new Set(approvalForCard(cardType,cardId).map(r=>r.memberId));
@@ -2231,8 +2394,15 @@ function sendCardApproval(cardType,cardId){
  selectedIds.forEach(memberId=>{
   if(existing.has(memberId))return;
   const u=userById(memberId);if(!u)return;
+  if(info.creatorType==="member"&&info.creatorId===memberId)return;
   S.cardApprovals.push({
    id:uid(),cardType,cardId,memberId,memberName:u.name,
+   recipientType:"member",
+   senderType:"admin",senderId:"__admin",
+   senderName:(S.adminProfile&&S.adminProfile.name)||"Admin",
+   creatorType:info.creatorType||"admin",
+   creatorId:info.creatorId||"__admin",
+   creatorName:approvalCreatorName(info)||((S.adminProfile&&S.adminProfile.name)||"Admin"),
    cardName:info.name,cardWhere:info.where,
    status:"pending",sentAt:now,ts:now,approvedAt:null});
   existing.add(memberId);sentNames.push(u.name)});
@@ -2247,26 +2417,32 @@ function approvalNotificationsFor(memberId){
   .map(rec=>{
    const info=approvalCardInfo(rec.cardType,rec.cardId,rec);
    if(!info.exists)return null;
-   const me=userById(memberId);
+   const sender=approvalSenderName(rec);
+   const creator=approvalCreatorName(info,rec);
    return{
     id:"approval-"+rec.id,approvalId:rec.id,kind:"approval",
     to:memberId,ts:rec.sentAt,
-    title:"✅ Approval Request — @"+(me?me.name:approvalMemberName(rec)),
-    message:"Admin ne \""+info.name+"\" card approval ke liye bheja hai. Card check karke neeche Approve karein.",
+    title:"✅ Approval Request — @"+approvalMemberName(rec),
+    message:sender+" ne \""+info.name+"\" card approval ke liye bheja hai. Card check karke neeche Approve karein.",
     cardName:info.name,cardWhere:info.where,cardIcon:info.icon,
+    senderName:sender,creatorName:creator,createdAt:info.createdAt||0,
     approvalStatus:rec.status,approvedAt:rec.approvedAt,
     readBy:rec.status==="approved"?[memberId]:[]};
   }).filter(Boolean)}
 function openApprovalNotification(approvalId){
- if(role!=="user"||!loginUser)return;
- reloadStoredData();ensureFields();
- const rec=approvalRecords().find(r=>r.id===approvalId&&r.memberId===loginUser);
+ const recipientId=role==="admin"?"__admin":role==="user"?loginUser:null;
+ if(!recipientId)return;
+ if(role==="user")reloadStoredData();
+ else{try{const stored=JSON.parse(localStorage.getItem("hfm_v1"));
+   if(stored){mergeStoredMemberCards(stored);mergeStoredApprovals(stored)}}catch(e){}}
+ ensureFields();
+ const rec=approvalRecords().find(r=>r.id===approvalId&&r.memberId===recipientId);
  if(!rec)return showMsg("Ye approval request ab mojood nahi hai.");
  const info=approvalCardInfo(rec.cardType,rec.cardId,rec);
  if(!info.exists)return showMsg("Ye card ab mojood nahi hai.");
  closeModal();memDetail=null;memReturn=null;invPage=null;
  if(rec.cardType==="resp"){
-  approvalRespAccessId=rec.cardId;
+  approvalRespAccessId=role==="user"?rec.cardId:null;
   mod="expenses";headScope="extra";headExtraCat="responsibility";
   selHead=null;respFormOpen=false;respSelectedId=rec.cardId;
   toggleDrawer(false);navTop=true;render();
@@ -2275,17 +2451,24 @@ function openApprovalNotification(approvalId){
   openHead(rec.cardId);
  }}
 function approveCardApproval(approvalId){
- if(role!=="user"||!loginUser)
-  return showMsg("Sirf wohi member Approve kar sakta hai jis ko approval request bheji gayi ho.");
- let stored=null;
- try{stored=JSON.parse(localStorage.getItem("hfm_v1"))}catch(e){}
- if(!stored||!Array.isArray(stored.users)){
-  try{stored=JSON.parse(localStorage.getItem("hfm_v1_backup_secure"))}catch(e){}
+ const recipientId=role==="admin"?"__admin":role==="user"&&loginUser?loginUser:null;
+ if(!recipientId)
+  return showMsg("Sirf wohi shakhs Approve kar sakta hai jis ko approval request bheji gayi ho.");
+ if(role==="user"){
+  let stored=null;
+  try{stored=JSON.parse(localStorage.getItem("hfm_v1"))}catch(e){}
+  if(!stored||!Array.isArray(stored.users)){
+   try{stored=JSON.parse(localStorage.getItem("hfm_v1_backup_secure"))}catch(e){}
+  }
+  if(stored&&Array.isArray(stored.users)){S=stored;ensureFields()}
+  else ensureFields();
+ }else{
+  try{const stored=JSON.parse(localStorage.getItem("hfm_v1"));
+   if(stored){mergeStoredMemberCards(stored);mergeStoredApprovals(stored)}}catch(e){}
+  ensureFields();
  }
- if(stored&&Array.isArray(stored.users)){S=stored;ensureFields()}
- else ensureFields();
  const rec=approvalRecords().find(r=>r.id===approvalId);
- if(!rec||rec.memberId!==loginUser){
+ if(!rec||rec.memberId!==recipientId){
   render();
   return showMsg("Ye approval request aap ke liye nahi hai.")}
  const info=approvalCardInfo(rec.cardType,rec.cardId,rec);
@@ -2299,30 +2482,215 @@ function approveCardApproval(approvalId){
  rec.memberName=approvalMemberName(rec);
  rec.cardName=info.name;rec.cardWhere=info.where;
  let ok=false;
- try{
-  const raw=JSON.stringify(S);
-  localStorage.setItem("hfm_v1",raw);
-  localStorage.setItem("hfm_v1_backup_secure",raw);
-  lastStoredRaw=raw;ok=true;
- }catch(e){}
+ if(role==="admin"){ok=save()}
+ else{
+  try{
+   const raw=JSON.stringify(S);
+   localStorage.setItem("hfm_v1",raw);
+   localStorage.setItem("hfm_v1_backup_secure",raw);
+   lastStoredRaw=raw;ok=true;
+  }catch(e){}
+ }
  if(!ok){
   reloadStoredData();render();
   return showMsg("Approval save nahi ho saka. Storage check karke dobara Approve karein.")}
  render();
- showMsg("✓ Approved — Admin ko is card par aap ka naam Approved mein nazar aayega.")}
+ showMsg(role==="admin"
+  ?"✓ Approved — card banane wale aur sab members ko is card par Admin Approved nazar aayega."
+  :"✓ Approved — Admin aur card banane wale ko is card par aap ka naam Approved mein nazar aayega.")}
 function myNotifications(){ensureFields();
- if(role==="admin")return S.notifications.slice();
+ if(role==="admin")return [
+  ...S.notifications.slice(),
+  ...approvalNotificationsFor("__admin")];
  if(role==="user")return [
   ...S.notifications.filter(n=>n.to==="all"||n.to===loginUser),
   ...approvalNotificationsFor(loginUser)];
  return[]}
-function unreadCount(){if(role!=="user")return 0;
+function unreadCount(){
+ if(role==="admin")return approvalRecords().filter(r=>
+  r.memberId==="__admin"&&r.status!=="approved"
+  &&approvalCardInfo(r.cardType,r.cardId,r).exists).length;
+ if(role!=="user")return 0;
  const generic=S.notifications.filter(n=>(n.to==="all"||n.to===loginUser)
   &&!(n.readBy||[]).includes(loginUser)).length;
  const pendingApprovals=approvalRecords().filter(r=>
   r.memberId===loginUser&&r.status!=="approved"
   &&approvalCardInfo(r.cardType,r.cardId,r).exists).length;
  return generic+pendingApprovals}
+/* ---------- MEMBER HEAD CARD CREATE + APPROVAL SEND ----------
+   Logged-in member sirf naya Head card bana kar sab baqi members
+   aur Admin ko approval bhej sakta hai. Purana card/member/data
+   Edit/Delete/Transfer/Estimate/Expenses/Submit member ke liye
+   band rehta hai: ye functions fresh stored data par sirf naya
+   card + us ki approval requests add karte hain, aur kuch nahi
+   badalte. Creator khud recipient nahi hota — woh Creator show
+   hota hai, baqi sab members aur Admin Pending rehte hain. */
+let memberCardIcon="🏷️";
+function setMemberCardIcon(i){memberCardIcon=i;
+ document.querySelectorAll(".iconpick button").forEach(b=>b.classList.toggle("sel",b.textContent===i))}
+function memberCardLocations(presetScope,presetParentId){
+ const openMonths=S.months.filter(m=>m&&!m.closed)
+  .slice().sort((a,b)=>a.id<b.id?1:-1);
+ const monthly=[];
+ openMonths.forEach(m=>{
+  monthly.push({value:"monthly:"+m.id,
+   label:"📦 Head • Monthly • "+mName(m.id)+" • Parent Card"});
+  monthCardsOf(m.id).filter(h=>!h.closed).forEach(h=>{
+   monthly.push({value:"child:"+h.id,
+    label:"🪪 Head • Monthly • "+mName(m.id)+" • "+h.name+" • Child Card"})})});
+ const groups={
+  monthly,
+  yearly:[{value:"yearly",label:"🗓️ Head • Monthly Management • Card"}],
+  allfinance:[{value:"allfinance",label:"🏆 Head • All Finance • Card"}],
+  extra:[{value:"extraexpenses",label:"✨ Head • Extra • Extra Expenses • Card"}]};
+ let order=["yearly","allfinance","extra","monthly"];
+ if(presetScope==="monthly"||presetParentId)order=["monthly","yearly","allfinance","extra"];
+ else if(presetScope==="extra")order=["extra","yearly","allfinance","monthly"];
+ else if(presetScope==="allfinance")order=["allfinance","yearly","extra","monthly"];
+ else if(presetScope==="yearly")order=["yearly","allfinance","extra","monthly"];
+ const list=order.flatMap(k=>groups[k]);
+ const selected=presetParentId?"child:"+presetParentId
+  :presetScope==="extra"?"extraexpenses"
+  :presetScope==="monthly"?(monthly[0]||{}).value
+  :presetScope||"yearly";
+ return{list,selected:list.some(x=>x.value===selected)?selected:(list[0]||{}).value}}
+function openMemberHeadCardForm(presetScope,presetParentId){
+ if(role!=="user"||!loginUser)
+  return showMsg("Sirf logged-in member naya Head card bana sakta hai.");
+ reloadStoredData();ensureFields();
+ const me=userById(loginUser);
+ if(!me)return showMsg("Member login dobara karein, phir card banayein.");
+ const loc=memberCardLocations(presetScope,presetParentId);
+ memberCardIcon=presetScope==="monthly"||presetParentId?"📅":"🏷️";
+ modal(`<div class="row between"><h3>🏷️ Naya Head Card Banayein</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
+ <p class="membercardnote">Card banne par approval request sab baqi members aur Admin ko jayegi. Aap is card ke <b>Creator</b> show honge.</p>
+ <div class="field"><label data-member-card-field="1">Card Name</label>
+ <input id="memberCardName" data-member-card-field="1" placeholder="Card ka naam likhein" maxlength="120"></div>
+ <div class="field"><label data-member-card-field="1">Card Kahan Banega — Head / Module / Category</label>
+ <select id="memberCardLocation" data-member-card-field="1">
+ ${loc.list.map(x=>`<option value="${esc(x.value)}" ${x.value===loc.selected?"selected":""}>${esc(x.label)}</option>`).join("")}
+ </select></div>
+ <div class="field"><label data-member-card-field="1">Detail</label>
+ <textarea id="memberCardDetail" data-member-card-field="1" rows="3" maxlength="600" placeholder="Card ki detail likhein taake sab ko samajh aaye"></textarea></div>
+ <div class="row">
+ <div class="field"><label data-member-card-field="1">Estimate Amount (Rs)</label>
+ <input id="memberCardEstimate" data-member-card-field="1" type="number" inputmode="numeric" min="0" step="1" placeholder="Rs 0"></div>
+ <div class="field"><label data-member-card-field="1">Date</label>
+ <input id="memberCardDate" data-member-card-field="1" type="date" value="${today()}"></div></div>
+ <label data-member-card-field="1">Icon Select Karein</label>
+ <div class="iconpick" style="margin-bottom:14px">${HEAD_ICONS.map(i=>`<button type="button" class="${i===memberCardIcon?"sel":""}" onclick="setMemberCardIcon('${i}')">${i}</button>`).join("")}</div>
+ <button class="btn gold" style="width:100%;margin-bottom:9px;white-space:normal" onclick="submitMemberHeadCard()">✓ Card Banayein aur Approval Bhejein</button>
+ <button class="btn alt" style="width:100%" onclick="closeModal()">Cancel</button>`);
+ const nameEl=document.getElementById("memberCardName");
+ if(nameEl)nameEl.focus({preventScroll:true})}
+function persistMemberApprovalData(){
+ try{
+  const raw=JSON.stringify(S);
+  localStorage.setItem("hfm_v1",raw);
+  localStorage.setItem("hfm_v1_backup_secure",raw);
+  lastStoredRaw=raw;
+  const check=JSON.parse(localStorage.getItem("hfm_v1"));
+  return !!(check&&Array.isArray(check.users)&&Array.isArray(check.heads));
+ }catch(e){return false}}
+function addMemberApprovalRequests(h,me,now){
+ const info=approvalCardInfo("head",h.id);
+ const existing=new Set(approvalForCard("head",h.id)
+  .map(r=>r.recipientType+"|"+r.memberId));
+ const sent=[];
+ S.users.filter(u=>u.id!==me.id).forEach(u=>{
+  if(existing.has("member|"+u.id))return;
+  S.cardApprovals.push({id:uid(),cardType:"head",cardId:h.id,
+   memberId:u.id,memberName:u.name,recipientType:"member",
+   senderType:"member",senderId:me.id,senderName:me.name,
+   creatorType:"member",creatorId:me.id,creatorName:me.name,
+   cardName:info.name,cardWhere:info.where,
+   status:"pending",sentAt:now,ts:now,approvedAt:null});
+  existing.add("member|"+u.id);sent.push(u.name)});
+ if(!existing.has("admin|__admin")){
+  S.cardApprovals.push({id:uid(),cardType:"head",cardId:h.id,
+   memberId:"__admin",
+   memberName:(S.adminProfile&&S.adminProfile.name)||"Admin",
+   recipientType:"admin",
+   senderType:"member",senderId:me.id,senderName:me.name,
+   creatorType:"member",creatorId:me.id,creatorName:me.name,
+   cardName:info.name,cardWhere:info.where,
+   status:"pending",sentAt:now,ts:now,approvedAt:null});
+  sent.push((S.adminProfile&&S.adminProfile.name)||"Admin")}
+ return sent}
+function submitMemberHeadCard(){
+ if(role!=="user"||!loginUser)
+  return showMsg("Sirf logged-in member naya Head card bana sakta hai.");
+ const val=id=>{const el=document.getElementById(id);return el?el.value:""};
+ const name=val("memberCardName").trim(),
+  location=val("memberCardLocation"),
+  detail=val("memberCardDetail").trim(),
+  estimateRaw=val("memberCardEstimate").trim(),
+  dateRaw=val("memberCardDate")||today(),
+  icon=memberCardIcon||"🏷️";
+ if(!name)return showMsg("Card naam likhein.");
+ if(name.length>120)return showMsg("Card naam chhota rakhein.");
+ if(detail.length>600)return showMsg("Detail chhoti rakhein.");
+ const estimate=estimateRaw===""?0:Math.round(Number(estimateRaw));
+ if(!Number.isFinite(estimate)||estimate<0||estimate>999999999)
+  return showMsg("Estimate Amount sahi likhein — Rs 0 ya us se zyada.");
+ /* Fresh stored data par sirf naya card add hoga; purana
+    card/member/data bilkul nahi badlega. */
+ reloadStoredData();ensureFields();
+ const me=userById(loginUser);
+ if(!me)return showMsg("Member login dobara karein, phir card banayein.");
+ let scope="yearly",monthId=null,parentId=null,extraCat=undefined;
+ if(location==="yearly"||location==="allfinance")scope=location;
+ else if(location==="extraexpenses"){scope="extra";extraCat="extraexpenses"}
+ else if(location.startsWith("monthly:")){
+  scope="monthly";monthId=location.slice(8);
+  if(!monthObj(monthId)||isClosedMonth(monthId))
+   return showMsg("Ye month ab available nahi hai — doosri jagah select karein.")}
+ else if(location.startsWith("child:")){
+  scope="monthly";parentId=location.slice(6);
+  const parent=headById(parentId);
+  if(!parent||parent.scope!=="monthly"||parent.parentId||parent.closed
+   ||!parent.monthId||isClosedMonth(parent.monthId))
+   return showMsg("Ye Parent Card ab available nahi hai — doosri jagah select karein.");
+  monthId=parent.monthId}
+ else return showMsg("Card kahan banega, woh jagah select karein.");
+ let date=/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)?dateRaw:today();
+ if(scope==="monthly"&&date.slice(0,7)!==monthId)
+  date=today().slice(0,7)===monthId?today():monthId+"-01";
+ const now=Date.now();
+ const subhead=estimate>0||parentId?{id:uid(),name,icon}:null;
+ const h={id:uid(),name,scope,monthId,parentId,extraCat,icon,date,
+  detail,createdByType:"member",createdById:me.id,
+  createdByName:me.name,createdAt:now,
+  subheads:subhead?[subhead]:[],
+  estimates:estimate>0?[{id:uid(),invoiceId:uid(),
+   subheadId:subhead.id,subheadName:name,icon,
+   amount:estimate,date,createdById:me.id,createdByName:me.name}]:[],
+  incomeEstimates:[],headExpenses:[],transfers:[]};
+ S.heads.push(h);
+ const sent=addMemberApprovalRequests(h,me,now);
+ if(!persistMemberApprovalData()){
+  reloadStoredData();closeModal();render();
+  return showMsg("Card save nahi ho saka. Storage check karke dobara card banayein.")}
+ closeModal();openHead(h.id);
+ showMsg("✓ Card ban gaya aur approval request sab baqi members aur Admin ko bhej di gayi"
+  +(sent.length?": "+sent.join(", "):"")
+  +". Aap Creator hain — Approved/Pending is card par nazar aayega.")}
+function sendMemberCardApproval(cardId){
+ if(role!=="user"||!loginUser)
+  return showMsg("Sirf card banane wala member approval bhej sakta hai.");
+ reloadStoredData();ensureFields();
+ const me=userById(loginUser),h=headById(cardId);
+ if(!me||!h||h.createdByType!=="member"||h.createdById!==loginUser){
+  render();
+  return showMsg("Sirf apne banaye hue card ki approval bhej sakte hain.")}
+ const sent=addMemberApprovalRequests(h,me,Date.now());
+ if(!sent.length){render();
+  return showMsg("Sab baqi members aur Admin ko pehle hi approval request bheji ja chuki hai — duplicate request nahi bani.")}
+ if(!persistMemberApprovalData()){
+  reloadStoredData();render();
+  return showMsg("Approval request save nahi ho saki. Storage check karke dobara bhejein.")}
+ render();
+ showMsg("✅ Approval request bhej di gayi: "+sent.join(", ")+".")}
 /* Notification read status fresh stored data mein sirf readBy
    merge karke save hota hai — credentials/accounting data kabhi
    purani tab ke data se overwrite nahi hota. */
@@ -2340,6 +2708,8 @@ function saveNotifications(){try{
 function notifDate(n){const d=new Date(n.ts||Date.now());
  return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+" • "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
 function openNotifications(){
+ if(role==="admin"){try{const stored=JSON.parse(localStorage.getItem("hfm_v1"));
+  if(stored){mergeStoredMemberCards(stored);mergeStoredApprovals(stored)}}catch(e){}}
  const list=myNotifications().slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
  const unread=unreadCount();
  modal(`<h3>🔔 Notifications${unread?` <span class="badge r">${unread} nayi</span>`:""}</h3>
@@ -2350,7 +2720,7 @@ function openNotifications(){
   <div class="ico">${approved?"✅":"🔔"}</div>
   <div class="grow"><b>${esc(n.title)}</b> ${approved?'<span class="badge g">✓ Approved</span>':'<span class="badge y">⏳ Pending</span>'}
   <div class="small">${esc(n.message)}</div>
-  <div class="small muted">${esc(n.cardIcon||"🏷️")} ${esc(n.cardName)} • ${esc(n.cardWhere)}<br>${notifDate(n)} • Admin ki taraf se${approved&&n.approvedAt?"<br>Approved: "+approvalDate(n.approvedAt):""}</div>
+  <div class="small muted">${esc(n.cardIcon||"🏷️")} ${esc(n.cardName)} • ${esc(n.cardWhere)}<br>${n.creatorName?"👤 Creator: "+esc(n.creatorName)+(n.createdAt?" • "+approvalDate(n.createdAt):"")+"<br>":""}${notifDate(n)} • ${esc(n.senderName||"Admin")} ki taraf se${approved&&n.approvedAt?"<br>Approved: "+approvalDate(n.approvedAt):""}</div>
   <div class="small" style="color:var(--navy);font-weight:850;margin-top:4px">Card check karein ›</div></div></div>`}
   const isUnread=role==="user"&&!(n.readBy||[]).includes(loginUser);
   const toName=n.to==="all"?"Sab Members":((userById(n.to)||{}).name||"Member");
@@ -2374,9 +2744,9 @@ function openMyProfile(){if(!role)return;const pr=currentProfile();
  <div class="grow"><b style="font-size:17px">${esc(pr.name)}</b><div class="small muted">${esc(pr.sub)}</div></div></div>
  <div class="row"><button class="btn alt" onclick="closeModal()">Band Karein</button>
  ${role==="admin"?'<button class="btn gold" onclick="closeModal();goMod(\'settings\')">Profile Settings</button>':""}</div>`)}
-function headCreateBtn(create){if(!create||role==="user")return"";
+function headCreateBtn(create){if(!create||(role==="user"&&!create[2]))return"";
  return `<button type="button" class="headcreate" aria-label="${esc(create[1])}" title="${esc(create[1])}" onclick="${create[0]}"><span class="hcplus">+</span><span class="hclabel">Create</span></button>`}
-function head(title,sub,icon,kicker,create){if(role==="user")create=null;const pr=currentProfile(),un=unreadCount();
+function head(title,sub,icon,kicker,create){if(role==="user"&&!(create&&create[2]))create=null;const pr=currentProfile(),un=unreadCount();
  const icons={"Dashboard":"🏠","Members":"👥","Monthly":"🎛️","Inventory":"📦","Head":"🏷️","Monthly Management":"🗓️","All Finance":"🏆","Extra":"✨","Savings":"🐷","Reports Center":"📊","History & Audit":"📋","Settings & Backup":"⚙️","Purchasing":"🛒","Income / Contributions":"👛","My Profile":"👤"};
  const ic=icon&&icon!==true?icon:(icons[title]||"🏷️");
  const kick=kicker||"Household Financial";
@@ -2580,7 +2950,7 @@ function renderUserLogin(){
  $("#app").innerHTML=`<div class="loginwrap"><form class="logincard" onsubmit="userLoginSubmit();return false">
  <div class="loginlogo" aria-hidden="true">👥</div>
  <h1>Household Financial</h1>
- <div class="loginsub">User Login — sirf dekhne ke liye (View Only)</div>
+ <div class="loginsub">User Login — dekhna, naya Head card banana aur approval</div>
  ${userLoginError?`<div class="loginerr" role="alert">${esc(userLoginError)}</div>`:""}
  <div class="field"><label>User ID</label>
  <input id="loginUserId" autocomplete="username" autocapitalize="none" placeholder="Apni User ID likhein"></div>
@@ -2610,7 +2980,7 @@ function userLoginSubmit(){reloadStoredData();ensureFields();
  userLoginError="";loginUser=u.id;selUser=u.id;role="user";view="user";
  mod="dashboard";memTab="members";memDetail=null;memReturn=null;invPage=null;
  userSessionSave(u);navTop=true;render();
- showMsg("Welcome "+u.name+" — aap sirf dekh sakte hain, koi action/Edit/Delete nahi hoga.")}
+ showMsg("Welcome "+u.name+" — aap dekh sakte hain, Head mein naya card bana kar approval bhej sakte hain aur apni approval request Approve kar sakte hain. Edit/Delete nahi hoga.")}
 function logout(){userSessionClear();loginUser=null;closeModal();
  memDetail=null;memReturn=null;invPage=null;selHead=null;headScope=null;
  headExtraCat=null;userLoginError="";
@@ -2629,26 +2999,33 @@ function logout(){userSessionClear();loginUser=null;closeModal();
    kar dikhata hai, is liye direct function/route se bhi data
    change nahi hota. Estimate/Expenses full-screen page sirf
    dekhne ke liye khulta hai, andar Add/Submit/Edit band hain. */
-const VIEW_ONLY_ALLOW=/^(goMod|toggleDrawer|logout|closeModal|openMyProfile|openNotifications|openApprovalNotification|approveCardApproval|dashSetMonth|openHead|openHeadScope|goHeadScope|backToHeadScopes|backToHeads|backToParentCard|openHeadExtraCat|backToHeadExtraCats|openExtraCat|backToExtraCats|openExtraCard|backToExtraCards|openRespPlan|backToRespPlans|memRespToggle|memOpenRespPlan|memOpenExtraCard|memOpenExtraIncome|memOpenMonthly|memSource|memBackFromSource|memOpenDetail|memCloseDetail|memGoSection|memBackCombine|memInvToggle|memPayInvToggle|memHistScroll|memSetMonth|memSlide|memSetYear|togglePayHist|toggleHistShow|openMonthCard|backToMonths|monStripSet|extraStripSet|headTabSet|headPanelToggle|parentTransferToggle|estSubSet|openInvPage|closeInvPage|estSetCat|estSetProd|hexpSetCat|hexpSetProd|purSetCat|purSetProd|posSetCat|posSetProd|posSearchGo|posToggle|monthReport|allTransactionsWindow|mgmtTrToggle|setYearExpMode|setFinExpMode)\s*\(|^(invTab|purTab|purPanel|repTab|repYear|repMonth|repMember|repCat|histMonth|histInv|liabScopeTab|finYear|finCloseOpen|yearCloseOpen|selCat|selProd|selLiab|selUser|selHead|memTab|openProfileMonth|openMemRcpt)\s*=|^event\.stopPropagation\(\);?\s*(dashSetMonth|memSetMonth|openRespPlan)\(|classList\.toggle/;
+const VIEW_ONLY_ALLOW=/^(goMod|toggleDrawer|logout|closeModal|openMyProfile|openNotifications|openApprovalNotification|approveCardApproval|openMemberHeadCardForm|submitMemberHeadCard|sendMemberCardApproval|setMemberCardIcon|dashSetMonth|openHead|openHeadScope|goHeadScope|backToHeadScopes|backToHeads|backToParentCard|openHeadExtraCat|backToHeadExtraCats|openExtraCat|backToExtraCats|openExtraCard|backToExtraCards|openRespPlan|backToRespPlans|memRespToggle|memOpenRespPlan|memOpenExtraCard|memOpenExtraIncome|memOpenMonthly|memSource|memBackFromSource|memOpenDetail|memCloseDetail|memGoSection|memBackCombine|memInvToggle|memPayInvToggle|memHistScroll|memSetMonth|memSlide|memSetYear|togglePayHist|toggleHistShow|openMonthCard|backToMonths|monStripSet|extraStripSet|headTabSet|headPanelToggle|parentTransferToggle|estSubSet|openInvPage|closeInvPage|estSetCat|estSetProd|hexpSetCat|hexpSetProd|purSetCat|purSetProd|posSetCat|posSetProd|posSearchGo|posToggle|monthReport|allTransactionsWindow|mgmtTrToggle|setYearExpMode|setFinExpMode)\s*\(|^(invTab|purTab|purPanel|repTab|repYear|repMonth|repMember|repCat|histMonth|histInv|liabScopeTab|finYear|finCloseOpen|yearCloseOpen|selCat|selProd|selLiab|selUser|selHead|memTab|openProfileMonth|openMemRcpt)\s*=|^event\.stopPropagation\(\);?\s*(dashSetMonth|memSetMonth|openRespPlan)\(|classList\.toggle/;
 function viewOnlyAllowed(oc){oc=String(oc||"").trim();
  return VIEW_ONLY_ALLOW.test(oc)}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
- root.querySelectorAll(".headcreate").forEach(el=>{el.style.display="none"});
+ root.querySelectorAll(".headcreate").forEach(el=>{
+  if(!/^openMemberHeadCardForm\s*\(/.test(el.getAttribute("onclick")||""))
+   el.style.display="none"});
  root.querySelectorAll("button,input,select,textarea,a,label").forEach(el=>{
   const oc=el.getAttribute("onclick")||"",txt=(el.textContent||"").trim();
   if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){
    const search=(el.id==="msearch"||/search/i.test(el.placeholder||""));
+   if(el.dataset&&el.dataset.memberCardField)return;
    if(!search){el.disabled=true;el.readOnly=true}return}
   if(el.tagName==="SELECT"){
+   if(el.dataset&&el.dataset.memberCardField)return;
    const ch=el.getAttribute("onchange")||"";
    if(!/(memYear|memSetYear|dashYear|dashMi|repYear|finYear|selMonth|purMonth|histMonth|repMonth)/.test(ch))el.disabled=true;return}
+  if(el.tagName==="LABEL"&&el.dataset&&el.dataset.memberCardField)return;
   if(el.tagName==="LABEL"&&el.querySelector("input[type=file]")){el.style.display="none";return}
   if(el.tagName==="A"){el.removeAttribute("href");el.style.display="none";return}
   if(/^(openExtraCat|openHeadExtraCat)\('responsibility'\)/.test(oc.trim())
    &&!currentAccess().includes("responsibility")){el.style.display="none";el.disabled=true;return}
   if(/^goMod\('purchasing'\)/.test(oc.trim())
    &&!currentAccess().includes("purchasing")){el.style.display="none";el.disabled=true;return}
-  if(viewOnlyAllowed(oc)&&!/create|edit|delete|add expense/i.test(txt))return;
+  if(el.classList&&el.classList.contains("approvebig"))return;
+  if(viewOnlyAllowed(oc)&&(!/create|edit|delete|add expense/i.test(txt)
+   ||/^(openMemberHeadCardForm|submitMemberHeadCard|sendMemberCardApproval|setMemberCardIcon)\s*\(/.test(oc.trim())))return;
   el.style.display="none";el.disabled=true});
  root.querySelectorAll("[onclick]").forEach(el=>{
   if(el.tagName==="BUTTON"||el.tagName==="INPUT"||el.tagName==="SELECT"||el.tagName==="TEXTAREA"||el.tagName==="A"||el.tagName==="LABEL")return;
@@ -2661,8 +3038,12 @@ function applyViewOnly(root){if(role!=="user")return;root=root||document;
   if(!/^(dashSlide|memSlide)\(/.test(oc.trim()))el.removeAttribute("onpointerdown")});
  if(root===document){const app=$("#app");if(app&&!$("#viewOnlyBar")){const u=userById(loginUser);
   const bar=document.createElement("div");bar.id="viewOnlyBar";bar.className="viewonlybar";
-  bar.innerHTML=`<span>👁️</span><div class="grow">View Only — ${esc(u?u.name:"User")}<div class="small" style="color:#d8e2f2">Sirf dekh sakte hain — koi action, Edit ya Delete nahi hoga</div></div><button class="btn alt sm" onclick="logout()">Logout</button>`;
-  const title=app.querySelector("header.topbar");if(title&&title.nextSibling)app.insertBefore(bar,title.nextSibling);else app.prepend(bar)}}}
+  bar.innerHTML=`<span>👁️</span><div class="grow">Member — ${esc(u?u.name:"User")}<div class="small" style="color:#d8e2f2">Dekh sakte hain, Head mein naya card bana kar approval bhej sakte hain aur apni request Approve kar sakte hain — Edit/Delete nahi hoga</div></div><button class="btn alt sm" onclick="logout()">Logout</button>`;
+  const title=app.querySelector("header.topbar");
+  const createBtn=app.querySelector(".headcreate");
+  const after=createBtn||title;
+  if(after&&after.nextSibling)app.insertBefore(bar,after.nextSibling);
+  else if(after)app.appendChild(bar);else app.prepend(bar)}}}
 
 /* ---------- USER PAGE (read-only) ---------- */
 function userProfileHTML(u,admin){
@@ -5692,7 +6073,8 @@ function extraCardHTML(h){const d=extraCardData();
  return `<button class="headlistcard vipmonth extracard" onclick="openExtraCard('${h.id}')">
  <div class="row" style="align-items:center"><div class="ico" style="width:52px;height:52px;font-size:26px;flex:none">${esc(h.icon||"✨")}</div>
  <div class="grow"><div class="hname">${esc(h.name)}</div>
- ${h.closed?'<div class="small muted">🔒 Closed</div>':""}</div>
+ ${h.closed?'<div class="small muted">🔒 Closed</div>':""}
+ ${h.createdByType==="member"?`<div class="small" style="color:#f0d48a;font-weight:850">👤 Creator: ${esc((userById(h.createdById)||{}).name||h.createdByName||"Member")}${h.createdAt?" • "+approvalDate(h.createdAt):""}</div>`:""}</div>
  <span class="vipbadge" style="flex:none">${h.closed?"CLOSED":"OPEN"}</span><span style="font-size:26px;color:#f0d48a;font-weight:900;flex:none">›</span></div>
  <div class="vipexp"><div class="l">AVAILABLE AMOUNT</div><div class="v"><span>${rs(d.avail)}</span></div></div>
  ${extraMiniHTML(d)}
@@ -5734,7 +6116,7 @@ function renderExtraCard(h){
   :`<button type="button" class="closered" onclick="closeHeadCard('${h.id}')">🔒 Close Card ›</button>`;
  $("#app").innerHTML=extraCardHeadHTML(h)+`
  <div class="cardheadrow"><button class="btn alt sm" onclick="backToExtraCards()">‹ ${extraCatLabel(extraCatOf(h))}</button></div>
- ${role==="admin"?approvalPanelHTML("head",h.id):""}
+ ${approvalPanelHTML("head",h.id)}
  <div class="aboxes">
  <div class="abox"><div class="l">⬇ Total Income</div><div class="v">${rs(inc)}</div></div>
  <div class="abox"><div class="l">⇄ Total Transfer</div><div class="v">${rs(tr)}</div></div>
@@ -5748,8 +6130,7 @@ function renderExtraCard(h){
  ${extraStrip==="transfer"&&extraFormOpen&&!closed?mgmtTransferHTML(h.id):""}
  ${extraCardHistoryHTML(h)}
  <button type="button" class="updatecardbtn" onclick="updateExtraCard('${h.id}')"><span class="ccic">✏️</span><span class="cctext"><b>Update</b></span><span class="ccchev">›</span></button>
- ${closeBtn}
- ${role==="user"?approvalPanelHTML("head",h.id):""}`+navHTML()}
+ ${closeBtn}`+navHTML()}
 /* Category (Responsibility / Extra Expenses) ke collective totals:
    andar wale saare cards ka Income, Transfer, Estimate, Expenses
    aur Remaining — Parent card ki tarah sirf collective information. */
@@ -6284,9 +6665,8 @@ function renderResponsibilityModule(context){ensureFields();
   <div class="cardheadrow">${approvalOnly
    ?'<button class="btn alt sm" onclick="backToHeadExtraCats()">‹ Extra</button>'
    :'<button class="btn alt sm" onclick="backToRespPlans()">‹ Responsibility</button>'}</div>
-  ${role==="admin"?approvalPanelHTML("resp",selected.id):""}
-  <div class="resp-plan-body resp-detail-body" data-resp-plan="${esc(selected.id)}">${parts.assigns}${parts.totalbar}${respPlanActionsHTML(selected)}</div>
-  ${role==="user"?approvalPanelHTML("resp",selected.id):""}`
+  ${approvalPanelHTML("resp",selected.id)}
+  <div class="resp-plan-body resp-detail-body" data-resp-plan="${esc(selected.id)}">${parts.assigns}${parts.totalbar}${respPlanActionsHTML(selected)}</div>`
   +navHTML();return}
  let body=`<div class="cardheadrow">${backBtn}</div>`;
  if(!S.users.length&&!respFormOpen)body+=`<div class="card"><div class="empty resp-empty"><strong>Pehle Members mein member add karein.</strong>
@@ -6327,11 +6707,13 @@ function headExtraCatHeadHTML(cat){const t=extraCatTotals(cat);
  const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
  :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
  const block=(l,v,cls)=>`<div class="headblock"><div class="l">${l}</div><div class="v ${cls||""}">${rs(v)}</div></div>`;
- return `<header class="topbar cardhead${role==="user"?"":" hascreate"}"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${extraCatIcon(cat)}</div><div class="headtitle"><div class="headkicker">Head • Extra</div><h1>${extraCatLabel(cat)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div>
+ return `<header class="topbar cardhead hascreate"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${extraCatIcon(cat)}</div><div class="headtitle"><div class="headkicker">Head • Extra</div><h1>${extraCatLabel(cat)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div>
  <div class="cardheadamt"><div class="vipexp"><div class="l" style="color:#4ade80">AVAILABLE BALANCE</div><div class="v ${t.rem<0?"neg":""}"><span>Rs</span> ${Math.round(t.rem).toLocaleString("en-PK")}</div></div>
  <div class="headblocks estsplit">${block("Income Estimate",t.incEst,"gold")}${block("Expenses Estimate",t.est,"gold")}</div>
  <div class="headblocks estrest">${block("Transfer Amount",t.tr,"gold")}${block("Expenses",t.ex)}${block("Remaining Amount",t.rem,t.rem<0?"red":"gold")}</div></div></header>`
- +headCreateBtn(["createHeadForm('extra','"+cat+"')","Create Card — "+extraCatLabel(cat)])}
+ +headCreateBtn(role==="user"
+  ?["openMemberHeadCardForm('extra')","Create Card — "+extraCatLabel(cat),true]
+  :["createHeadForm('extra','"+cat+"')","Create Card — "+extraCatLabel(cat)])}
 function renderHeadExtraCat(cat){if(cat==="responsibility")return renderResponsibilityModule("head");const t=extraCatTotals(cat);
  $("#app").innerHTML=headExtraCatHeadHTML(cat)+`
  <div class="cardheadrow"><button class="btn alt sm" onclick="backToHeadExtraCats()">‹ Extra</button></div>
@@ -6401,7 +6783,7 @@ function saveEditBox(n){const vals=[];for(let i=0;i<n;i++)vals.push(document.get
  const fn=editSaveFn;editSaveFn=null;closeModal();if(fn)fn(vals)}
 function refreshHeadUI(){if(document.getElementById("modal")){headWindow();renderFinanceKeep()}else render()}
 function addHead(scope="monthly"){const n=$("#hName").value.trim();if(!n)return showMsg("Head naam likhein.");
- S.heads.push({id:uid(),name:n,scope,monthId:scope==="monthly"?((selMonth&&monthObj(selMonth))?selMonth:curMonth()):null,extraCat:scope==="extra"?(headExtraCat||selExtraCat||"extraexpenses"):undefined,icon:"🏷️",date:today(),subheads:[],estimates:[],incomeEstimates:[],headExpenses:[],transfers:[]});save();refreshHeadUI()}
+ S.heads.push({id:uid(),name:n,scope,monthId:scope==="monthly"?((selMonth&&monthObj(selMonth))?selMonth:curMonth()):null,extraCat:scope==="extra"?(headExtraCat||selExtraCat||"extraexpenses"):undefined,icon:"🏷️",date:today(),createdByType:"admin",createdById:"__admin",createdByName:(S.adminProfile&&S.adminProfile.name)||"Admin",createdAt:Date.now(),subheads:[],estimates:[],incomeEstimates:[],headExpenses:[],transfers:[]});save();refreshHeadUI()}
 function editHead(id){const h=S.heads.find(x=>x.id===id);if(!h)return;
  if(h.scope==="monthly"&&!h.parentId){
   modal(`<div class="row between"><h3>✏️ Card Edit</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
@@ -6443,7 +6825,9 @@ function delHead(id){const h=S.heads.find(x=>x.id===id);
   return showMsg("Is card ke andar cards hain — pehle andar wale cards delete karein, phir ye card delete hoga.");
  if(h&&((h.transfers||[]).length||(h.headExpenses||[]).length||S.expenses.some(e=>e.headId===id)||S.purchases.some(p=>p.headCardId===id)||(S.extraIncomes||[]).some(x=>x.headId===id)))
   return showMsg("Is Head mein transfer/expenses history hai — pehle woh expenses delete karein, phir Head delete hoga, taake hisaab na bigde.");
- if(!askPakka("Head delete karein?"))return;removeCardApprovals("head",id);S.heads=S.heads.filter(h=>h.id!==id);if(selHead===id)selHead=null;if(selExtraCard===id)selExtraCard=null;save();refreshHeadUI()}
+ if(!askPakka("Head delete karein?"))return;removeCardApprovals("head",id);
+ ensureFields();S.deletedHeadIds=[...new Set([...S.deletedHeadIds,id])];
+ S.heads=S.heads.filter(h=>h.id!==id);if(selHead===id)selHead=null;if(selExtraCard===id)selExtraCard=null;save();refreshHeadUI()}
 function renderFinanceKeep(){if(["finance","expenses","savings","yearly","extra"].includes(mod))render()}
 let expAccount="cash";
 function finExpensesHTML(){ensureFields();const st=splitFormState.me||{};
@@ -7258,6 +7642,7 @@ function createHeadModule(){ensureFields();const n=document.getElementById("newH
  if(!n)return showMsg(headScope==="monthly"?"Card naam likhein.":"Head naam likhein.");
  if(headScope==="monthly"&&(!selMonth||!monthObj(selMonth)))return showMsg("Pehle month banayein, phir us ke andar card banega.");
  const h={id:uid(),name:n,scope:headScope||"monthly",monthId:headScope==="monthly"?selMonth:null,extraCat:headScope==="extra"?(pendingExtraCat||"extraexpenses"):undefined,icon:pickIcon||"🏷️",date:document.getElementById("newHeadDate").value||today(),
+  createdByType:"admin",createdById:"__admin",createdByName:(S.adminProfile&&S.adminProfile.name)||"Admin",createdAt:Date.now(),
   subheads:[],estimates:[],incomeEstimates:[],headExpenses:[],transfers:[]};
  S.heads.push(h);save();closeModal();
  if(h.scope==="monthly"){selHead=null;navTop=true;render();
@@ -7280,6 +7665,7 @@ function createInnerCard(parentId){ensureFields();const p=headById(parentId);if(
  if(!n)return showMsg("Card naam likhein.");
  const h={id:uid(),name:n,scope:"monthly",monthId:p.monthId||null,parentId:p.id,icon:pickIcon||"🛒",
   date:document.getElementById("innerCardDate").value||today(),
+  createdByType:"admin",createdById:"__admin",createdByName:(S.adminProfile&&S.adminProfile.name)||"Admin",createdAt:Date.now(),
   subheads:[{id:uid(),name:n,icon:pickIcon||"🛒"}],estimates:[],incomeEstimates:[],headExpenses:[],transfers:[]};
  S.heads.push(h);save();closeModal();openHead(parentId);
  showMsg("Child Card ban gaya.")}
@@ -7298,7 +7684,8 @@ function headCardHTML(h,onclick){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex
  <div class="row"><div class="ico" style="width:54px;height:54px;font-size:27px">${esc(h.icon||"🏷️")}</div>
  <div class="grow"><span class="vipbadge">${cardBadge}</span>
  <div class="hname" style="margin-top:5px">${esc(h.name)}</div>
- ${headSubline(h)?`<div class="small muted">${esc(headSubline(h))}</div>`:""}</div>
+ ${headSubline(h)?`<div class="small muted">${esc(headSubline(h))}</div>`:""}
+ ${h.createdByType==="member"?`<div class="small" style="color:#f0d48a;font-weight:850">👤 Creator: ${esc((userById(h.createdById)||{}).name||h.createdByName||"Member")}${h.createdAt?" • "+approvalDate(h.createdAt):""}</div>`:""}</div>
  <span style="font-size:24px;color:var(--gold2)">›</span></div>
  <div class="vipexp"><div class="l" style="color:#4ade80">AVAILABLE BALANCE</div><div class="v ${rem<0?"neg":""}"><span>Rs</span> ${Math.round(rem).toLocaleString("en-PK")}</div>
 </div>
@@ -7629,7 +8016,7 @@ function invPageHTML(h,inner,closed){
  <button type="button" class="invclose" aria-label="${esc(title)} page band karein" onclick="closeInvPage()">✕ Close</button></header>
  ${body}</div></div>`}
 function parentTransferToggle(){captureHeadTr();parentTransferOpen=!parentTransferOpen;render()}
-function cardHeadHTML(h,kicker,create){if(role==="user")create=null;const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
+function cardHeadHTML(h,kicker,create){if(role==="user"&&!(create&&create[2]))create=null;const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
  const pr=currentProfile(),un=unreadCount();
  const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
  :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
@@ -7654,14 +8041,15 @@ function renderHeadDetail(h){
   :`<button type="button" class="closecardbtn" onclick="closeHeadCard('${h.id}')"><span class="ccic">🔒</span><span class="cctext"><b>Close Card</b></span><span class="ccchev">›</span></button>`;
  const editBtn=`<button class="btn alt sm" aria-label="Card edit" title="Card edit" onclick="editHead('${h.id}')">✏️</button>`;
  if(monthly&&!inner){invPage=null;
-  $("#app").innerHTML=cardHeadHTML(h,"Parent Card",["createInnerCardForm('"+h.id+"')","Create Child Card"])+`
+  $("#app").innerHTML=cardHeadHTML(h,"Parent Card",role==="user"
+   ?["openMemberHeadCardForm('monthly','"+h.id+"')","Create Child Card",true]
+   :["createInnerCardForm('"+h.id+"')","Create Child Card"])+`
   <div class="cardheadrow"><button class="btn alt sm" onclick="backToHeads()">‹ Monthly Cards</button>
   <span class="rowbtns">${editBtn}</span></div>
-  ${role==="admin"?approvalPanelHTML("head",h.id):""}
+  ${approvalPanelHTML("head",h.id)}
   <div class="childheadrow"><h2>Child Cards</h2></div>
   ${kids.length?kids.map(headCardHTML).join(""):'<div class="card"><div class="empty">Koi Child Card nahi.</div></div>'}
-  ${closeBtn}
-  ${role==="user"?approvalPanelHTML("head",h.id):""}`+navHTML();return}
+  ${closeBtn}`+navHTML();return}
  if(!["estimate","expenses","transfer"].includes(headTab))headTab="estimate";
  const closed=!!(inner&&h.monthId&&isClosedMonth(h.monthId));
  /* Estimate / Expenses is page ke andar neeche expand nahi hote —
@@ -7675,14 +8063,13 @@ function renderHeadDetail(h){
   :`<button class="btn alt sm" onclick="backToHeads()">‹ ${headScopeLabel(h.scope)} Heads</button>`;
  $("#app").innerHTML=cardHeadHTML(h,inner?"Child Card":headScopeLabel(h.scope)+" Card")+`
  <div class="cardheadrow">${backBtn}<span class="rowbtns">${editBtn}</span></div>
- ${role==="admin"?approvalPanelHTML("head",h.id):""}
+ ${approvalPanelHTML("head",h.id)}
  <div class="headtabs2">${[["estimate","🧮 Estimate"],["expenses","🧾 Expenses"],["transfer","⇄ Transfer"]]
   .map(x=>`<button class="${headTab===x[0]?"sel":""}" aria-pressed="${headTab===x[0]}" onclick="headTabSet('${x[0]}')">${x[1]}</button>`).join("")}</div>
  ${headTab==="transfer"?`<div class="headarrowrow"><div></div><div></div><div class="goldarrow"><button aria-expanded="${headPanelOpen}" aria-label="Transfer card ${headPanelOpen?"hide":"show"} karein" title="Transfer card show/hide" onclick="headPanelToggle()">${headPanelOpen?"⌃":"⌄"}</button></div></div>`:""}
  ${panel}
  ${cardPaymentHistoryHTML(h,false)}
- ${closeBtn}
- ${role==="user"?approvalPanelHTML("head",h.id):""}`+navHTML()+(invPage?invPageHTML(h,inner,closed):"")}
+ ${closeBtn}`+navHTML()+(invPage?invPageHTML(h,inner,closed):"")}
 function createMonthlyChoice(pendingId){
  modal(`<h3>Create</h3>
  <button class="btn gold" style="width:100%;margin-bottom:10px" onclick="selMonth='${pendingId}';purMonth='${pendingId}';createHeadForm('monthly')">+ Create Card — ${mName(pendingId)}</button>
@@ -7691,7 +8078,8 @@ function createMonthlyChoice(pendingId){
 function renderMonthlyExpenses(){ensureFields();
  const h=selHead?headById(selHead):null;
  if(h)return renderHeadDetail(h);
- if(!headScope){$("#app").innerHTML=head("Head","","🏷️","Head Module")+HEAD_SCOPES.map(a=>{const list=headsForScope(a[0]),subs=list.reduce((x,h)=>x+h.subheads.length,0),rem=list.reduce((x,h)=>x+headTransferTotal(h)-headExpensesTotal(h),0);
+ if(!headScope){$("#app").innerHTML=head("Head","","🏷️","Head Module",
+  role==="user"?["openMemberHeadCardForm()","Create Card",true]:null)+HEAD_SCOPES.map(a=>{const list=headsForScope(a[0]),subs=list.reduce((x,h)=>x+h.subheads.length,0),rem=list.reduce((x,h)=>x+headTransferTotal(h)-headExpensesTotal(h),0);
   const meta=`<span><b>${a[0]==="monthly"?list.filter(h=>!h.parentId).length:list.length}</b> Cards</span><span>Remaining <b>${rs(rem)}</b></span>`;
   return `<button class="headscopecard" onclick="openHeadScope('${a[0]}')"><div class="row"><div class="hsic">${a[2]}</div><div class="grow"><div class="hsname">${a[1]}</div></div><span style="font-size:24px;color:#f0d48a">›</span></div><div class="hsmeta">${meta}</div></button>`}).join("")+navHTML();return}
  if(headScope==="monthly"){
@@ -7703,18 +8091,24 @@ function renderMonthlyExpenses(){ensureFields();
   if(cards.length){selMonth=cards[0].monthId||selMonth;purMonth=selMonth}
   /* Har parent card ke neeche us ke child cards ki Combine History;
      parent khulne par history nahi aati, sirf child cards aate hain. */
-  $("#app").innerHTML=head("Head — Monthly","","📦","Head • Monthly",pending?["createMonthlyChoice('"+pending.id+"')","Create"]:["createMonthForm()","Create New Month"])+
+  $("#app").innerHTML=head("Head — Monthly","","📦","Head • Monthly",
+   role==="user"?["openMemberHeadCardForm('monthly')","Create Card",true]
+   :pending?["createMonthlyChoice('"+pending.id+"')","Create"]:["createMonthForm()","Create New Month"])+
   cards.map(c=>headCardHTML(c)+parentCombineHistoryHTML(c)).join("")+navHTML();return}
  if(headScope==="extra"){
   if(headExtraCat)return renderHeadExtraCat(headExtraCat);
   const total=headsForScope("extra").length+respPlans().length;
-  $("#app").innerHTML=head("Head — Extra","","✨","Head • Extra",["createExtraChoice()","Create Card — Extra"])+`
+  $("#app").innerHTML=head("Head — Extra","","✨","Head • Extra",
+   role==="user"?["openMemberHeadCardForm('extra')","Create Card — Extra",true]
+   :["createExtraChoice()","Create Card — Extra"])+`
   <button class="btn alt sm" style="margin-bottom:10px" onclick="backToHeadScopes()">‹ Head</button>
   <div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">Created Heads — Extra</h3>
   <span class="badge y">${total} Cards</span></div>
   ${EXTRA_CATS.map(a=>headExtraCatCardHTML(a[0])+extraCatCombineHTML(a[0])).join("")}`+navHTML();return}
  const list=headsForScope(headScope);
- $("#app").innerHTML=head("Head — "+headScopeLabel(headScope),"",(HEAD_SCOPES.find(a=>a[0]===headScope)||[])[2]||"🏷️","Head • "+headScopeLabel(headScope),["createHeadForm('"+headScope+"')","Create Head — "+headScopeLabel(headScope)])+`
+ $("#app").innerHTML=head("Head — "+headScopeLabel(headScope),"",(HEAD_SCOPES.find(a=>a[0]===headScope)||[])[2]||"🏷️","Head • "+headScopeLabel(headScope),
+  role==="user"?["openMemberHeadCardForm('"+headScope+"')","Create Card — "+headScopeLabel(headScope),true]
+  :["createHeadForm('"+headScope+"')","Create Head — "+headScopeLabel(headScope)])+`
  <button class="btn alt sm" style="margin-bottom:10px" onclick="backToHeadScopes()">‹ Head</button>
  <div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">Created Heads — ${headScopeLabel(headScope)}</h3>
  <span class="badge y">${list.length} Heads</span></div>
@@ -7972,7 +8366,7 @@ function installViewOnlyGuard(){
   if(typeof orig!=="function"||orig.__viewOnlyGuard)return;
   const wrapped=function(){
    if(typeof role!=="undefined"&&role==="user"){
-    showMsg("View Only hai — member koi action, Edit ya Delete nahi kar sakta.");
+    showMsg("Member sirf naya Head card bana kar approval bhej sakta hai aur apni approval request Approve kar sakta hai — Edit/Delete nahi hoga.");
     return false}
    return orig.apply(this,arguments)};
   wrapped.__viewOnlyGuard=true;
@@ -7998,10 +8392,12 @@ window.addEventListener("storage",e=>{
  if(userMode){if(reloadStoredData()&&loginUser)render()}
  else{try{const storedData=JSON.parse(e.newValue);
   mergeStoredCredentials(storedData);
+  const cardChanged=mergeStoredMemberCards(storedData);
   const approvalChanged=mergeStoredApprovals(storedData);
   lastStoredRaw=e.newValue;
-  if(!document.getElementById("modal")&&!invPage
-   &&(mod==="settings"||(approvalChanged&&(selHead||selExtraCard||respSelectedId))))render()}catch(err){}}});
+  const typing=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"");
+  if(!document.getElementById("modal")&&!invPage&&!typing
+   &&(mod==="settings"||cardChanged||approvalChanged))render()}catch(err){}}});
 /* Page band/background hone par bhi data foran save ho jaye. */
 window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
