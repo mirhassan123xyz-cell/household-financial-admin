@@ -3,22 +3,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial Check</title>
 <meta name="color-scheme" content="light">
-<!-- Build 202612311314 — Extra ke andar do card: Responsibility aur
-     Extra Expenses. Yehi do card Extra module mein bhi hain aur
-     Head > Extra mein bhi, dono linked hain — ek jagah banaya
-     card doosri jagah auto show hota hai. Dono cardon ke andar
-     card waisay hi Create hota hai jaisay is time Extra ke andar
-     hota hai, aur kholne par waisa hi nazar aata hai (Extra
-     module mein Income | Transfer, Head > Extra mein Estimate |
-     Expenses | Transfer). Purane Extra cards Extra Expenses ke
-     andar aa gaye hain, koi amount/data change nahi hua; card
-     Update/Edit se Responsibility mein bhi le ja sakte hain.
+<!-- Build 202701011017 — Household Financial HTML waisi ki waisi hai;
+     sirf Responsibility Parent/Child setting theek ki gayi hai:
+     Head > Extra / Extra mein sirf Responsibility Parent card
+     (Total Responsibilities, tamam Child cards ke Members ka total,
+     Total Estimated Price) — Child/member detail Parent ke andar
+     ya neeche nahi; Parent click par Responsibility header + sirf
+     Child summary cards; Child click par Child header + complete
+     details. Consumption Product/Unit Inventory se
+     linked hain; product select par Unit/Price auto aata hai aur
+     purana saved product/unit preserve rehta hai. Head > Extra >
+     Responsibility aur Extra
+     module > Responsibility dono linked hain. Baaki pages, cards,
+     data aur settings unchanged hain. Ye pehle HTML check ke liye
+     hai — live website abhi update nahi hui.
      No-cache is liye hai ke website par purana cached page na
      rukay — har live update naye ?v= link ke saath diya jaye. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build-version" content="202612311314">
+<meta name="build-version" content="202701011200">
 <link rel="icon" href="data:,">
 <style>
 :root{--navy:#081a38;--navy2:#12305f;--gold:#c9a24b;--gold2:#f0d48a;--bg:#f4f6fb;--card:#fff;--ink:#12203c;--mute:#6b7690;--line:#e6eaf2;--green:#15965c;--red:#c0392b}
@@ -285,6 +289,20 @@ button.closecardbtn:active{transform:scale(.98);box-shadow:0 7px 18px rgba(8,26,
 .incestrow .incestamt{flex:none;width:132px}
 .incestrow .incestamt input{width:100%;text-align:right;font-weight:900}
 @media (max-width:380px){.incestrow .incestamt{width:112px}}
+/* Head > Extra > Extra Expenses: Income Estimate ke upar Total Price
+   (Expenses Estimate ka total), phir Members ki tadaad, phir counting
+   ke blocks — har block mein member select aur saamne us ki price. */
+.incesttotal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:radial-gradient(220px 110px at 112% -40%,rgba(201,162,75,.5),transparent 60%),linear-gradient(135deg,#0d2a57,#06152e);border:1px solid rgba(217,174,78,.65);border-radius:16px;padding:12px 14px;color:#fff;box-shadow:0 8px 20px rgba(8,26,56,.25)}
+.incesttotal .l{font-size:14px;font-weight:950;line-height:1.25}
+.incesttotal .l small{display:block;font-size:11px;font-weight:750;color:#c7d2e6;margin-top:2px}
+.incesttotal .v{flex:none;font-size:clamp(18px,5.6vw,23px);font-weight:950;color:#f0d48a;white-space:nowrap}
+.incestblock{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}
+.incestblock .incestno{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 28%,#1c447e,#081a38 72%);border:2px solid var(--gold2);color:#f0d48a;font-weight:950;font-size:13px}
+.incestblock select{flex:1;min-width:0;font-weight:800;color:var(--navy)}
+.incestblock .incestamt{flex:none;width:118px}
+.incestblock .incestamt input{width:100%;text-align:right;font-weight:900}
+@media (max-width:380px){.incestblock{gap:7px}.incestblock .incestamt{width:104px}.incestblock select{padding-left:9px;padding-right:24px;font-size:13px}}
+.incestnote{font-size:11.5px;color:var(--mute);font-weight:700;margin-top:9px;line-height:1.45}
 .headarrowrow .goldarrow{margin:0}
 .headtrpage .trcircles{gap:5px}
 .headtrpage .trcirc{width:74px}
@@ -894,6 +912,311 @@ header.topbar.hascreate{margin-bottom:0}
 /* Card header mein Create button ke liye neeche khaali jagah,
    taake button Remaining Amount ko na dhake. */
 header.topbar.cardhead.hascreate .cardheadamt{padding-bottom:48px}
+
+/* Responsibility module (Head > Extra > Responsibility aur Extra >
+   Responsibility — dono jagah ek hi module/plans): standalone
+   Responsibility HTML wala approved navy/gold design, sirf isi
+   module ke andar. Baaki Household pages/cards bilkul unchanged. */
+.resp-hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.resp-form-section{border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+.resp-form-section:first-of-type{border-top:0;padding-top:0;margin-top:2px}
+.resp-form-section>h3{display:flex;align-items:center;gap:8px}
+.resp-form-section>h3 .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;flex:none;background:linear-gradient(140deg,#0d2a57,#081a38);color:var(--gold2);font-size:12.5px;font-weight:950;border:1px solid var(--gold)}
+.resp-date-grid{display:grid;grid-template-columns:1.28fr .58fr 1fr;gap:7px;align-items:end;min-width:0}
+.resp-date-grid>div{min-width:0}
+.resp-date-grid input,.resp-date-grid select{padding-left:8px;padding-right:8px}
+.resp-date-grid input[type="date"]{font-size:13px}
+@media (max-width:380px){.resp-date-grid{grid-template-columns:1.38fr .52fr .95fr;gap:6px}.resp-date-grid label{font-size:11.5px}}
+.resp-preview{font-weight:850;color:var(--navy);font-size:13px;margin:10px 0 0}
+.resp-preview:empty{display:none}
+.resp-msg{border-radius:12px;padding:10px 12px;font-size:13px;font-weight:750;margin-top:11px}
+.resp-msg.error{background:#fdecea;color:var(--red)}
+.resp-msg.warn{background:#fdf3d8;color:#7a5c10}
+.resp-slot{background:#fbfcfe;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.resp-slot-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:10px;align-items:start}
+.resp-slot .resp-dates{font-weight:900;color:var(--navy);font-size:13.5px;line-height:1.35}
+.resp-slot .resp-days{color:var(--mute);font-size:11.5px;font-weight:750;margin-top:2px}
+.resp-slot .badge{margin-top:6px}
+.resp-slot-totals{margin-top:10px}
+.resp-t-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px dashed var(--line);font-size:13.5px}
+.resp-t-row b{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--navy);text-align:right}
+.resp-slot-totals .resp-none{color:var(--mute);font-size:12px;font-weight:700}
+.resp-slot-price{background:linear-gradient(90deg,#fdf3d8,#fbeecb);border:1px solid #ecd9a4;border-radius:10px;padding:7px 9px;margin-top:7px}
+.resp-slot-price .resp-t-row{border-top:0;padding:0}
+.resp-slot-price b{color:#6d5205}
+.resp-cons-row{background:#fbfcfe;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.resp-cons-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.resp-cons-grid .resp-full{grid-column:1/-1}
+.resp-plan-card{padding:0;overflow:hidden;border-radius:24px;box-shadow:0 16px 34px rgba(8,26,56,.16)}
+.resp-plan-head{position:relative;overflow:hidden;background:radial-gradient(340px 190px at 112% -28%,rgba(240,212,138,.5),rgba(201,162,75,.16) 46%,transparent 72%),linear-gradient(140deg,#0d2a57 0%,#081a38 58%,#06152e 100%);color:#fff;padding:18px 16px 16px}
+.resp-plan-head:before{content:"";position:absolute;right:-72px;top:-128px;width:230px;height:230px;border:2px solid rgba(240,212,138,.42);border-radius:50%;opacity:.65}
+.resp-plan-head:after{content:"";position:absolute;right:-54px;bottom:-104px;width:330px;height:132px;border-top:3px solid rgba(240,212,138,.62);border-radius:50%;transform:rotate(-8deg);opacity:.55}
+.resp-plan-head-top{position:relative;z-index:2;display:flex;align-items:center;gap:13px;min-width:0}
+.resp-plan-icon{flex:none;width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--gold2);background:linear-gradient(140deg,rgba(240,212,138,.24),rgba(201,162,75,.1));border:1px solid rgba(240,212,138,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 20px rgba(0,0,0,.24)}
+.resp-plan-icon svg{width:27px;height:27px}
+.resp-plan-title-wrap{flex:1;min-width:0}
+.resp-plan-edit-btn{position:relative;z-index:3;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid #fff;background:radial-gradient(circle at 35% 30%,#f7e3a1,#d9ae4e 72%);color:#2a1e00;font:inherit;font-weight:950;font-size:13.5px;cursor:pointer;box-shadow:0 8px 18px rgba(201,162,75,.5),0 3px 8px rgba(0,0,0,.25)}
+.resp-plan-edit-btn svg{width:15px;height:15px;flex:none}
+.resp-plan-edit-btn:active{transform:translateY(1px)}
+.resp-plan-kicker{font-size:10px;font-weight:950;letter-spacing:.13em;text-transform:uppercase;color:var(--gold2);line-height:1.3}
+.resp-plan-head h2{color:#fff;margin:2px 0 0;font-size:clamp(25px,7vw,32px);line-height:1.08;font-weight:950;overflow-wrap:anywhere}
+.resp-plan-summary{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.resp-summary-box{display:flex;align-items:flex-start;gap:9px;min-width:0;min-height:66px;padding:11px 12px;border:1px solid rgba(240,212,138,.5);border-radius:14px;background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.resp-summary-icon{flex:none;width:21px;height:21px;color:var(--gold2);margin-top:1px}
+.resp-summary-icon svg{width:21px;height:21px;display:block}
+.resp-summary-text{flex:1;min-width:0}
+.resp-summary-label{display:block;color:#dbe6f7;font-size:11.5px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.resp-summary-value{display:block;color:#fff;font-size:16.5px;font-weight:950;line-height:1.28;margin-top:2px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.resp-summary-value.gold{color:var(--gold2)}
+.resp-summary-note{display:block;color:#c8d5ea;font-size:10.5px;font-weight:700;line-height:1.3;margin-top:2px}
+.resp-plan-body{padding:14px;background:linear-gradient(180deg,#f5f7fc,#eef2f8)}
+.resp-assign{position:relative;border:1.5px solid #ead9a8;border-radius:24px;padding:18px;background:#fff;margin-bottom:14px;box-shadow:0 10px 26px rgba(8,26,56,.09)}
+.resp-assign.current{border-color:#bfe6cf;box-shadow:0 10px 26px rgba(21,150,92,.14)}
+.resp-assign.done{border-color:#dde3ee}
+.resp-assign .resp-who{display:flex;align-items:flex-start;gap:13px;min-width:0}
+.resp-assign .resp-who .avatar{width:60px;height:60px;font-size:21px;border-width:3px;box-shadow:0 0 0 3px #f7ecd2}
+.resp-assign .resp-who-main{flex:1;min-width:0;padding-top:2px}
+.resp-assign .resp-who b{display:block;color:var(--navy);font-size:25px;line-height:1.12;font-weight:950;overflow-wrap:anywhere}
+.resp-baari-pill{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:8px;background:#eef2f8;color:#52617c;font-size:12px;font-weight:850;white-space:nowrap}
+.resp-status-stack{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px;padding-top:3px}
+.resp-assign .badge{padding:6px 12px;font-size:12px;font-weight:900}
+.resp-assign .badge:before{content:"●";font-size:8px;margin-right:6px;vertical-align:2px}
+.resp-assign .badge.done{background:#eef2f8;color:#52617c}
+.resp-countdown-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1.5px solid #d9c27e;background:#fffdf6;color:var(--navy);font-size:12px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.resp-countdown-pill svg{flex:none;width:15px;height:15px;color:#9a7a24}
+.resp-assign.current .resp-countdown-pill{border-color:#8fd3ae;background:#f2fbf6}
+.resp-assign.current .resp-countdown-pill svg{color:var(--green)}
+.resp-assign.done .resp-countdown-pill{border-color:#d3dae7;background:#f7f9fc;color:#52617c}
+.resp-assign.done .resp-countdown-pill svg{color:#7c89a3}
+.resp-date-band{position:relative;overflow:hidden;margin-top:16px;padding:16px 16px 15px;border-radius:18px;color:#fff;background:radial-gradient(280px 150px at 112% 118%,rgba(240,212,138,.55),rgba(201,162,75,.18) 48%,transparent 72%),linear-gradient(135deg,#0d2a57 0%,#081a38 62%,#10294f 100%);box-shadow:0 12px 24px rgba(8,26,56,.22)}
+.resp-date-band:before{content:"";position:absolute;right:-58px;top:-96px;width:190px;height:190px;border:2px solid rgba(240,212,138,.4);border-radius:50%;opacity:.6}
+.resp-date-band:after{content:"";position:absolute;right:-44px;bottom:-86px;width:300px;height:112px;border-top:3px solid rgba(240,212,138,.55);border-radius:50%;transform:rotate(-7deg);opacity:.5}
+.resp-date-band-grid{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:9px}
+.resp-date-band-icon{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold2);border:1.5px solid rgba(240,212,138,.7);background:rgba(240,212,138,.12)}
+.resp-date-band-icon svg{width:20px;height:20px}
+.resp-date-col{min-width:0}
+.resp-date-label{display:block;color:#e8d9ae;font-size:12.5px;font-weight:800;line-height:1.25}
+.resp-date-value{display:block;color:#fff;font-size:clamp(15.5px,4.4vw,19px);font-weight:950;line-height:1.22;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.resp-date-arrow{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold2);border:1.5px solid rgba(240,212,138,.65)}
+.resp-date-arrow svg{width:18px;height:18px}
+.resp-duration-pill{position:relative;z-index:2;display:flex;width:max-content;max-width:100%;margin:13px auto 0;padding:5px 18px;border-radius:999px;background:linear-gradient(135deg,#f7e3a1,#e3bc55);color:#2a1e00;font-size:14px;font-weight:950;box-shadow:0 6px 16px rgba(201,162,75,.5);white-space:nowrap}
+.resp-member-strip{display:grid;gap:9px;margin-top:13px}
+.resp-member-strip.strip3{grid-template-columns:1.28fr .92fr 1.02fr}
+.resp-strip-cell{min-width:0;padding:12px;border:1px solid #edf0f6;border-radius:15px;background:#f8f9fc}
+.resp-strip-cell.price{border-color:#f0dfae;background:linear-gradient(135deg,#fdf6dd,#fbeecb)}
+.resp-strip-label{display:flex;align-items:flex-start;gap:5px;min-height:27px;color:var(--mute);font-size:11px;font-weight:800;line-height:1.25}
+.resp-strip-label svg{flex:none;width:15px;height:15px;color:#9a7a24}
+.resp-strip-value{display:block;color:var(--navy);font-size:15.5px;font-weight:950;line-height:1.32;margin-top:5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.resp-strip-cell.price .resp-strip-value{color:#6d5205}
+.resp-strip-note{display:block;color:var(--mute);font-size:10.5px;font-weight:700;line-height:1.3;margin-top:2px}
+.resp-member-total-price{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;padding:12px 14px;border:1px solid #f0dfae;border-radius:15px;background:linear-gradient(135deg,#fdf6dd,#fbeecb)}
+.resp-member-total-price .resp-strip-label{font-size:12px;color:#7a5c10;min-height:0;align-items:center}
+.resp-member-total-price b{color:#6d5205;font-size:17px;font-weight:950;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:430px){
+ .resp-plan-head{padding:16px 13px 14px}
+ .resp-plan-summary{gap:8px}
+ .resp-summary-box{padding:10px;gap:7px;min-height:62px}
+ .resp-summary-value{font-size:15px}
+ .resp-plan-body{padding:11px}
+ .resp-assign{padding:15px 14px;border-radius:22px}
+ .resp-assign .resp-who{gap:11px}
+ .resp-assign .resp-who .avatar{width:54px;height:54px;font-size:19px}
+ .resp-assign .resp-who b{font-size:22px}
+ .resp-assign .badge{padding:5px 10px;font-size:11px}
+ .resp-countdown-pill{padding:4px 9px;font-size:11px}
+ .resp-date-band{padding:14px 12px 13px}
+ .resp-date-band-grid{column-gap:6px}
+ .resp-date-band-icon{width:32px;height:32px}
+ .resp-date-band-icon svg{width:15px;height:15px}
+ .resp-date-arrow{width:28px;height:28px}
+ .resp-date-arrow svg{width:14px;height:14px}
+ .resp-strip-cell{padding:10px}
+ .resp-strip-value{font-size:14px}
+}
+@media (max-width:370px){
+ .resp-assign{padding:13px 12px}
+ .resp-assign .resp-who{gap:9px}
+ .resp-assign .resp-who .avatar{width:46px;height:46px;font-size:16px;border-width:2.5px}
+ .resp-assign .resp-who b{font-size:19px}
+ .resp-baari-pill{font-size:11px;padding:2px 8px}
+ .resp-assign .badge{padding:4px 8px;font-size:10px}
+ .resp-countdown-pill{padding:4px 8px;font-size:10px;gap:4px}
+ .resp-countdown-pill svg{width:13px;height:13px}
+ .resp-date-band{padding:13px 11px 12px}
+ .resp-date-band-grid{column-gap:6px}
+ .resp-date-band-icon{width:31px;height:31px}
+ .resp-date-band-icon svg{width:15px;height:15px}
+ .resp-date-label{font-size:11px}
+ .resp-date-value{font-size:15.5px}
+ .resp-date-arrow{width:27px;height:27px}
+ .resp-duration-pill{font-size:12.5px;padding:4px 14px}
+ .resp-member-strip{gap:7px}
+ .resp-strip-cell{padding:9px 8px}
+ .resp-strip-label{font-size:10px}
+ .resp-strip-value{font-size:13px}
+}
+@media (max-width:350px){
+ .resp-plan-icon{width:46px;height:46px;border-radius:14px}
+ .resp-plan-edit-btn{padding:7px 11px;font-size:12.5px;min-height:37px}
+ .resp-summary-icon{display:none}
+}
+.resp-totalbar{background:linear-gradient(90deg,#fdf3d8,#fbeecb);border:1px solid #ecd9a4;border-radius:16px;padding:12px;margin-top:2px}
+.resp-totalbar h3{margin:0 0 4px}
+.resp-totalbar .resp-t-row{border-top-color:#ecd9a4;align-items:flex-start}
+.resp-totalbar .resp-t-row>span:last-child{text-align:right;overflow-wrap:anywhere}
+.resp-totalbar .resp-grand-price{font-size:15px}
+.resp-totalbar .resp-grand-price b{color:#6d5205;font-size:16px}
+.resp-plan-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.resp-empty strong{display:block;color:var(--navy);font-size:15px;margin-bottom:4px}
+/* Responsibility Parent/Child setting: Parent card par sirf
+   mandatory collective fields (Child/member detail andar ya neeche
+   nahi); Parent khulne par Responsibility header + sirf Child
+   summary cards; Child khulne par Child header + us ki complete
+   details. Bottom navigation scroll ke aakhir mein detail ko
+   permanently nahi dhakti. */
+.wrap{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.resp-parent-card{cursor:pointer;overflow:hidden}
+.resp-parent-open{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.resp-parent-collective{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.resp-collective-cell{min-width:0;padding:11px 9px;border:1px solid rgba(240,212,138,.55);border-radius:14px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.resp-collective-label{display:block;color:#dbe6f7;font-size:10.5px;font-weight:850;line-height:1.3;overflow-wrap:anywhere}
+.resp-collective-value{display:block;color:#fff;font-size:clamp(15px,4.5vw,19px);font-weight:950;line-height:1.25;margin-top:4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.resp-collective-value.gold{color:var(--gold2)}
+.resp-collective-note{display:block;color:#c8d5ea;font-size:10px;font-weight:700;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
+.resp-child-card{cursor:pointer}
+.resp-child-card:focus-visible,.resp-parent-open:focus-visible{outline:3px solid rgba(240,212,138,.9);outline-offset:3px}
+.resp-plan-open-btn{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.resp-plan-open-btn .resp-plan-title-wrap{flex:1;min-width:0}
+.resp-plan-chevron{flex:none;color:var(--gold2);font-size:28px;font-weight:950;line-height:1}
+.resp-parent-headamt .resp-parent-collective{margin-top:0}
+.resp-child-head .headicon svg{width:24px;height:24px;display:block}
+.resp-child-editrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.resp-child-editrow>span{color:#e9d9ae;font-size:10.5px;font-weight:950;letter-spacing:.08em;text-transform:uppercase}
+.resp-child-headamt .resp-plan-summary{margin-top:13px}
+.resp-detail-body{border:1px solid var(--line);border-radius:24px;box-shadow:0 16px 34px rgba(8,26,56,.12);margin-bottom:14px}
+/* Members profile Responsibilities: member card ka approved design
+   waisa hi hai, sirf card ke neeche show/hide strip aur details
+   panel add hai. Teeno totals alag alag blocks mein hain — mukhtalif
+   period ki amounts ek grand total mein mix nahi hotin. */
+.memcardclick{cursor:pointer}
+.memresp-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;text-align:left;border:1px solid #ecd9a4;background:linear-gradient(90deg,#fdf3d8,#fbeecb);color:var(--navy);border-radius:16px;padding:13px 14px;margin:-2px 0 12px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 8px 20px rgba(8,26,56,.08)}
+.memresp-toggle-meta{font-size:11.5px;font-weight:850;color:#7a5c10;white-space:nowrap}
+.memresp{background:#fff;border:1px solid #ecd9a4;border-radius:20px;padding:14px;margin:-4px 0 12px;box-shadow:0 10px 24px rgba(8,26,56,.1)}
+.memresp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.memresp-head h3{margin:0;color:var(--navy);font-size:16px}
+.memresp-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.memresp-total{min-width:0;border:1px solid rgba(201,162,75,.55);background:linear-gradient(140deg,#0d2a57,#06152e);border-radius:14px;padding:10px 9px;color:#fff}
+.memresp-total .l{display:block;font-size:10px;font-weight:850;color:#e9d9ae;line-height:1.3;overflow-wrap:anywhere}
+.memresp-total .v{display:block;font-size:clamp(13px,4vw,16px);font-weight:950;margin-top:4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.memresp-total .v.gold{color:#f0d48a}
+.memresp-total .s{display:block;font-size:9.5px;font-weight:700;color:#c8d5ea;margin-top:2px;line-height:1.3}
+.memresp-sec{margin-top:14px}
+.memresp-sec>h4{margin:0 0 8px;color:var(--navy);font-size:13.5px}
+.memresp-entry{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fbfcfe;border-radius:16px;padding:12px;margin-bottom:9px;font:inherit;cursor:pointer;color:var(--navy)}
+.memresp-entry:active{background:#f3f6fc}
+.memresp-entry-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.memresp-entry-top b{font-size:15px;overflow-wrap:anywhere}
+.memresp-chev{margin-left:auto;font-size:22px;font-weight:950;color:#b98a1e;flex:none}
+.memresp .badge.done{background:#eef2f8;color:#52617c}
+.memresp-dates{display:block;margin-top:8px;background:linear-gradient(140deg,#0d2a57,#06152e);color:#fff;border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:850;line-height:1.45}
+.memresp-dates .gold{color:#f0d48a}
+.memresp-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #e6ebf4;font-size:12.5px}
+.memresp-line:last-of-type{border-bottom:0}
+.memresp-line span{color:var(--mute);font-weight:700;overflow-wrap:anywhere}
+.memresp-line b{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.memresp-line b.gold{color:#8a6508}
+.memresp-open{display:block;margin-top:7px;font-size:11px;font-weight:900;color:#8a6508}
+.memresp-empty{border:1px dashed #d8e0ee;border-radius:14px;padding:13px;text-align:center;color:var(--mute);font-size:12.5px;font-weight:750;background:#f7f9fd}
+.memresp-histhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.memresp-histhead h4{margin:0;color:var(--navy);font-size:13.5px}
+.memresp-histhead .histtoggle{margin-left:auto}
+@media (max-width:370px){
+ .memresp{padding:12px 10px}
+ .memresp-totals{gap:6px}
+ .memresp-total{padding:9px 7px}
+ .memresp-line{font-size:12px}
+}
+@media (max-width:370px){
+ .resp-parent-collective{gap:6px}
+ .resp-collective-cell{padding:9px 7px;border-radius:12px}
+ .resp-collective-label{font-size:9.8px}
+ .resp-collective-value{font-size:14px}
+}
+@media print{.resp-plan-actions,.resp-plan-edit-btn{display:none!important}}
+/* Member detail screen (approved image): member card header mein,
+   neeche Monthly Fixed / Responsibilities / Extra Cards cards,
+   Paid Till Now + Paid This Month blocks, gold Total History
+   button aur combine invoice history. Kisi block par click ho to
+   wohi block header mein chala jata hai aur neeche sirf usi ki
+   history aati hai. Create button yahan bilkul nahi — sirf details. */
+header.topbar.memhead{flex-direction:column;align-items:stretch;gap:0;padding:14px 14px 20px}
+.memhead-row{position:relative;z-index:2;display:flex;align-items:center;gap:11px}
+.memhead-back{flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(240,212,138,.7);background:rgba(255,255,255,.06);color:#fff;font-size:27px;line-height:1;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 3px 4px 0}
+.memhead .avatar{width:74px;height:74px;border:3px solid var(--gold2);font-size:30px;box-shadow:0 0 0 4px rgba(201,162,75,.25),0 10px 22px rgba(0,0,0,.35)}
+.memhead-name{flex:1;min-width:0}
+.memhead-name h1{margin:0;font-size:clamp(21px,6vw,27px);line-height:1.12;font-weight:950;color:#fff;overflow-wrap:anywhere}
+.memhead-age{display:inline-flex;align-items:center;gap:5px;margin-top:6px;border:1px solid rgba(240,212,138,.65);border-radius:99px;padding:3px 12px;color:#f0d48a;font-size:12.5px;font-weight:850;background:rgba(255,255,255,.05)}
+.memhead-sub{color:#c7d2e6;font-size:12px;font-weight:750;margin-top:4px;overflow-wrap:anywhere}
+.memhead.sec .memhead-name h1{font-size:clamp(17px,4.9vw,21px)}
+.memhead.sec .memhead-ic{width:52px;height:52px}
+.memhead-ic{flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:radial-gradient(circle at 35% 30%,#f7e3a1,#d9ae4e 72%);border:2px solid var(--gold2);box-shadow:0 10px 22px rgba(0,0,0,.32)}
+.memhead-blocks{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:16px}
+.memhead-block{min-width:0;border:1px solid rgba(240,212,138,.55);border-radius:16px;background:rgba(255,255,255,.05);padding:11px 10px;color:#fff;text-align:left;font:inherit}
+button.memhead-block{cursor:pointer}
+.memhead-block .l{display:block;font-size:11.5px;font-weight:850;color:#e9d9ae;line-height:1.3;overflow-wrap:anywhere}
+.memhead-block .v{display:block;margin-top:4px;font-size:clamp(14px,4.4vw,18px);font-weight:950;color:#f0d48a;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.memhead-block .s{display:block;margin-top:2px;font-size:10px;font-weight:750;color:#c8d5ea;line-height:1.3}
+.memhead-year{width:100%;margin-top:5px;min-height:36px;padding:5px 26px 5px 11px;border-radius:99px;border:1.5px solid var(--gold2);background:rgba(3,13,32,.55);color:#fff;font:inherit;font-weight:900;font-size:14px}
+.memcat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:11px}
+.memcat{min-width:0;border:1px solid rgba(201,162,75,.65);border-radius:20px;padding:15px 9px 12px;color:#fff;text-align:center;font:inherit;cursor:pointer;background:radial-gradient(180px 120px at 110% -20%,rgba(201,162,75,.5),transparent 62%),linear-gradient(150deg,#0d2a57,#06152e);box-shadow:0 14px 28px rgba(8,26,56,.3)}
+.memcat:active{transform:scale(.985)}
+.memcat-ic{display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 auto 9px;border-radius:50%;font-size:22px;background:radial-gradient(circle at 35% 30%,#f7e3a1,#d9ae4e 72%);box-shadow:0 8px 18px rgba(201,162,75,.45)}
+.memcat-name{display:block;font-size:clamp(10px,2.9vw,12.5px);font-weight:950;line-height:1.25;overflow-wrap:anywhere;min-height:2.5em}
+.memcat-big{display:block;margin-top:5px;font-size:clamp(14px,4.6vw,19px);font-weight:950;color:#f0d48a;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.memcat-per{display:block;font-size:10.5px;font-weight:750;color:#c8d5ea;margin-top:2px}
+.memcat-rows{display:block;margin-top:11px;padding-top:9px;border-top:1px dashed rgba(240,212,138,.45);text-align:left}
+.memcat-row{display:block;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.14)}
+.memcat-row:last-child{border-bottom:0}
+.memcat-row .l{display:block;font-size:9.8px;font-weight:800;color:#c8d5ea;line-height:1.25}
+.memcat-row .v{display:block;font-size:clamp(11.5px,3.6vw,13.5px);font-weight:950;color:#fff;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.memcat-row .v.gold{color:#f0d48a}
+.mempaid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.mempaid{min-width:0;border:1px solid rgba(201,162,75,.65);border-radius:20px;padding:15px 10px 13px;color:#fff;text-align:center;font:inherit;cursor:pointer;background:radial-gradient(200px 120px at 110% -20%,rgba(201,162,75,.5),transparent 62%),linear-gradient(150deg,#0d2a57,#06152e);box-shadow:0 14px 28px rgba(8,26,56,.3)}
+.mempaid:active{transform:scale(.985)}
+.mempaid-name{display:block;font-size:clamp(12.5px,4vw,15px);font-weight:950;line-height:1.3;overflow-wrap:anywhere}
+.mempaid-big{display:block;margin-top:5px;font-size:clamp(17px,5.4vw,22px);font-weight:950;color:#f0d48a;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.mempaid-year{width:auto;max-width:100%;margin-top:9px;min-height:36px;padding:5px 28px 5px 14px;border-radius:99px;border:1.5px solid var(--gold2);background:rgba(3,13,32,.55);color:#fff;font:inherit;font-weight:900;font-size:14px}
+.memtotalbtn{display:flex;align-items:center;gap:12px;width:100%;border:1px solid #d9ae4e;border-radius:18px;padding:13px 15px;margin-bottom:11px;background:linear-gradient(135deg,#f7e3a1,#e9c45e 55%,#d9ae4e);color:#081a38;font:inherit;font-size:16.5px;font-weight:950;cursor:pointer;box-shadow:0 12px 24px rgba(201,162,75,.45);text-align:left}
+.memtotalbtn .ic{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;background:linear-gradient(140deg,#0d2a57,#06152e);color:#f0d48a}
+.memtotalbtn .chev{margin-left:auto;font-size:24px;font-weight:950}
+.memhist{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 13px;margin-bottom:12px;box-shadow:0 10px 24px rgba(8,26,56,.08)}
+.memhist-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.memhist-head h3{margin:0;font-size:16.5px;color:var(--navy)}
+.memhist-head .badge{margin-left:auto}
+.memhist-cols{display:grid;grid-template-columns:86px minmax(0,1fr) auto 18px;gap:8px;background:linear-gradient(90deg,#fdf3d8,#fbeecb);border-radius:11px;padding:8px 10px;font-size:11px;font-weight:950;color:var(--navy)}
+.memhist-cols .amtc{text-align:right}
+.meminv{border-bottom:1px solid var(--line)}
+.meminv:last-child{border-bottom:0}
+.meminv-row{display:grid;grid-template-columns:86px minmax(0,1fr) auto 18px;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:11px 10px;font:inherit;cursor:pointer;color:var(--navy)}
+.meminv-date{font-size:12px;font-weight:850;line-height:1.3}
+.meminv-date small{display:block;color:var(--mute);font-size:10.5px;font-weight:750}
+.meminv-head{display:flex;align-items:center;gap:8px;min-width:0}
+.meminv-ic{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;background:#fdf3d8;border:1px solid #ecd9a4}
+.meminv-label{min-width:0;font-size:13px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+.meminv-label small{display:block;color:var(--mute);font-size:10.5px;font-weight:750}
+.meminv-amt{font-size:13.5px;font-weight:950;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meminv-chev{font-size:19px;font-weight:950;color:#b98a1e;text-align:center}
+.meminv-detail{background:#f7f9fd;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:0 2px 11px}
+.meminv-detail .memresp-line{font-size:12.5px}
+.memsourcebtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:10px;border:1px solid #d9ae4e;border-radius:13px;padding:11px;background:linear-gradient(135deg,#f7e3a1,#d9ae4e);color:#2a1e00;font:inherit;font-weight:950;font-size:13.5px;cursor:pointer}
+.memhist-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px dashed #e6ebf4;font-size:12.5px;font-weight:900;color:var(--navy)}
+.memreturnbtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:45;border:1.5px solid var(--gold2);border-radius:99px;padding:11px 20px;background:linear-gradient(140deg,#0d2a57,#06152e);color:#f0d48a;font:inherit;font-weight:950;font-size:13.5px;cursor:pointer;box-shadow:0 14px 30px rgba(8,26,56,.4);white-space:nowrap}
+@media (max-width:370px){
+ .memcat3{gap:7px}.memcat{padding:13px 6px 10px}
+ .memhist-cols,.meminv-row{grid-template-columns:76px minmax(0,1fr) auto 15px;gap:6px;padding-left:6px;padding-right:6px}
+ .memhead .avatar{width:64px;height:64px}
+}
+@media print{.memreturnbtn,.memtotalbtn{display:none!important}}
 </style></head><body>
 <div id="toastBox" role="status"></div>
 <div id="confirmBox"><div class="cbsheet"><h3>⚠️ Pakka karein</h3><p id="confirmMsg"></p>
@@ -954,7 +1277,7 @@ const save=()=>{if(typeof role!=="undefined"&&role==="user")return false;
 let view="admin",role="admin",mod="dashboard",loginUser=null,selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,extraTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null,monTrMode="head",monTrTo="bank",headTrTo="cash",headTrLiab=null,headTrAmtVal="",headTrSource=null,parentTransferOpen=false;
 let selExtraCard=null,extraStrip=null,extraFormOpen=false,extraIncEntries=[],extraIncMethod="cash",extraIncSource="members",extraIncMember=null,extraIncAsset=null,extraIncAmtVal="",extraIncDateVal="";
 let selExtraCat=null,headExtraCat=null,pendingExtraCat=null;
-let estSubTab="income",incEstDraft=null; /* Head > Extra: Estimate ke do hisse */
+let estSubTab="expenses",incEstDraft=null; /* Head > Extra: Estimate ke do hisse — pehle Expenses Estimate, phir Income Estimate */
 const userById=id=>S.users.find(u=>u.id===id);
 const monthObj=id=>S.months.find(m=>m.id===id);
 const paysOf=(mid,uid2)=>S.payments.filter(p=>p.month===mid&&(!uid2||p.userId===uid2));
@@ -994,7 +1317,7 @@ function ensureFields(){if(!Array.isArray(S.monthlyClosings))S.monthlyClosings=[
  if(!S.headScopeV2){const hm={manage:"monthly",monthly:"yearly",yearly:"allfinance",extra:"extra"};
   S.heads.forEach(h=>{h.scope=hm[h.scope]||"yearly";(h.transfers||[]).forEach(t=>{if(hm[t.source])t.source=hm[t.source]})});S.headScopeV2=true}
  S.heads.forEach(h=>{if(!["monthly","yearly","allfinance","extra"].includes(h.scope)){const src=(h.transfers||[]).map(t=>t.source);h.scope=src.includes("extra")?"extra":src.includes("allfinance")?"allfinance":src.includes("monthly")&&!src.includes("yearly")?"monthly":"yearly"}if(!h.icon)h.icon="🏷️";if(!h.date)h.date=today();if(!Array.isArray(h.subheads))h.subheads=[];if(!Array.isArray(h.estimates))h.estimates=[];if(!Array.isArray(h.incomeEstimates))h.incomeEstimates=[];if(!Array.isArray(h.headExpenses))h.headExpenses=[];if(!Array.isArray(h.transfers))h.transfers=[];if(h.scope==="extra"&&h.extraCat!=="responsibility")h.extraCat="extraexpenses"});
- if(!Array.isArray(S.months))S.months=[];if(!Array.isArray(S.extraIncomes))S.extraIncomes=[];
+ if(!Array.isArray(S.months))S.months=[];if(!Array.isArray(S.extraIncomes))S.extraIncomes=[];if(!Array.isArray(S.responsibilityPlans))S.responsibilityPlans=[];
  /* Extra module naya hai: purane members ki saved access list mein
     "extra" nahi hota, is liye Modules menu mein Extra chhup jata tha.
     Ek dafa har member ki access mein Extra add kar do taake Extra
@@ -1282,7 +1605,7 @@ function zeroData(keepPw,keepProfile){const cm=curMonth();
   .map(x=>({id:uid(),name:x[0],unit:x[1],price:0,catId:cat(x[2]),icon:x[3]}));
  return{users:[],months:[{id:cm,closed:false}],payments:[],categories:cats,products,
   units:["Kg","Litre","Piece","Dozen","Day","Bag","Trip"].map(n=>({id:uid(),name:n})),
-  purchases:[],heads:[],expenses:[],transfers:[],monthlyClosings:[],yearlyClosings:[],
+  purchases:[],responsibilityPlans:[],heads:[],expenses:[],transfers:[],monthlyClosings:[],yearlyClosings:[],
   assets:[],liabilities:[],mgmtYears:[],notifications:[],adminProfile:keepProfile||{name:"Admin",photo:""},openingOffset:{cash:0,bank:0,saving:0},
   ...(keepPw?{closePw:keepPw}:{}),demo:false,zeroAccounts:true,headScopeV2:true}}
 function clearAllData(){if(!askPakka("All accounts zero kar dein? Saara data delete ho jayega."))return;
@@ -1347,8 +1670,8 @@ function goMod(m){const need=m==="purchasing"||m==="income"?"manage":m;
  if(role==="user"&&!currentAccess().includes(need)&&!(m==="inventory"&&currentAccess().includes("manage"))){showMsg("Is module ki access Admin ne nahi di.");return}
  if(m==="purchasing"){manageTab="purchasing";m="manage"}else if(m==="income"){manageTab="income";m="manage"}
  else if(m==="manage"){manageTab="income";monOpen=null;monStrip=null;monFormOpen=false}
- if(m==="expenses"){headScope=null;selHead=null;headExtraCat=null}
- if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;if(m==="extra"){extraTrOpen=false;selExtraCard=null;selExtraCat=null;extraStrip=null;extraFormOpen=false}mod=m;toggleDrawer(false);navTop=true;render()}
+ if(m==="expenses"){headScope=null;selHead=null;headExtraCat=null;respSelectedId=null}
+ if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;if(m==="extra"){extraTrOpen=false;selExtraCard=null;selExtraCat=null;extraStrip=null;extraFormOpen=false;respSelectedId=null}memDetail=null;memReturn=null;mod=m;toggleDrawer(false);navTop=true;render()}
 function toggleDrawer(open){const d=document.getElementById("drawerWrap");if(d)d.classList.toggle("open",!!open)}
 function drawerHTML(){return `<div class="drawerwrap" id="drawerWrap" onclick="if(event.target===this)toggleDrawer(false)"><aside class="drawer">
 <div class="row between"><h3>Household Finance</h3><button class="btn alt sm" onclick="toggleDrawer(false)">✕</button></div>
@@ -1369,7 +1692,7 @@ else if(!zeroMigration){save()}
 function logout(){role="admin";view="admin";mod="dashboard";loginUser=null;closeModal();render()}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
  const denyText=/add|create|edit|delete|submit|save|transfer|print|share|export|import|close month|december close|purchase|zero karein|password change|band|🗑|✏️|⊕|\+|✓ submit/i;
- const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|openExtraCard\(|backToExtraCards\(|openExtraCat\(|backToExtraCats\(|openHeadExtraCat\(|backToHeadExtraCats\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|liabScopeTab=|finYear=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|headTabSet|headPanelToggle|estSubSet|parentTransferOpen|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|togglePayHist|toggleHistShow|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
+ const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|openExtraCard\(|backToExtraCards\(|openExtraCat\(|backToExtraCats\(|openHeadExtraCat\(|backToHeadExtraCats\(|openRespPlan\(|backToRespPlans\(|memRespToggle\(|memOpenRespPlan\(|memOpenExtraCard\(|memOpenMonthly\(|memOpenExtraIncome\(|memOpenDetail\(|memCloseDetail\(|memGoSection\(|memBackCombine\(|memInvToggle\(|memSource\(|memBackFromSource\(|memHistScroll\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|liabScopeTab=|finYear=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|headTabSet|headPanelToggle|estSubSet|parentTransferOpen|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|togglePayHist|toggleHistShow|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
  root.querySelectorAll("button,input,select,textarea,a,label").forEach(el=>{
   const oc=el.getAttribute("onclick")||"",txt=(el.textContent||"").trim();
   if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){
@@ -1377,7 +1700,7 @@ function applyViewOnly(root){if(role!=="user")return;root=root||document;
    if(!search){el.disabled=true;el.readOnly=true}return}
   if(el.tagName==="SELECT"){
    const ch=el.getAttribute("onchange")||"";
-   if(!/(selMonth|memYear|dashYear|repYear|repMonth|memMi|dashMi)/.test(ch))el.disabled=true;return}
+   if(!/(selMonth|memYear|dashYear|repYear|repMonth|memMi|dashMi|memSetYear)/.test(ch))el.disabled=true;return}
   if(el.tagName==="LABEL"&&el.querySelector("input[type=file]")){el.style.display="none";return}
   if(allowClick.test(oc)&&!/add expense|create|edit|delete/i.test(txt))return;
   if(denyText.test(txt)||oc){el.style.display="none";el.disabled=true}});
@@ -1456,7 +1779,7 @@ function addPayment(){if(!selMonth)return showMsg("Pehle month create/select kar
  const amt=+$("#payAmt").value,date=$("#payDate").value||today();
  if(!(amt>0))return showMsg("Payment amount likhein.");
  if(date.slice(0,7)!==selMonth)return showMsg("Payment date isi month ("+mName(selMonth)+") ki select karein, taake hisaab month se bahar na jaye.");
- S.payments.push({id:uid(),month:selMonth,userId:selMember,amount:amt,date,method:"cash"});save();render()}
+ S.payments.push({id:uid(),month:selMonth,userId:selMember,amount:amt,date,method:"cash",ts:Date.now()});save();render()}
 function editPayment(id){const p=S.payments.find(x=>x.id===id);
  modal(`<h3>Edit Payment</h3><div class="field"><label>Amount (Rs)</label><input id="eAmt" type="number" value="${p.amount}"></div>
  <div class="field"><label>Date</label><input id="eDate" type="date" value="${p.date}"></div>
@@ -1621,6 +1944,399 @@ function memberReceiptsHTML(u,mid){
    `openMemRcpt=openMemRcpt==='${key}'?null:'${key}';render()`)
    +(open?phTableHTML(rows,x.total):"")}).join("")}
 
+/* Members profile Responsibilities setting: member card par click
+   karne se card ke neeche us member ki tamam responsibilities khul
+   jati hain, dobara click ya Show/Hide strip se band ho jati hain.
+   Details koi alag manual entry nahi — har render par maujooda data
+   se auto banti hain, is liye member rename, plan/card/estimate
+   change ya delete ho to profile details khud update ho jati hain:
+   1. Monthly Fixed Payment (per month fixed, is month contribution,
+      Remaining) — click par Monthly module mein usi month ki Income
+      jagah par member select hua khulta hai.
+   2. Head > Extra > Responsibility ke woh plans/baariyan jin mein
+      ye member select hai — click par Head > Extra > Responsibility
+      mein wohi Child plan header mein khulta hai.
+   3. Head > Extra > Extra Expenses ke woh Child cards jin ke Income
+      Estimate mein ye member select hai — click par Head > Extra >
+      Extra Expenses mein wohi card header mein, Estimate ke andar
+      Income Estimate khula hua aata hai. Extra module aur Head >
+      Extra ek hi linked card hai (S.heads scope "extra"), is liye
+      profile mein har card sirf ek dafa show hota hai, duplicate
+      counting nahi hoti. Teeno totals alag alag show hote hain,
+      mukhtalif period ki amounts ek grand total mein mix nahi hotin. */
+let memRespOpenId=null;
+function memRespToggle(id){memRespOpenId=memRespOpenId===id?null:id;render()}
+function memberRespData(u){ensureFields();
+ const resp=[];
+ respPlans().forEach(plan=>{(plan.slots||[]).forEach((s,i)=>{
+  if(s&&s.memberId===u.id)resp.push({plan:plan,slot:s,baari:i+1,
+   price:respItemsPrice(plan.consumptions,s.days),
+   priceState:respPriceState(plan.consumptions)})})});
+ const extra=[];
+ extraCardsOf("extraexpenses").forEach(h=>{incEstSyncSaved(h);
+  const mine=(h.incomeEstimates||[]).filter(x=>x&&x.userId===u.id);
+  if(mine.length)extra.push({card:h,
+   share:mine.reduce((a,x)=>a+(+x.amount||0),0),
+   totalPrice:incEstTotalPrice(h)})});
+ const respAllNone=resp.length>0&&resp.every(e=>e.priceState.none);
+ return{resp:resp,extra:extra,
+  respTotal:resp.reduce((a,e)=>a+e.price,0),
+  respPriceNone:respAllNone,
+  respPricePartial:!respAllNone&&resp.some(e=>e.priceState.partial||e.priceState.none),
+  extraTotal:extra.reduce((a,e)=>a+e.share,0)}}
+function memOpenRespPlan(planId){
+ if(!respPlanById(planId))return showMsg("Ye Responsibility plan ab maujood nahi hai.");
+ mod="expenses";headScope="extra";headExtraCat="responsibility";selHead=null;
+ respFormOpen=false;respSelectedId=planId;toggleDrawer(false);navTop=true;render()}
+function memOpenExtraCard(cardId){const h=headById(cardId);
+ if(!h||h.scope!=="extra"||extraCatOf(h)!=="extraexpenses")
+  return showMsg("Ye Extra Expenses card ab maujood nahi hai.");
+ openHead(cardId);
+ if(mod!=="expenses"||selHead!==cardId)return;
+ headTab="estimate";headPanelOpen=true;estSubTab="income";render()}
+function memOpenMonthly(userId,monthId){ensureFields();const u=userById(userId);if(!u)return;
+ if(monthId&&/^\d{4}-\d{2}$/.test(monthId)){memYear=+monthId.slice(0,4);memMi=Math.min(11,Math.max(0,+monthId.slice(5,7)-1))}
+ const want=monthId||(memYear+"-"+String(memMi+1).padStart(2,"0"));
+ const mid=monthObj(want)?want:(monthObj(curMonth())?curMonth()
+  :((S.months.slice().sort((a,b)=>a.id<b.id?1:-1)[0]||{}).id||null));
+ mod="manage";manageTab="income";selMember=userId;incSource="members";toggleDrawer(false);
+ if(mid){selMonth=mid;purMonth=mid;monOpen=mid;monStrip="income";monFormOpen=!isClosedMonth(mid)}
+ else{monOpen=null;monStrip=null;monFormOpen=false}
+ navTop=true;render()}
+/* Member Payment History: jahan kahin bhi is member ko select karke
+   asal payment ki jaye woh yahan auto aa jati hai — Monthly Income
+   ki member payment (S.payments) aur Extra module/card Income ki
+   member payment (S.extraIncomes, yehi card Head > Extra mein bhi
+   linked hai is liye entry sirf ek dafa aati hai, duplicate nahi).
+   Estimate/Expected Price sirf estimate hai — woh paid history mein
+   kabhi nahi aata. History har render par asal records se banti
+   hai, is liye payment edit/delete ho to history khud update ho
+   jati hai. Nayi payments par asal date+time (ts) save hota hai;
+   purani entries mein time maujood na ho to sirf date show hoti
+   hai, jhoota time nahi banta. Newest payment sab se pehle. */
+function memberPaymentHistory(u){ensureFields();
+ const rows=[],seen=new Set();let seq=0;
+ const push=r=>{if(seen.has(r.key))return;seen.add(r.key);r.seq=seq++;rows.push(r)};
+ (S.payments||[]).filter(p=>p&&p.userId===u.id).forEach(p=>push({
+  key:"pay|"+p.id,kind:"monthly",month:p.month||"",date:p.date||"",
+  ts:+(p.ts||p.time)||0,amount:+p.amount||0,account:p.method||"cash",
+  icon:"📅",label:"Monthly Fixed",sub:mName(p.month),
+  where:"🎛️ Monthly — "+mName(p.month)}));
+ (S.extraIncomes||[]).filter(x=>x&&x.userId===u.id).forEach(x=>{
+  const h=headById(x.headId);
+  const cat=h?extraCatOf(h):"extraexpenses";
+  push({key:"extra|"+x.id,kind:cat==="responsibility"?"resp":"extra",
+   headId:x.headId||"",batchId:x.batchId||"",
+   date:x.date||"",ts:+(x.ts||x.time)||0,amount:+x.amount||0,account:x.method||"cash",
+   icon:cat==="responsibility"?"🤝":(h&&h.icon?h.icon:"💳"),
+   label:h?h.name:"Extra Card",
+   sub:cat==="responsibility"?"Responsibility":"Extra Cards",
+   where:h?"✨ Head > Extra > "+extraCatLabel(cat)+" — "+h.name:"✨ Extra Card"})});
+ rows.sort((a,b)=>(a.date<b.date?1:a.date>b.date?-1:0)||(b.ts-a.ts)||(b.seq-a.seq));
+ return rows}
+function memOpenExtraIncome(cardId,batchId){const h=headById(cardId);
+ if(!h||h.scope!=="extra")return showMsg("Ye Extra card ab maujood nahi hai.");
+ openExtraCard(cardId);extraStrip="income";extraFormOpen=false;
+ histShow("extra|");if(batchId)payHistOpen["mgmt|"+batchId]=true;render()}
+function memberPayHistHTML(u){
+ const rows=memberPaymentHistory(u),key="memresp|"+u.id;
+ const total=rows.reduce((a,r)=>a+r.amount,0);
+ const body=histHidden[key]?"":rows.length?rows.map(r=>{
+  const click=r.kind==="monthly"
+   ?"memOpenMonthly('"+esc(u.id)+"','"+esc(r.month)+"')"
+   :"memOpenExtraIncome('"+esc(r.headId)+"','"+esc(r.batchId)+"')";
+  const when=fmtDateShort(r.date)+(r.ts?" • 🕐 "+fmtHistTime(r.ts):"");
+  return `<button type="button" class="memresp-entry" onclick="${click}">
+  <span class="memresp-entry-top"><b>${esc(r.where)}</b><span class="badge g">+ ${rs(r.amount)}</span><span class="memresp-chev">›</span></span>
+  <span class="memresp-line"><span>Date${r.ts?" / Time":""}</span><b>${when}</b></span>
+  <span class="memresp-line"><span>Account</span><b>${esc(METHOD[r.account]||cap(r.account))} Account</b></span>
+  <span class="memresp-open">${r.kind==="monthly"?"Monthly module mein kholein":"Extra card mein kholein"} ›</span></button>`}).join("")
+ :'<div class="memresp-empty">Abhi koi payment history nahi hai.</div>';
+ return `<div class="memresp-sec"><div class="memresp-histhead">
+ <h4>🧾 Payment History</h4><span class="badge y">Total Paid: ${rs(total)}</span>${histToggleBtn(key,true)}</div>
+ ${body}</div>`}
+/* Member detail screen (approved image): Members mein member card
+   open karne par member card header mein chala jata hai — avatar,
+   naam, naam ke neeche Age, phir sirf teen header blocks
+   Monthly Fixed | Paid | Remaining. Create button yahan bilkul
+   nahi hai, sirf details hain, kyunki payments alag modules/cards
+   se receive hoti hain. Neeche teen detailed cards (Monthly Fixed,
+   Responsibilities, Extra Cards — har card par Total Amount, Paid,
+   Remaining), phir Paid Till Now (year selector ke saath) aur
+   Paid This Month blocks, gold Total History button aur combine
+   Total History invoice style mein.
+   Jis block/card par click ho, wohi header mein chala jata hai aur
+   neeche sirf usi ki history/detail aati hai; Back karne par wapas
+   isi member ki combine screen aati hai. Invoice par click karne
+   se amount/detail khulta hai, source par click karne se exact
+   Monthly/Responsibility/Extra card khulta hai aur wahan se
+   "Member History" button se wapas isi jagah aa jate hain.
+   Hisaab har render par asal records se banta hai: Monthly Fixed
+   is month ka fixed/paid/remaining, Responsibilities total tamam
+   baari shares aur Paid sirf asal linked payments (estimate kabhi
+   paid nahi banta), Extra total Income Estimate shares aur Paid
+   asal Extra payments, Paid Till Now selected year ki aur Paid
+   This Month is month ki tamam asal member payments. Ek payment
+   sirf ek dafa gin ti hai — combine history mein duplicate nahi. */
+let memDetail=null,memReturn=null;
+function memOpenDetail(id){if(!userById(id))return;selUser=id;memTab="members";
+ memDetail={id:id,section:null,year:new Date().getFullYear(),openKey:null};
+ memReturn=null;navTop=true;render()}
+function memCloseDetail(){memDetail=null;navTop=true;render()}
+function memGoSection(sec){if(!memDetail)return;memDetail.section=sec;memDetail.openKey=null;navTop=true;render()}
+function memBackCombine(){if(!memDetail)return;memDetail.section=null;memDetail.openKey=null;navTop=true;render()}
+function memSetYear(y){if(!memDetail)return;memDetail.year=+y;memDetail.openKey=null;render()}
+function memInvToggle(key){if(!memDetail)return;memDetail.openKey=memDetail.openKey===key?null:key;render()}
+function memHistScroll(){const el=document.getElementById("memHistCard");
+ if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+function memSource(kind,a,b){
+ if(memDetail)memReturn={id:memDetail.id,section:memDetail.section,year:memDetail.year,openKey:memDetail.openKey};
+ if(kind==="monthly")memOpenMonthly(memDetail?memDetail.id:selUser,a);
+ else if(kind==="plan")memOpenRespPlan(a);
+ else if(kind==="extracard")memOpenExtraCard(a);
+ else memOpenExtraIncome(a,b);
+ if(mod==="users")memReturn=null}
+function memBackFromSource(){if(!memReturn)return;
+ memDetail={id:memReturn.id,section:memReturn.section,year:memReturn.year,openKey:memReturn.openKey};
+ memReturn=null;selUser=memDetail.id;memTab="members";mod="users";toggleDrawer(false);navTop=true;render()}
+const memFmtDate=d=>{if(!d)return"—";const p=String(d).split("-");
+ if(p.length<3)return String(d);return String(+p[2]).padStart(2,"0")+" "+(MN[+p[1]-1]||"").slice(0,3)+" "+p[0]};
+function memberFinance(u){ensureFields();
+ const data=memberRespData(u),rows=memberPaymentHistory(u);
+ const cm=curMonth(),fixed=+u.fixed||0;
+ const paidFixed=paysOf(cm,u.id).reduce((a,p)=>a+(+p.amount||0),0);
+ const sum=list=>list.reduce((a,r)=>a+r.amount,0);
+ const monthlyRows=rows.filter(r=>r.kind==="monthly");
+ const respRows=rows.filter(r=>r.kind==="resp");
+ const extraRows=rows.filter(r=>r.kind==="extra");
+ const respPaid=sum(respRows),extraPaid=sum(extraRows);
+ /* Responsibility ki asal linked payments baariyon par pehle aane
+    wali baari se lagti hain, taake har baari ka Paid/Remaining aur
+    kul Paid/Remaining ek hi hisaab rahe — estimate paid nahi. */
+ let allocLeft=respPaid;
+ const respEntries=data.resp.map(e=>{const paid=Math.min(e.price,Math.max(0,allocLeft));
+  allocLeft-=paid;return{plan:e.plan,slot:e.slot,baari:e.baari,price:e.price,
+   priceState:e.priceState,paid:paid,rem:Math.max(0,e.price-paid)}});
+ const extraCards=data.extra.map(e=>{const paid=sum(extraRows.filter(r=>r.headId===e.card.id));
+  return{card:e.card,share:e.share,totalPrice:e.totalPrice,paid:paid,rem:Math.max(0,e.share-paid)}});
+ const monthRows=rows.filter(r=>(r.date||"").slice(0,7)===cm);
+ const years=[...new Set([new Date().getFullYear(),
+  ...rows.map(r=>+(r.date||"").slice(0,4)).filter(y=>y>2000)])].sort((a,b)=>b-a);
+ return{data:data,rows:rows,cm:cm,fixed:fixed,paidFixed:paidFixed,
+  remFixed:Math.max(0,fixed-paidFixed),monthlyRows:monthlyRows,
+  respRows:respRows,extraRows:extraRows,respEntries:respEntries,
+  respTotal:data.respTotal,respPaid:respPaid,
+  respRem:Math.max(0,data.respTotal-respPaid),
+  extraCards:extraCards,extraTotal:data.extraTotal,extraPaid:extraPaid,
+  extraRem:Math.max(0,data.extraTotal-extraPaid),
+  monthRows:monthRows,paidThisMonth:sum(monthRows),years:years,sum:sum}}
+const memYearRows=(f,year)=>f.rows.filter(r=>(r.date||"").slice(0,4)===String(year));
+function memBellProfileHTML(){const pr=currentProfile(),un=unreadCount();
+ const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
+ :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
+ return `<button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}`}
+function memHeaderBlock(l,v,s,click){
+ const inner=`<span class="l">${l}</span><span class="v">${v}</span>${s?`<span class="s">${s}</span>`:""}`;
+ return click?`<button type="button" class="memhead-block" onclick="${click}">${inner}</button>`
+ :`<div class="memhead-block">${inner}</div>`}
+function memYearSelectHTML(f,cls){
+ const yrs=f.years.includes(memDetail.year)?f.years:[memDetail.year,...f.years];
+ return `<select class="${cls}" aria-label="Year select karein" onclick="event.stopPropagation()" onchange="memSetYear(this.value)">${yrs.map(y=>`<option value="${y}" ${y===memDetail.year?"selected":""}>${y}</option>`).join("")}</select>`}
+function memHeaderHTML(u,f){
+ const sec=memDetail.section;
+ if(!sec)return `<header class="topbar memhead"><div class="memhead-row">
+ <button class="memhead-back" aria-label="Back — Members" onclick="memCloseDetail()">&#8249;</button>
+ ${avatar(u,74)}
+ <div class="memhead-name"><h1>${esc(u.name)}</h1>
+ <span class="memhead-age">👤 Age ${esc(u.age||"—")}</span></div>
+ ${memBellProfileHTML()}</div>
+ <div class="memhead-blocks">
+ ${memHeaderBlock("Monthly Fixed",rs(f.fixed),"per month","memGoSection('monthly')")}
+ ${memHeaderBlock("Paid",rs(f.paidFixed),mName(f.cm),"memGoSection('monthly')")}
+ ${memHeaderBlock("Remaining",rs(f.remFixed),"","memGoSection('monthly')")}
+ </div></header>`;
+ const yearRows=memYearRows(f,memDetail.year);
+ const cfg={
+  monthly:{icon:"📅",title:"Monthly Fixed",blocks:
+   memHeaderBlock("Total Amount",rs(f.fixed),"per month")
+   +memHeaderBlock("Paid",rs(f.paidFixed),mName(f.cm))
+   +memHeaderBlock("Remaining",rs(f.remFixed),"")},
+  resp:{icon:"🤝",title:"Responsibilities",blocks:
+   memHeaderBlock("Total Amount",f.data.respPriceNone?"Price set nahi":respFmtRs(f.respTotal),"")
+   +memHeaderBlock("Paid",respFmtRs(f.respPaid),"asal linked payments")
+   +memHeaderBlock("Remaining",respFmtRs(f.respRem),"")},
+  extra:{icon:"💳",title:"Extra Cards",blocks:
+   memHeaderBlock("Total Amount",rs(f.extraTotal),"")
+   +memHeaderBlock("Paid",rs(f.extraPaid),"")
+   +memHeaderBlock("Remaining",rs(f.extraRem),"")},
+  paidnow:{icon:"👛",title:"Paid Till Now",blocks:
+   memHeaderBlock("Paid Till Now",rs(f.sum(yearRows)),"")
+   +`<div class="memhead-block"><span class="l">Year</span>${memYearSelectHTML(f,"memhead-year")}</div>`
+   +memHeaderBlock("Entries",String(yearRows.length),"")},
+  paidmonth:{icon:"📅",title:"Paid This Month",blocks:
+   memHeaderBlock("Paid This Month",rs(f.paidThisMonth),"")
+   +memHeaderBlock("Month",mName(f.cm),"")
+   +memHeaderBlock("Entries",String(f.monthRows.length),"")}}[sec];
+ return `<header class="topbar memhead sec"><div class="memhead-row">
+ <button class="memhead-back" aria-label="Back — ${esc(u.name)}" onclick="memBackCombine()">&#8249;</button>
+ <div class="memhead-ic" aria-hidden="true">${cfg.icon}</div>
+ <div class="memhead-name"><h1>${cfg.title}</h1>
+ <div class="memhead-sub">${esc(u.name)} • Age ${esc(u.age||"—")}</div></div>
+ ${memBellProfileHTML()}</div>
+ <div class="memhead-blocks">${cfg.blocks}</div></header>`}
+function memHistRowsHTML(rows,emptyText){
+ if(!rows.length)return `<div class="empty">${emptyText}</div>`;
+ return rows.map(r=>{const open=memDetail&&memDetail.openKey===r.key;
+  const src=r.kind==="monthly"
+   ?`memSource('monthly','${esc(r.month)}')`
+   :`memSource('extrainc','${esc(r.headId)}','${esc(r.batchId)}')`;
+  const srcLabel=r.kind==="monthly"?"Monthly Card Kholein"
+   :r.kind==="resp"?"Responsibility Card Kholein":"Extra Card Kholein";
+  return `<div class="meminv"><button type="button" class="meminv-row" aria-expanded="${!!open}" onclick="memInvToggle('${esc(r.key)}')">
+  <span class="meminv-date">${memFmtDate(r.date)}${r.ts?`<small>🕐 ${fmtHistTime(r.ts)}</small>`:""}</span>
+  <span class="meminv-head"><span class="meminv-ic">${esc(r.icon||"🧾")}</span><span class="meminv-label">${esc(r.label)}<small>${esc(r.sub)}</small></span></span>
+  <span class="meminv-amt">${rs(r.amount)}</span>
+  <span class="meminv-chev">${open?"⌄":"›"}</span></button>
+  ${open?`<div class="meminv-detail">
+  <span class="memresp-line"><span>Amount</span><b class="gold">${rs(r.amount)}</b></span>
+  <span class="memresp-line"><span>Date${r.ts?" / Time":""}</span><b>${memFmtDate(r.date)}${r.ts?" • "+fmtHistTime(r.ts):""}</b></span>
+  <span class="memresp-line"><span>Head / Card</span><b>${esc(r.label)} — ${esc(r.sub)}</b></span>
+  <span class="memresp-line"><span>Account</span><b>${esc(METHOD[r.account]||r.account)} Account</b></span>
+  <button type="button" class="memsourcebtn" onclick="${src}">${srcLabel} ›</button>
+  </div>`:""}</div>`}).join("")}
+function memHistCardHTML(title,rows,emptyText,id){
+ const total=rows.reduce((a,r)=>a+r.amount,0);
+ return `<div class="memhist"${id?` id="${id}"`:""}>
+ <div class="memhist-head"><span class="meminv-ic">🧾</span><h3>${title}</h3>
+ <span class="badge y">${rows.length} ${rows.length===1?"Entry":"Entries"}</span></div>
+ <div class="memhist-cols"><span>Date</span><span>Head / Card</span><span class="amtc">Amount</span><span></span></div>
+ ${memHistRowsHTML(rows,emptyText)}
+ ${rows.length?`<div class="memhist-foot"><span>Total Paid</span><span>${rs(total)}</span></div>`:""}
+ </div>`}
+function memCatCardHTML(sec,icon,name,big,per,total,paid,rem){
+ const row=(l,v,gold)=>`<span class="memcat-row"><span class="l">${l}</span><span class="v${gold?" gold":""}">${v}</span></span>`;
+ return `<button type="button" class="memcat" onclick="memGoSection('${sec}')">
+ <span class="memcat-ic">${icon}</span>
+ <span class="memcat-name">${name}</span>
+ <span class="memcat-big">${big}</span>
+ ${per?`<span class="memcat-per">${per}</span>`:""}
+ <span class="memcat-rows">${row("Total Amount",total,true)}${row("Paid",paid)}${row("Remaining",rem,true)}</span>
+ </button>`}
+function memCombineHTML(u,f){
+ const yearRows=memYearRows(f,memDetail.year);
+ const respBig=f.data.respPriceNone?"Price set nahi":respFmtRs(f.respTotal);
+ return `<div class="memcat3">
+ ${memCatCardHTML("monthly","📅","Monthly Fixed",rs(f.fixed),"per month",rs(f.fixed),rs(f.paidFixed),rs(f.remFixed))}
+ ${memCatCardHTML("resp","🤝","Responsibilities",respBig,"",respBig,respFmtRs(f.respPaid),respFmtRs(f.respRem))}
+ ${memCatCardHTML("extra","💳","Extra Cards",rs(f.extraTotal),"",rs(f.extraTotal),rs(f.extraPaid),rs(f.extraRem))}
+ </div>
+ <div class="mempaid2">
+ <div class="mempaid" role="button" tabindex="0" aria-label="Paid Till Now history" onclick="memGoSection('paidnow')">
+ <span class="memcat-ic">👛</span>
+ <span class="mempaid-name">Paid Till Now</span>
+ <span class="mempaid-big">${rs(f.sum(yearRows))}</span>
+ ${memYearSelectHTML(f,"mempaid-year")}</div>
+ <button type="button" class="mempaid" onclick="memGoSection('paidmonth')">
+ <span class="memcat-ic">📅</span>
+ <span class="mempaid-name">Paid This Month</span>
+ <span class="mempaid-big">${rs(f.paidThisMonth)}</span>
+ <span class="memcat-per">${mName(f.cm)}</span></button>
+ </div>
+ <button type="button" class="memtotalbtn" onclick="memHistScroll()">
+ <span class="ic">🧾</span>Total History<span class="chev">›</span></button>
+ ${memHistCardHTML("Total History",f.rows,"Abhi koi payment history nahi hai.","memHistCard")}`}
+function memRespSectionHTML(u,f){
+ const entries=f.respEntries.length?f.respEntries.map(e=>{
+  const st=respSlotStatus(e.slot.start,e.slot.end);
+  const cons=e.plan.consumptions.map(it=>{
+   const qty=it.qty*e.slot.days,price=respItemPrice(it);
+   return `<span class="memresp-line"><span>🌾 ${esc(it.name)} — ${respFmtQty(it.qty)} ${esc(it.unit)} rozana</span><b>Total Quantity: ${respFmtQty(qty)} ${esc(it.unit)}</b></span>
+   <span class="memresp-line"><span>Expected Price (${esc(it.name)})</span><b>${price>0?respFmtRs(qty*price):"Price set nahi"}</b></span>`}).join("");
+  return `<button type="button" class="memresp-entry" onclick="memSource('plan','${esc(e.plan.id)}')">
+  <span class="memresp-entry-top"><b>🤝 ${esc(e.plan.title)}</b><span class="badge">Baari ${e.baari}</span><span class="badge ${st.cls}">${st.text}</span><span class="memresp-chev">›</span></span>
+  <span class="memresp-dates">Starting: <span class="gold">${respFmtDate(e.slot.start)}</span> → Ending: <span class="gold">${respFmtDate(e.slot.end)}</span> (${e.slot.days} ${e.slot.days===1?"Day":"Days"})${st.kind!=="done"&&st.pill?"<br>🕐 "+esc(st.pill):""}</span>
+  ${cons}
+  <span class="memresp-line"><span>Total Amount / Share</span><b class="gold">${e.priceState.none?"Price set nahi":respFmtRs(e.price)}</b></span>
+  <span class="memresp-line"><span>Paid</span><b>${respFmtRs(e.paid)}</b></span>
+  <span class="memresp-line"><span>Remaining</span><b class="gold">${respFmtRs(e.rem)}</b></span>
+  <span class="memresp-open">Responsibility plan kholein ›</span></button>`}).join("")
+ :'<div class="memresp-empty">Abhi koi Responsibility nahi hai.</div>';
+ return `<div class="memhist"><div class="memhist-head"><span class="meminv-ic">🤝</span><h3>Responsibilities</h3>
+ <span class="badge y">${f.respEntries.length} ${f.respEntries.length===1?"Baari":"Baariyan"}</span></div>
+ ${entries}</div>
+ ${memHistCardHTML("Responsibilities History",f.respRows,"Abhi Responsibility ki koi asal payment nahi hai.")}`}
+function memExtraSectionHTML(u,f){
+ const known=new Set(f.extraCards.map(e=>e.card.id));
+ const orphanRows=f.extraRows.filter(r=>!known.has(r.headId));
+ const cards=f.extraCards.map(e=>{
+  const rows=f.extraRows.filter(r=>r.headId===e.card.id);
+  return `<div class="memhist"><div class="memhist-head"><span class="meminv-ic">${esc(e.card.icon||"💳")}</span><h3>${esc(e.card.name)}</h3>
+  ${e.card.closed?'<span class="badge r">🔒 Closed</span>':""}
+  <span class="badge y">${rs(e.share)}</span></div>
+  <span class="memresp-line"><span>Total Amount / Share</span><b class="gold">${rs(e.share)}</b></span>
+  <span class="memresp-line"><span>Paid</span><b>${rs(e.paid)}</b></span>
+  <span class="memresp-line"><span>Remaining</span><b class="gold">${rs(e.rem)}</b></span>
+  <span class="memresp-line"><span>Card Total Price (Expenses Estimate)</span><b>${rs(e.totalPrice)}</b></span>
+  <div class="memhist-cols" style="margin-top:10px"><span>Date</span><span>Head / Card</span><span class="amtc">Amount</span><span></span></div>
+  ${memHistRowsHTML(rows,"Is card par abhi koi payment nahi hai.")}
+  <button type="button" class="memsourcebtn" onclick="memSource('extracard','${esc(e.card.id)}')">Extra Card Kholein ›</button>
+  </div>`}).join("");
+ const orphan=orphanRows.length?memHistCardHTML("Extra Payments",orphanRows,""):"";
+ if(!cards&&!orphan)return `<div class="memhist"><div class="empty">Abhi koi Extra Card nahi hai.</div></div>`;
+ return cards+orphan}
+function memSectionHTML(u,f){
+ const sec=memDetail.section;
+ if(sec==="monthly")return memHistCardHTML("Monthly Fixed History",f.monthlyRows,"Abhi Monthly Fixed ki koi payment nahi hai.");
+ if(sec==="resp")return memRespSectionHTML(u,f);
+ if(sec==="extra")return memExtraSectionHTML(u,f);
+ if(sec==="paidnow")return memHistCardHTML("Paid Till Now — "+memDetail.year,memYearRows(f,memDetail.year),"Is year mein koi payment nahi hai.");
+ if(sec==="paidmonth")return memHistCardHTML("Paid This Month — "+mName(f.cm),f.monthRows,"Is month mein koi payment nahi hai.");
+ return memCombineHTML(u,f)}
+function renderMemberDetail(u){const f=memberFinance(u);
+ $("#app").innerHTML=memHeaderHTML(u,f)
+ +(memDetail.section?memSectionHTML(u,f):memCombineHTML(u,f))+navHTML()}
+function memberRespToggleHTML(u,data){const open=memRespOpenId===u.id;
+ return `<button type="button" class="memresp-toggle" aria-expanded="${open}" onclick="memRespToggle('${esc(u.id)}')">
+ <span>🤝 ${esc(u.name)} ki Responsibilities</span>
+ <span class="memresp-toggle-meta">${data.resp.length} Responsibility • ${data.extra.length} Extra Card &nbsp;${open?"▴ Hide":"▾ Show"}</span></button>`}
+function memberRespPanelHTML(u,data,mid,paid,rem){
+ const respHTML=data.resp.length?data.resp.map(e=>{
+  const st=respSlotStatus(e.slot.start,e.slot.end);
+  const cons=e.plan.consumptions.map(it=>{
+   const qty=it.qty*e.slot.days,price=respItemPrice(it);
+   return `<span class="memresp-line"><span>🌾 ${esc(it.name)} — ${respFmtQty(it.qty)} ${esc(it.unit)} rozana</span><b>Total Quantity: ${respFmtQty(qty)} ${esc(it.unit)}</b></span>
+   <span class="memresp-line"><span>Expected Price (${esc(it.name)})</span><b>${price>0?respFmtRs(qty*price):"Price set nahi"}</b></span>`}).join("");
+  return `<button type="button" class="memresp-entry" onclick="memOpenRespPlan('${esc(e.plan.id)}')">
+  <span class="memresp-entry-top"><b>🤝 ${esc(e.plan.title)}</b><span class="badge">Baari ${e.baari}</span><span class="badge ${st.cls}">${st.text}</span><span class="memresp-chev">›</span></span>
+  <span class="memresp-dates">Starting: <span class="gold">${respFmtDate(e.slot.start)}</span> → Ending: <span class="gold">${respFmtDate(e.slot.end)}</span> (${e.slot.days} ${e.slot.days===1?"Day":"Days"})${st.kind!=="done"&&st.pill?"<br>🕐 "+esc(st.pill):""}</span>
+  ${cons}
+  <span class="memresp-line"><span>Is member ka Expected Price / Share</span><b class="gold">${e.priceState.none?"Price set nahi":respFmtRs(e.price)}</b></span>
+  <span class="memresp-open">Head > Extra > Responsibility mein kholein ›</span></button>`}).join("")
+ :'<div class="memresp-empty">Abhi koi Responsibility nahi hai.</div>';
+ const extraHTML=data.extra.length?data.extra.map(e=>
+  `<button type="button" class="memresp-entry" onclick="memOpenExtraCard('${esc(e.card.id)}')">
+  <span class="memresp-entry-top"><b>${esc(e.card.icon||"✨")} ${esc(e.card.name)}</b>${e.card.closed?'<span class="badge r">🔒 Closed</span>':""}<span class="memresp-chev">›</span></span>
+  <span class="memresp-line"><span>Member Share / Payment</span><b class="gold">${rs(e.share)}</b></span>
+  <span class="memresp-line"><span>Card Total Price (Expenses Estimate)</span><b>${rs(e.totalPrice)}</b></span>
+  <span class="memresp-open">Head > Extra > Extra Expenses mein kholein ›</span></button>`).join("")
+ :'<div class="memresp-empty">Abhi koi Extra Expenses card nahi hai.</div>';
+ return `<div class="memresp">
+ <div class="memresp-head"><h3>🤝 Responsibilities — Income Detail</h3><span class="badge y">${data.resp.length+data.extra.length} Details</span></div>
+ <div class="memresp-totals">
+ <div class="memresp-total"><span class="l">Monthly Fixed</span><span class="v gold">${rs(u.fixed)}</span><span class="s">per month</span></div>
+ <div class="memresp-total"><span class="l">Responsibility Total Expected Price</span><span class="v gold">${data.respPriceNone?"Price set nahi":respFmtRs(data.respTotal)}</span>${data.respPricePartial?'<span class="s">Kuch items ki price set nahi</span>':""}</div>
+ <div class="memresp-total"><span class="l">Extra Cards Total Share</span><span class="v gold">${rs(data.extraTotal)}</span></div>
+ </div>
+ <div class="memresp-sec"><h4>🏷 Monthly Fixed Payment</h4>
+ <button type="button" class="memresp-entry" onclick="memOpenMonthly('${esc(u.id)}')">
+ <span class="memresp-entry-top"><b>Per Month Fixed: ${rs(u.fixed)}</b><span class="memresp-chev">›</span></span>
+ <span class="memresp-line"><span>${MN[memMi]} ${memYear} Contribution</span><b>${rs(paid)}</b></span>
+ <span class="memresp-line"><span>Remaining</span><b class="gold">${rs(rem)}</b></span>
+ <span class="memresp-open">Monthly module mein kholein ›</span></button></div>
+ <div class="memresp-sec"><h4>🤝 Head > Extra > Responsibility</h4>${respHTML}</div>
+ <div class="memresp-sec"><h4>✨ Head > Extra > Extra Expenses</h4>${extraHTML}</div>
+ ${memberPayHistHTML(u)}
+ </div>`}
 function memberCardHTML(u){
  const mid=memYear+"-"+String(memMi+1).padStart(2,"0");
  const paid=paysOf(mid,u.id).reduce((a,p)=>a+p.amount,0),rem=Math.max(0,(+u.fixed||0)-paid);
@@ -1629,19 +2345,19 @@ function memberCardHTML(u){
  const unpaidAll=S.months.filter(m=>m.id<=curMonth()).reduce((a,m)=>a+Math.max(0,(+u.fixed||0)-paysOf(m.id,u.id).reduce((x,p)=>x+p.amount,0)),0);
  const pct=memMi/11*100,short=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
  const pays=paysOf(mid,u.id).slice().sort((a,b)=>a.date<b.date?-1:1);
- return `<div class="memcard"><div class="row" style="align-items:flex-start">${avatar(u,64)}
+ return `<div class="memcard memcardclick" title="Member detail kholein" onclick="memOpenDetail('${esc(u.id)}')"><div class="row" style="align-items:flex-start">${avatar(u,64)}
  <div class="grow" style="min-width:0"><div class="mname">${esc(u.name)}</div>
  <div class="mdet">👤 Age: ${esc(u.age||"—")}</div>
  <div class="mdet">🏷 Fixed Price: <b>${rs(u.fixed)} / month</b></div>
  </div>
- <button class="editpill" onclick="userForm('${u.id}')">✏️ Edit</button></div>
+ <button class="editpill" onclick="event.stopPropagation();userForm('${u.id}')">✏️ Edit</button></div>
  <div class="mblocks">
  <div class="mblock"><div class="l">👛 Contribution This Month</div><div class="v">${rs(paid)}</div></div>
  <div class="mblock"><div class="l">🕐 Total Remaining Amount</div><div class="v">${rs(unpaidClosed)}</div></div>
  <div class="mblock"><div class="l">⏳ Remaining</div><div class="v gold">${rs(rem)}</div></div></div>
  <div class="mbottom"><div style="min-width:0"><div class="l">📊 Total Contribution</div><div class="v">${rs(total)}</div></div>
  <div style="min-width:0"><div class="l">🕐 Total Unpaid</div><div class="v red">${rs(unpaidAll)}</div></div>
- <div class="grow"></div><button class="delpill" onclick="delUser('${u.id}')">🗑 Delete</button></div></div>
+ <div class="grow"></div><button class="delpill" onclick="event.stopPropagation();delUser('${u.id}')">🗑 Delete</button></div></div>
  <div class="card selmonth"><div class="smhead"><div class="smic">📅</div>
  <div><h3>${MN[memMi]} ${memYear}</h3></div>
  <select class="yearsel" style="margin-left:auto" onchange="memYear=+this.value;render()">${[2026,2027,2028].map(y=>`<option value="${y}" ${y===memYear?"selected":""}>${y}</option>`).join("")}</select></div>
@@ -1894,6 +2610,8 @@ function liabTransferWindow(id,keep){ensureFields();const l=liabById(id);if(liab
   `<div class="histfoot"><span>✓ Total Paid: ${rs(liabPaid(l))}</span><span>⏳ Remaining: ${rs(liabRemaining(l))}</span></div>`)}</div>`,
  ()=>liabTransferWindow(id,true))}
 function renderUsers(){ensureFields();
+ if(memDetail&&memTab==="members"){const du=userById(memDetail.id);
+  if(du){selUser=du.id;renderMemberDetail(du);return}memDetail=null}
  if(!selUser||!userById(selUser))selUser=(S.users[0]||{}).id||null;
  if(!selAsset||!assetById(selAsset))selAsset=(S.assets[0]||{}).id||null;
  if(!selLiab||!liabById(selLiab))selLiab=(S.liabilities[0]||{}).id||null;
@@ -1915,7 +2633,7 @@ function renderUsers(){ensureFields();
    <span class="cnt" style="color:#15965c">Available ${rs(t.avail)}</span>
    <span class="cnt" style="color:#d7263d">Total Liability ${rs(t.total)}</span></button>`}).join("")}</div>
   <div class="scroll">${scopeList.length?scopeList.map(x=>`<div class="liabpick ${selLiab===x.id?"sel":""}" onclick="selLiab='${x.id}';render()"><div class="lpav">🤝</div><div class="lpinfo"><span class="lpname">${esc(x.lender)}</span><span class="lpmeta">${liabClosed(x)?'<span class="closed">🔒 Closed — Complete</span>':`<span class="due"><i>Remaining</i> ${rs(liabRemaining(x))}</span><span><i>Available</i> ${rs(liabAvail(x))}</span>`}</span></div>${selLiab===x.id?'<span class="lpcheck">✓</span>':""}</div>`).join(""):'<div class="empty">Koi liability nahi.</div>' }</div>${sl?liabDetailHTML(sl):""}`}
- else body=`<div class="scroll">${S.users.length?S.users.map(x=>`<div class="member ${selUser===x.id?"sel":""}" onclick="selUser='${x.id}';render()">${avatar(x,56)}<div class="small"><b>${esc(x.name.split(" ")[0])}</b></div></div>`).join(""):'<div class="empty">Koi member nahi.</div>'}</div>${u?memberCardHTML(u):""}`;
+ else body=`<div class="scroll">${S.users.length?S.users.map(x=>`<div class="member ${selUser===x.id?"sel":""}" onclick="memOpenDetail('${esc(x.id)}')">${avatar(x,56)}<div class="small"><b>${esc(x.name.split(" ")[0])}</b></div></div>`).join(""):'<div class="empty">Koi member nahi.</div>'}</div>${u?memberCardHTML(u):""}`;
  const selLiabCard=memTab==="liabilities"&&selLiab?liabById(selLiab):null;
  const memberHead=memTab==="assets"
   ?[a?a.name:"Assets",a?"":"","🏪","Members • Asset Card"]
@@ -2636,8 +3354,8 @@ function submitIncEntries(){if(!selMonth)return showMsg("Pehle month create/sele
  if(isClosedMonth(selMonth))return showMsg("Ye month close hai — nayi payment nahi ho sakti.");
  if(incEntries.some(e=>(e.date||"").slice(0,7)!==selMonth))return showMsg("Har entry ki date isi month ("+mName(selMonth)+") ki select karein.");
  if(!incEntries.length)return showMsg("Pehle Add se entry shamil karein.");
- const batchId=uid(),batchDate=today();
- incEntries.forEach(e=>S.payments.push({id:uid(),month:selMonth,userId:e.userId||"",assetId:e.assetId||"",sourceType:e.sourceType,sourceName:e.name,amount:e.amount,date:e.date,method:e.method,batchId,batchDate}));
+ const batchId=uid(),batchDate=today(),batchTs=Date.now();
+ incEntries.forEach(e=>S.payments.push({id:uid(),month:selMonth,userId:e.userId||"",assetId:e.assetId||"",sourceType:e.sourceType,sourceName:e.name,amount:e.amount,date:e.date,method:e.method,batchId,batchDate,ts:batchTs}));
  incEntries=[];incOpen=false;monStrip="income";monFormOpen=false;openPayInv=batchId;histShow("mon|");histShow("income|");histShow("member|");histShow("profile|");save();render();showMsg("Income submit ho gayi — neeche History mein is submit ki ek receipt ban gayi hai, member-wise payments ke saath.")}
 function purDefaults(catId,prodId,prev){
  const cat=S.categories.find(c=>c.id===catId)||S.categories[0]||null;
@@ -2977,9 +3695,11 @@ function submitEstimate(){const h=headById(selHead);if(!h)return;
  estCart.forEach(i=>h.estimates.push({id:uid(),invoiceId:batchId,subheadId:h.subheads[0].id,
   subheadName:i.name,catName:i.catName,productId:i.productId,icon:i.icon,
   unitName:i.unit,unitPrice:i.price,qty:i.qty,amount:i.price*i.qty,date:i.date}));
- estCart=[];payHistOpen["head|"+batchId]=true;histShow("pay|head|");histShow("pay|headest|");histShow("combine|");save();render();
+ estCart=[];payHistOpen["head|"+batchId]=true;histShow("pay|head|");histShow("pay|headest|");histShow("combine|");
+ if(h.scope==="extra")incEstSyncSaved(h);
+ save();render();
  showMsg(h.scope==="extra"
-  ?"Expenses Estimate update ho gaya — is estimate ka total "+rs(total)+" hai. Card ke upar Expenses Estimate column mein "+rs(headTotals(h).est)+" show ho raha hai aur neeche Payment History mein invoice ban gayi hai."
+  ?"Expenses Estimate update ho gaya — is estimate ka total "+rs(total)+" hai. Card ke upar Expenses Estimate column mein Total "+rs(headTotals(h).est)+" show ho raha hai aur neeche Payment History mein invoice ban gayi hai. Ab Income Estimate par click karein — wahan yehi Total Price members mein distribute hoga."
   :"Estimate submit ho gaya — is estimate ka total "+rs(total)+" hai. Neeche Payment History mein invoice ban gayi hai aur Estimated Amount block mein "+rs(headTotals(h).est)+" show ho raha hai.")}
 
 function manageEstimateBody(h,closed){posClampDate(estRow(),h.monthId);
@@ -2990,52 +3710,171 @@ function manageEstimateBody(h,closed){posClampDate(estRow(),h.monthId);
  if(h.scope==="extra")return posFormHTML("est",{title:"🧾 Expenses Estimate",listTitle:"Expenses Estimate Report List",submitLabel:"Update",closed:closed,closedMsg:"🔒 Month Closed",submitDisabled:!!closed});
  return posFormHTML("est",{title:"🧮 Add Estimate",listTitle:"Estimate Report List",submitLabel:"Submit",closed:closed,closedMsg:"🔒 Month Closed",submitDisabled:!!closed})}
 
-/* ---------- HEAD > EXTRA: INCOME ESTIMATE ----------
-   Estimate par click karne se us line ke neeche do button aate
-   hain: Income Estimate aur Expenses Estimate. Income Estimate
-   mein saare Members show hote hain, har member ka amount likh
-   kar neeche Update karte hain — Update par card ke upar Income
-   Estimate column mein total show ho jata hai. Ye sirf estimate
-   hai: asal Income ya account balance mein kuch jama nahi hota,
-   amount double nahi hota. */
-function incomeEstimateTotal(h){let t=(h.incomeEstimates||[]).reduce((a,x)=>a+(+x.amount||0),0);
+/* ---------- HEAD > EXTRA > EXTRA EXPENSES: ESTIMATE ----------
+   Tarteeb pakki hai: pehle Expenses Estimate banta hai, us ka Total
+   card ke upar Expenses Estimate column mein show hota hai. Us ke
+   baad hi Income Estimate banta hai — Income Estimate ke upar wohi
+   Total Price show hota hai, Members ki tadaad type karne par
+   counting ke blocks (Block 1, Block 2...) aa jate hain, har block
+   mein member select hota hai (jo member ek block mein select ho
+   jaye woh doosre blocks mein show nahi hota) aur saamne us ki
+   price aati hai. Total Price tamam blocks mein equal distribute
+   hota hai — ek rupay exact, baqi rupay pehle blocks mein ek ek
+   karke. Kisi ek ki price change karein to Total Price wahi rehta
+   hai aur baqi amount doosre blocks mein equal redistribute ho jata
+   hai. Expenses Estimate baad mein change ho to Income Estimate ka
+   total naye total ke hisaab se equal redistribute ho jata hai,
+   selected members preserve rehte hain. Ye sirf estimate hai: asal
+   Income ya account balance mein kuch jama nahi hota, amount
+   double nahi hota. */
+function incEstTotalPrice(h){return Math.max(0,Math.round(headEstimated(h)))}
+function incEstExpensesReady(h){return (h.estimates||[]).length>0&&incEstTotalPrice(h)>0}
+function incEstSplit(total,n){const base=Math.floor(total/n),rem=total-base*n;
+ return Array.from({length:n},(_,i)=>base+(i<rem?1:0))}
+function incEstRedistribute(d){if(!d.blocks.length)return;
+ const parts=incEstSplit(d.total,d.blocks.length);
+ d.blocks.forEach((b,i)=>b.amount=parts[i])}
+function incEstSyncSaved(h){
+ if(!h||h.scope!=="extra"||extraCatOf(h)!=="extraexpenses")return;
+ const total=incEstTotalPrice(h),saved=(h.incomeEstimates||[]).filter(x=>x&&x.userId);
+ if(total>0&&saved.length&&Math.round(saved.reduce((a,x)=>a+(+x.amount||0),0))!==total){
+  const parts=incEstSplit(total,saved.length);
+  saved.forEach((x,i)=>{x.amount=parts[i];const u=userById(x.userId);if(u)x.name=u.name});
+  h.incomeEstimates=saved;
+  if(!h.incomeEstimateCount)h.incomeEstimateCount=saved.length}}
+function incomeEstimateTotal(h){incEstSyncSaved(h);
+ let t=(h.incomeEstimates||[]).reduce((a,x)=>a+(+x.amount||0),0);
  childCardsOf(h.id).forEach(c=>{t+=(c.incomeEstimates||[]).reduce((a,x)=>a+(+x.amount||0),0)});
  return t}
-function captureIncEst(){const h=selHead?headById(selHead):null;if(!h)return;
- const inputs=document.querySelectorAll("[data-incest]");if(!inputs.length)return;
- incEstDraft={headId:h.id,amounts:{}};
- inputs.forEach(i=>{incEstDraft.amounts[i.getAttribute("data-incest")]=i.value})}
-function estSubSet(x){captureIncEst();estSubTab=x;headPanelOpen=true;render()}
-function updIncEstTotal(){let t=0;
- document.querySelectorAll("[data-incest]").forEach(i=>{t+=Math.max(0,+i.value||0)});
- const el=document.getElementById("incEstTotal");if(el)el.textContent=rs(t)}
+function incEstDraftFor(h){ensureFields();incEstSyncSaved(h);
+ const total=incEstTotalPrice(h),max=(S.users||[]).length;
+ if(incEstDraft&&incEstDraft.headId===h.id){
+  const d=incEstDraft,seen=new Set();
+  d.blocks.forEach(b=>{if(b.userId&&(!userById(b.userId)||seen.has(b.userId)))b.userId="";
+   if(b.userId)seen.add(b.userId)});
+  if(+d.count>max){d.count=max||"";d.blocks.length=Math.min(d.blocks.length,max)}
+  if(d.total!==total){d.total=total;d.pendingAmt=null;incEstRedistribute(d)}
+  return d}
+ const saved=(h.incomeEstimates||[]).filter(x=>x&&userById(x.userId)),seen=new Set(),blocks=[];
+ saved.forEach(x=>{if(!seen.has(x.userId)){seen.add(x.userId);
+  blocks.push({userId:x.userId,amount:Math.round(+x.amount||0)})}});
+ let count=Math.round(+h.incomeEstimateCount||0)||blocks.length;
+ count=Math.min(count,max);
+ while(blocks.length<count)blocks.push({userId:"",amount:0});
+ if(blocks.length>count)blocks.length=count;
+ const d={headId:h.id,count:count||"",blocks:blocks,total:total,pendingAmt:null};
+ if(blocks.length&&blocks.reduce((a,b)=>a+b.amount,0)!==total)incEstRedistribute(d);
+ incEstDraft=d;return d}
+function incEstApplyCount(h,d,raw){
+ const max=(S.users||[]).length,txt=String(raw==null?"":raw).trim();
+ if(txt===""){d.count="";d.blocks=[];d.pendingAmt=null;return true}
+ const n=Number(txt);
+ if(!Number.isInteger(n)||n<1){showMsg("Members ki tadaad sahi likhein — maslan 3.");return false}
+ let count=n;
+ if(count>max){count=max;showMsg("Sirf "+max+" members hain — tadaad "+max+" se zyada nahi ho sakti.")}
+ if(count===d.blocks.length&&+d.count===count)return true;
+ const selected=d.blocks.map(b=>b.userId).filter(Boolean);
+ let blocks;
+ if(count<d.blocks.length)blocks=selected.slice(0,count).map(id=>({userId:id,amount:0}));
+ else blocks=d.blocks.map(b=>({userId:b.userId,amount:0}));
+ while(blocks.length<count)blocks.push({userId:"",amount:0});
+ d.count=count;d.blocks=blocks;d.pendingAmt=null;incEstRedistribute(d);return true}
+function incEstApplyAmount(h,d,i,raw){
+ if(!d.blocks[i])return false;
+ const txt=String(raw==null?"":raw).trim(),amt=Math.round(Number(txt));
+ if(txt===""||!Number.isFinite(amt)||amt<0||amt>d.total){
+  showMsg("Error: Price "+rs(0)+" se "+rs(d.total)+" (Total Price) ke darmiyan honi chahiye — purani price barqarar hai.");return false}
+ if(d.blocks.length===1){
+  if(amt!==d.total)showMsg("Ek hi member hai — poora Total Price "+rs(d.total)+" usi ka hoga.");
+  d.blocks[0].amount=d.total;return amt===d.total}
+ d.blocks[i].amount=amt;
+ const others=d.blocks.map((b,x)=>x).filter(x=>x!==i);
+ const parts=incEstSplit(d.total-amt,others.length);
+ others.forEach((x,k)=>d.blocks[x].amount=parts[k]);
+ return true}
+function captureIncEst(){const h=selHead?headById(selHead):null;
+ if(!h||h.scope!=="extra")return;
+ const countEl=document.getElementById("incEstCount");
+ if(!countEl)return;
+ const d=incEstDraftFor(h);
+ document.querySelectorAll("[data-incest-member]").forEach(sel=>{
+  const i=+sel.getAttribute("data-incest-member");
+  if(d.blocks[i])d.blocks[i].userId=sel.value});
+ if(countEl.value.trim()!==String(d.count))incEstApplyCount(h,d,countEl.value);
+ if(d.pendingAmt){const p=d.pendingAmt;d.pendingAmt=null;
+  if(d.blocks[p.i])incEstApplyAmount(h,d,p.i,p.value)}}
+let incEstCountTimer=null;
+function incEstCountCommit(n){const c=document.getElementById("incEstCount");
+ if(!c||estSubTab!=="income")return;
+ const h=selHead?headById(selHead):null;if(!h)return;
+ if(c.value.trim()===String(incEstDraftFor(h).count))return;
+ const ae=document.activeElement;
+ if(ae&&ae!==c&&(ae.tagName==="SELECT"||ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")){
+  if(ae.tagName==="SELECT"&&n<3)incEstCountTimer=setTimeout(()=>incEstCountCommit(n+1),700);
+  return}
+ captureIncEst();render();
+ const c2=document.getElementById("incEstCount");
+ if(c2){c2.focus();try{c2.setSelectionRange(c2.value.length,c2.value.length)}catch(e){}}}
+function incEstCountInput(el){clearTimeout(incEstCountTimer);
+ incEstCountTimer=setTimeout(()=>incEstCountCommit(0),450)}
+function incEstMemberChange(i,id){const h=selHead?headById(selHead):null;if(!h)return;
+ const d=incEstDraftFor(h);if(d.blocks[i])d.blocks[i].userId=id;
+ captureIncEst();render()}
+function incEstAmtInput(i,value){const h=selHead?headById(selHead):null;if(!h)return;
+ incEstDraftFor(h).pendingAmt={i:i,value:value}}
+function incEstAmtChange(i,value){const h=selHead?headById(selHead):null;if(!h)return;
+ incEstDraftFor(h).pendingAmt={i:i,value:value};
+ captureIncEst();render()}
+function estSubSet(x){captureIncEst();
+ if(x==="income"){const h=selHead?headById(selHead):null;
+  if(!h||!incEstExpensesReady(h)){
+   estSubTab="expenses";headPanelOpen=true;render();
+   return showMsg("Pehle Expenses Estimate banayein — Expenses Estimate Update/save karne ke baad hi Income Estimate bane ga.")}}
+ estSubTab=x;headPanelOpen=true;render()}
 function incomeEstimateBody(h){ensureFields();
- const saved={};(h.incomeEstimates||[]).forEach(x=>{saved[x.userId]=x.amount});
- const draft=incEstDraft&&incEstDraft.headId===h.id?incEstDraft.amounts:{};
- const val=u=>draft[u.id]!=null?draft[u.id]:(saved[u.id]?saved[u.id]:"");
- const total=(S.users||[]).reduce((a,u)=>a+Math.max(0,+val(u)||0),0);
- const closed=!!h.closed;
+ const total=incEstTotalPrice(h),closed=!!h.closed,d=incEstDraftFor(h);
+ const users=S.users||[];
+ const blocksHTML=d.blocks.map((b,i)=>{
+  const taken=new Set(d.blocks.map((x,k)=>k!==i?x.userId:"").filter(Boolean));
+  const opts=users.filter(u=>!taken.has(u.id));
+  return `<div class="incestblock"><span class="incestno" aria-hidden="true">${i+1}</span>
+  <select data-incest-member="${i}" ${closed?"disabled":""} onchange="incEstMemberChange(${i},this.value)" aria-label="Block ${i+1} Member Select Karein">
+  <option value="">Select karein</option>
+  ${opts.map(u=>`<option value="${esc(u.id)}" ${b.userId===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select>
+  <div class="incestamt"><input type="number" inputmode="numeric" min="0" max="${total}" step="1" placeholder="Rs 0" data-incest-amount="${i}" value="${b.amount}" ${closed?"disabled":""} oninput="incEstAmtInput(${i},this.value)" onchange="incEstAmtChange(${i},this.value)" aria-label="Block ${i+1} Price (Rs)"></div></div>`}).join("");
  return `<div class="card"><h3>👛 Income Estimate</h3>
- ${S.users&&S.users.length?S.users.map(u=>`<div class="listrow incestrow">${avatar(u,44)}
- <div class="grow" style="min-width:0"><b>${esc(u.name)}</b></div>
- <div class="incestamt"><input type="number" inputmode="numeric" min="0" placeholder="Rs 0" data-incest="${esc(u.id)}" value="${esc(val(u))}" ${closed?"disabled":""} oninput="updIncEstTotal()" aria-label="${esc(u.name)} Income Estimate Amount"></div></div>`).join("")
+ <div class="incesttotal"><span class="l">Total Price<small>Expenses Estimate ka total</small></span><span class="v">${rs(total)}</span></div>
+ ${users.length?`<div class="field" style="margin-top:12px"><label for="incEstCount">Members ki Tadaad</label>
+ <input id="incEstCount" type="number" inputmode="numeric" min="1" max="${users.length}" step="1" placeholder="Maslan 3" value="${esc(d.count)}" ${closed?"disabled":""} oninput="incEstCountInput(this)">
+ <div class="small muted" style="margin-top:5px">Kul ${users.length} members hain — tadaad likhne par utne blocks aa jayenge.</div></div>
+ ${blocksHTML}
+ ${d.blocks.length?`<div class="incestnote">Jo member ek block mein select ho jaye woh doosre blocks mein show nahi hoga. Kisi ki price change karein to baqi amount doosre blocks mein equal distribute ho jayega — Total Price wahi rahega.</div>`:""}`
  :'<div class="empty">Koi member nahi.</div>'}
- <div class="totalbar"><span>Total Income Estimate</span><span id="incEstTotal">${rs(total)}</span></div>
- <button class="btn gold" style="width:100%;margin-top:12px" ${closed?"disabled":""} onclick="updateIncomeEstimate()">✓ Update</button></div>`}
+ <div class="totalbar"><span>Total Income Estimate</span><span id="incEstTotal">${rs(d.blocks.reduce((a,b)=>a+b.amount,0))}</span></div>
+ <button class="btn gold" style="width:100%;margin-top:12px" ${closed||!users.length?"disabled":""} onclick="updateIncomeEstimate()">✓ Update</button></div>`}
 function updateIncomeEstimate(){const h=selHead?headById(selHead):null;
  if(!h||h.scope!=="extra")return showMsg("Pehle Head > Extra ka card kholein.");
  if(h.closed)return showMsg("Ye card close hai — Income Estimate update nahi hoga.");
+ if(!incEstExpensesReady(h)){estSubTab="expenses";render();
+  return showMsg("Pehle Expenses Estimate banayein — Expenses Estimate Update/save karne ke baad hi Income Estimate bane ga.")}
  captureIncEst();
- const amounts=incEstDraft&&incEstDraft.headId===h.id?incEstDraft.amounts:{};
- h.incomeEstimates=(S.users||[]).map(u=>({userId:u.id,name:u.name,
-  amount:Math.max(0,Math.round(+amounts[u.id]||0))})).filter(x=>x.amount>0);
+ const d=incEstDraftFor(h);
+ if(!d.blocks.length)return showMsg("Pehle Members ki tadaad likhein — tadaad likhne par blocks aa jayenge, phir har block mein member select karein.");
+ const khali=d.blocks.findIndex(b=>!b.userId);
+ if(khali>=0)return showMsg("Block "+(khali+1)+" mein member select karein.");
+ if(new Set(d.blocks.map(b=>b.userId)).size!==d.blocks.length)
+  return showMsg("Ek member sirf ek block mein select ho sakta hai.");
+ if(d.blocks.reduce((a,b)=>a+b.amount,0)!==d.total)incEstRedistribute(d);
+ h.incomeEstimates=d.blocks.map(b=>({userId:b.userId,
+  name:(userById(b.userId)||{}).name||"",amount:b.amount}));
+ h.incomeEstimateCount=d.blocks.length;
  incEstDraft=null;save();render();
- showMsg("Income Estimate update ho gaya — card ke upar Income Estimate column mein "+rs(incomeEstimateTotal(h))+" show ho raha hai.")}
+ showMsg("Income Estimate update ho gaya — Total Price "+rs(d.total)+" "+d.blocks.length+" members mein distribute ho gaya hai. Card ke upar Income Estimate column mein "+rs(incomeEstimateTotal(h))+" aur Expenses Estimate column mein "+rs(incEstTotalPrice(h))+" show ho raha hai.")}
 function extraEstimateBody(h,closed){
- return `<div class="estsubtabs">${[["income","👛 Income Estimate"],["expenses","🧾 Expenses Estimate"]]
+ if(estSubTab==="income"&&!incEstExpensesReady(h))estSubTab="expenses";
+ return `<div class="estsubtabs">${[["expenses","🧾 Expenses Estimate"],["income","👛 Income Estimate"]]
   .map(x=>`<button class="${estSubTab===x[0]?"sel":""}" aria-pressed="${estSubTab===x[0]}" onclick="estSubSet('${x[0]}')">${x[1]}</button>`).join("")}</div>`
- +(estSubTab==="expenses"?manageEstimateBody(h,closed):incomeEstimateBody(h))}
-
+ +(estSubTab==="income"?incomeEstimateBody(h):manageEstimateBody(h,closed))}
 function manageExpensesBody(closed){
  const b=selMonth&&!closed?manageMonthBalances(selMonth):finishBal(zeroBal());
  const list=selMonth?manageExpOf(selMonth).slice().sort((a,b)=>a.date<b.date?1:-1):[];
@@ -3472,13 +4311,13 @@ function extraTrPreselect(h){ensureFields();
  mgmtTrCard=(h.subheads||[]).length
   ?((h.subheads||[]).some(sh=>sh.id===mgmtTrCard)?mgmtTrCard:null):"__head"}
 function openExtraCard(id){const h=headById(id);if(!h||h.scope!=="extra")return;
- mod="extra";selExtraCard=id;selExtraCat=extraCatOf(h);extraStrip=null;extraFormOpen=false;extraIncEntries=[];
+ mod="extra";selExtraCard=id;selExtraCat=extraCatOf(h);extraStrip=null;extraFormOpen=false;extraIncEntries=[];respSelectedId=null;
  extraTrPreselect(h);toggleDrawer(false);navTop=true;render()}
-function backToExtraCards(){selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];navTop=true;render()}
-function openExtraCat(cat){selExtraCat=cat;selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];navTop=true;render()}
-function backToExtraCats(){selExtraCat=null;selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];navTop=true;render()}
-function openHeadExtraCat(cat){headExtraCat=cat;selHead=null;navTop=true;render()}
-function backToHeadExtraCats(){headExtraCat=null;selHead=null;navTop=true;render()}
+function backToExtraCards(){selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];respSelectedId=null;navTop=true;render()}
+function openExtraCat(cat){selExtraCat=cat;selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];respSelectedId=null;navTop=true;render()}
+function backToExtraCats(){selExtraCat=null;selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];respSelectedId=null;navTop=true;render()}
+function openHeadExtraCat(cat){headExtraCat=cat;selHead=null;respSelectedId=null;navTop=true;render()}
+function backToHeadExtraCats(){headExtraCat=null;selHead=null;respSelectedId=null;navTop=true;render()}
 function captureExtraInc(){const a=document.getElementById("exIncAmt"),d=document.getElementById("exIncDate");
  if(a)extraIncAmtVal=a.value;if(d&&d.value)extraIncDateVal=d.value}
 function extraStripSet(x){captureExtraInc();captureMgmtTr();
@@ -3536,9 +4375,9 @@ function submitExtraIncEntries(){ensureFields();
  if(!h||h.scope!=="extra")return showMsg("Pehle Extra card kholein.");
  if(h.closed)return showMsg("Ye card close hai — nayi income nahi ho sakti.");
  if(!extraIncEntries.length)return showMsg("Pehle Add se entry shamil karein.");
- const batchId=uid(),batchDate=today();
+ const batchId=uid(),batchDate=today(),batchTs=Date.now();
  extraIncEntries.forEach(e=>S.extraIncomes.push({id:uid(),headId:h.id,userId:e.userId||"",assetId:e.assetId||"",
-  sourceType:e.sourceType,sourceName:e.name,amount:e.amount,date:e.date,method:e.method,batchId,batchDate}));
+  sourceType:e.sourceType,sourceName:e.name,amount:e.amount,date:e.date,method:e.method,batchId,batchDate,ts:batchTs}));
  extraIncEntries=[];extraStrip="income";extraFormOpen=false;
  payHistOpen["mgmt|"+batchId]=true;histShow("extra|");
  save();render();
@@ -3663,21 +4502,26 @@ function extraCatTotals(cat){const cards=extraCardsOf(cat);
  cards.forEach(c=>{inc+=extraIncomeOf(c.id);trIn+=extraTransferOf(c.id);
   incEst+=incomeEstimateTotal(c);est+=headEstimated(c);tr+=headTransferTotal(c);ex+=headExpensesTotal(c)});
  return{cards,count:cards.length,inc,trIn,remInc:inc-trIn,incEst,est,tr,ex,rem:tr-ex}}
-function extraCatCombineHTML(cat){return parentCombineHistoryHTML(
+function extraCatCombineHTML(cat){
+ /* Responsibility mein Parent card ke neeche kuch nahi aata —
+    Child cards sirf Parent khulne par aate hain. */
+ if(cat==="responsibility")return"";
+ return parentCombineHistoryHTML(
  {id:"extracat-"+cat,name:extraCatLabel(cat),icon:extraCatIcon(cat)},
  extraCardsOf(cat),"extracat-"+cat)}
 /* Extra module mein category card bilkul Extra card jaisa hai —
    bara Remaining Balance (andar wale cards ka Income − Transfer),
    neeche Total Income / Total Transfer / Available Amount / Cards. */
-function extraCatCardHTML(cat){const t=extraCatTotals(cat),d=extraCardData();
+function extraCatCardHTML(cat){if(cat==="responsibility")return respParentCardHTML("extra");
+ const t=extraCatTotals(cat),d=extraCardData(),displayCount=t.count;
  const mini=(l,v,neg)=>`<div><div class="l">${l}</div><div class="v ${neg?"neg":""}">${v}</div></div>`;
  return `<button class="headlistcard vipmonth extracard extracatcard" onclick="openExtraCat('${cat}')">
  <div class="row" style="align-items:center"><div class="ico" style="width:52px;height:52px;font-size:26px;flex:none">${extraCatIcon(cat)}</div>
- <div class="grow"><span class="vipbadge">${t.count} Card${t.count===1?"":"s"}</span>
+ <div class="grow"><span class="vipbadge">${displayCount} Card${displayCount===1?"":"s"}</span>
  <div class="hname" style="margin-top:5px">${extraCatLabel(cat)}</div></div>
  <span style="font-size:26px;color:#f0d48a;font-weight:900;flex:none">›</span></div>
  <div class="vipexp"><div class="l">REMAINING BALANCE</div><div class="v ${t.remInc<0?"neg":""}"><span>${rs(t.remInc)}</span></div></div>
- <div class="headmini">${mini("Total Income",rs(t.inc))}${mini("Total Transfer",rs(t.trIn))}${mini("Available Amount",rs(d.avail))}${mini("Cards",t.count)}</div>
+ <div class="headmini">${mini("Total Income",rs(t.inc))}${mini("Total Transfer",rs(t.trIn))}${mini("Available Amount",rs(d.avail))}${mini("Cards",displayCount)}</div>
  </button>`}
 function extraCatHeadHTML(cat){const t=extraCatTotals(cat),d=extraCardData();
  const pr=currentProfile(),un=unreadCount();
@@ -3688,7 +4532,514 @@ function extraCatHeadHTML(cat){const t=extraCatTotals(cat),d=extraCardData();
  <div class="cardheadamt"><div class="extraheadtop"><div class="vipexp"><div class="l">REMAINING BALANCE</div><div class="v ${t.remInc<0?"neg":""}"><span>${rs(t.remInc)}</span></div></div><span class="vipbadge">${t.count} Card${t.count===1?"":"s"}</span></div>
  <div class="headmini">${mini("Total Income",rs(t.inc))}${mini("Total Transfer",rs(t.trIn))}${mini("Available Amount",rs(d.avail))}${mini("Cards",t.count)}</div></div></header>`
  +headCreateBtn(["createHeadForm('extra','"+cat+"')","Create Card — "+extraCatLabel(cat)])}
-function renderExtraCat(cat){const t=extraCatTotals(cat);
+/* ---------- RESPONSIBILITY MODULE ----------
+   Head > Extra > Responsibility aur Extra module > Responsibility:
+   dono jagah yehi ek module khulta hai aur ek hi plans list
+   (S.responsibilityPlans) dono jagah show hoti hai — duplicate data
+   nahi banta. Member Household ke maujooda Members (S.users) se
+   select hota hai; alag Members module nahi hai. Expected Price
+   sirf estimate hai — Cash/Bank/Saving/Liabilities ya kisi amount
+   ko auto plus/minus nahi karta, double counting nahi hoti.
+   Purane Responsibility child cards (S.heads, extraCat
+   "responsibility") delete/migrate nahi hote — woh is screen ke
+   neeche "Purane Responsibility Cards" mein waisay hi khulte hain,
+   un ka data/amount bilkul preserve rehta hai. */
+let respFormOpen=false,respEditingId=null,respSlots=[],respCons=[],respGenerated=false,respStale=false,respFormMsg="",respSelectedId=null;
+let respDraft=null;
+/* Consumption Unit ki alag list nahi hai — dropdown seedha
+   Household Inventory module ke Unit tab (S.units) se aata hai.
+   Inventory mein naya unit add/rename ho to Responsibility
+   Create/Edit form mein wohi list show hoti hai. */
+const RESP_ICONS={
+ clipboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+ pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+ calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+ repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+ refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+ wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+ wheat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="m7.47 8.53 1.53-1.53L10.53 8.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="m11.47 4.53 1.53-1.53 1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/></svg>',
+ quantity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+ arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>'};
+function respPlans(){ensureFields();return S.responsibilityPlans.filter(p=>p&&/^[A-Za-z0-9_-]+$/.test(p.id||"")&&Array.isArray(p.slots)&&Array.isArray(p.consumptions))}
+function respPlanById(id){return respPlans().find(p=>p.id===id)||null}
+/* Member rename ho to naya naam show hoga; member delete ho jaye to
+   plan mein save naam snapshot show hoga — purana plan tootta nahi. */
+function respMemberName(s){const u=s&&s.memberId?userById(s.memberId):null;return u?u.name:((s&&s.memberName)||"Member")}
+function respFmtQty(n){if(!isFinite(n))return"0";const r=Math.round(n*100)/100;return r%1===0?String(r):String(r).replace(/0+$/,"").replace(/\.$/,"")}
+function respFmtRs(n){const v=isFinite(n)?Math.round(n*100)/100:0;return"Rs "+v.toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2})}
+function respItemPrice(it){const p=parseFloat(it&&it.expectedPrice);return isFinite(p)&&p>0?p:0}
+function respItemsPrice(items,days){return items.reduce((a,it)=>a+(it.qty*days*respItemPrice(it)),0)}
+function respPriceState(items){const priced=items.filter(it=>respItemPrice(it)>0).length;return{priced,total:items.length,none:priced===0,partial:priced>0&&priced<items.length}}
+function respParseDate(v){if(!v)return null;const p=String(v).split("-");if(p.length!==3)return null;const d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d.getTime())?null:d}
+function respISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function respTodayISO(){return respISO(new Date())}
+const RESP_MONTHS_SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function respFmtDate(iso){const d=respParseDate(iso);if(!d)return iso||"—";return d.getDate()+" "+RESP_MONTHS_SHORT[d.getMonth()]+" "+d.getFullYear()}
+function respAddDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
+function respAddMonths(d,n){let y=d.getFullYear(),m=d.getMonth()+n;y+=Math.floor(m/12);m=((m%12)+12)%12;const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(d.getDate(),last))}
+function respDurationRange(start,num,unit){const next=unit==="days"?respAddDays(start,num):unit==="months"?respAddMonths(start,num):respAddMonths(start,num*12);const end=respAddDays(next,-1);return{start,end,next,days:Math.round((end-start)/86400000)+1}}
+function respUnitLabel(num,unit){if(unit==="days")return num+(num===1?" Day":" Days");if(unit==="months")return num+(num===1?" Month":" Months");return num+(num===1?" Year":" Years")}
+/* Kul duration Members Number mein barabar distribute hoti hai:
+   30 Days / 3 = 10 + 10 + 10 din. Din barabar divide na hon to baqi
+   din pehle members ko ek ek extra — total exact, gap/overlap nahi. */
+function respDistribution(totalDays,count){const base=Math.floor(totalDays/count),extra=totalDays%count,r=[];for(let i=0;i<count;i++)r.push(base+(i<extra?1:0));return r}
+function respPerMemberText(totalDays,count){const base=Math.floor(totalDays/count),extra=totalDays%count;if(extra===0)return"har member ko "+base+" din";if(extra===1)return"pehle member ko "+(base+1)+" din, baqi har member ko "+base+" din";return"pehle "+extra+" members ko "+(base+1)+" din, baqi har member ko "+base+" din"}
+function respAddPeriod(start,num,unit){if(unit==="days")return respAddDays(start,num);if(unit==="months")return respAddMonths(start,num);return respAddMonths(start,num*12)}
+function respNextRepeatISO(startISO,repeatNum,repeatUnit){const s=respParseDate(startISO);if(!s||!(repeatNum>=1))return"";return respISO(respAddPeriod(s,repeatNum,repeatUnit))}
+function respPlanRepeat(plan){if(plan.repeatNum>=1&&plan.repeatUnit)return{num:plan.repeatNum,unit:plan.repeatUnit};return{num:plan.durationNum||1,unit:plan.durationUnit||"days"}}
+function respPlanMembersNumber(plan){if(plan.membersNumber>=1)return plan.membersNumber;const seen={};plan.slots.forEach(s=>seen[s.memberId]=true);return Object.keys(seen).length||plan.slots.length}
+function respPlanNextRepeat(plan){if(plan.nextRepeatDate)return plan.nextRepeatDate;const r=respPlanRepeat(plan);return respNextRepeatISO(plan.startDate,r.num,r.unit)}
+/* Aaj ki asal (local) date se status + countdown: chal rahi ho to
+   Remaining inclusive (Ending - aaj + 1), aane wali ho to kitne din
+   baad start, guzar chuki ho to saaf khatam status. */
+function respSlotStatus(startISO,endISO){const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),start=respParseDate(startISO),end=respParseDate(endISO);
+ if(!start||!end)return{kind:"upcoming",cls:"y",text:"Aane wali",pill:""};
+ if(today<start){const wait=Math.round((start-today)/86400000);return{kind:"upcoming",cls:"y",text:"Aane wali",pill:wait+" din baad start"}}
+ if(today>end)return{kind:"done",cls:"done",text:"Khatam ho gayi",pill:"Complete ho gayi"};
+ const rem=Math.round((end-today)/86400000)+1;return{kind:"current",cls:"g",text:"Aaj ki zimmedari",pill:"Remaining: "+rem+(rem===1?" Day":" Days")}}
+function respInventoryUnits(){ensureFields();const seen=new Set(),out=[];
+ (S.units||[]).forEach(u=>{const name=String((u&&u.name)||"").trim(),key=name.toLowerCase();
+  if(name&&!seen.has(key)){seen.add(key);out.push(name)}});return out}
+function respInventoryProducts(){ensureFields();
+ return (S.products||[]).filter(p=>p&&String(p.name||"").trim()!=="")}
+function respNewCons(){const units=respInventoryUnits();
+ return{id:uid(),productId:"",name:"",qty:"",unit:units[0]||"",expectedPrice:""}}
+function respConsUnit(c){return String((c&&c.unit)||"").trim()}
+function respValidCons(){return respCons.filter(c=>c.name.trim()!==""&&isFinite(parseFloat(c.qty))&&parseFloat(c.qty)>0&&respConsUnit(c)!=="")
+ .map(c=>({productId:c.productId||"",name:c.name.trim(),qty:parseFloat(c.qty),unit:respConsUnit(c),expectedPrice:respItemPrice(c)}))}
+function respResetDraft(){respEditingId=null;respSlots=[];respCons=[respNewCons()];respGenerated=false;respStale=false;respFormMsg="";
+ respDraft={title:"",durationNum:"15",durationUnit:"days",membersNumber:"4",startDate:respTodayISO(),repeatNum:"3",repeatUnit:"months"}}
+respResetDraft();
+function respScrollToPlan(id){if(!id)return;setTimeout(()=>{const el=document.querySelector('[data-resp-plan="'+id+'"]');if(el)el.scrollIntoView({block:"start"})},0)}
+function respCreateOpen(){ensureFields();
+ if(respFormOpen)return; /* form pehle se khula hai — page jump nahi */
+ if(!S.users.length){showMsg("Pehle Members mein member add karein.");render();return}
+ respSelectedId=null;respResetDraft();respFormOpen=true;navTop=true;render()}
+function respGoCreate(){closeModal();respSelectedId=null;
+ if(mod==="extra"){selExtraCat="responsibility";selExtraCard=null}
+ else{mod="expenses";headScope="extra";headExtraCat="responsibility";selHead=null}
+ if(!S.users.length){respFormOpen=false;navTop=true;render();showMsg("Pehle Members mein member add karein.");return}
+ respResetDraft();respFormOpen=true;navTop=true;render()}
+function openRespPlan(id){if(!respPlanById(id))return;
+ respSelectedId=id;respFormOpen=false;navTop=true;render()}
+function backToRespPlans(){respSelectedId=null;navTop=true;render()}
+function respEditPlan(id){const plan=respPlanById(id);if(!plan)return;
+ respEditingId=plan.id;
+ respCons=plan.consumptions.map(it=>({id:uid(),productId:it.productId||"",name:it.name,qty:String(it.qty),
+  unit:String(it.unit||"").trim()||respInventoryUnits()[0]||"",
+  expectedPrice:respItemPrice(it)>0?String(respItemPrice(it)):""}));
+ if(!respCons.length)respCons=[respNewCons()];
+ respSlots=plan.slots.map(s=>({start:s.start,end:s.end,days:s.days,memberId:s.memberId,memberName:s.memberName||""}));
+ respGenerated=plan.durationScope==="total";respStale=!respGenerated;
+ const r=respPlanRepeat(plan);
+ respDraft={title:plan.title==="Responsibility Plan"?"":(plan.title||""),durationNum:String(plan.durationNum||""),durationUnit:plan.durationUnit||"days",
+  membersNumber:String(respPlanMembersNumber(plan)),startDate:plan.startDate||respTodayISO(),repeatNum:String(r.num),repeatUnit:r.unit};
+ respFormMsg="";respFormOpen=true;navTop=true;render()}
+function respCancelForm(){const backId=respEditingId,backToDetail=!!backId&&respSelectedId===backId;
+ respFormOpen=false;respResetDraft();render();if(!backToDetail)respScrollToPlan(backId)}
+function respFormValues(){const num=parseInt(respDraft.durationNum,10),mn=parseInt(respDraft.membersNumber,10),rn=parseInt(respDraft.repeatNum,10);
+ return{num:isNaN(num)?0:num,unit:respDraft.durationUnit,membersNumber:isNaN(mn)?0:mn,repeatNum:isNaN(rn)?0:rn,repeatUnit:respDraft.repeatUnit,start:respParseDate(respDraft.startDate)}}
+function respPreviewText(){const d=respFormValues();if(d.num<1||!d.start)return"";
+ const r=respDurationRange(d.start,d.num,d.unit);
+ let text="Kul Duration: "+respUnitLabel(d.num,d.unit)+(d.unit==="days"?"":" ("+r.days+" din)")+" — poora plan "+respFmtDate(respISO(r.start))+" se "+respFmtDate(respISO(r.end))+" tak.";
+ if(d.membersNumber>=1&&d.membersNumber<=r.days)text+=" "+d.membersNumber+(d.membersNumber===1?" member":" members")+" mein distribute hogi — "+respPerMemberText(r.days,d.membersNumber)+". Kul "+d.membersNumber+" date blocks.";
+ else if(d.membersNumber>r.days)text+=" Members Number kul "+r.days+" dinon se zyada nahi ho sakta — har member ko kam az kam 1 din chahiye.";
+ if(d.repeatNum>=1){const next=respAddPeriod(d.start,d.repeatNum,d.repeatUnit),dayAfter=respAddDays(r.end,1);
+  text+=" Har "+respUnitLabel(d.repeatNum,d.repeatUnit)+" mein Repeat — next repeat "+respFmtDate(respISO(next))+" se shuru hoga.";
+  if(next<dayAfter)text+=" Note: plan "+respFmtDate(respISO(r.end))+" tak hai, repeat us se pehle shuru hoga (overlap).";
+  else if(next>dayAfter)text+=" Note: plan "+respFmtDate(respISO(r.end))+" ko khatam hoga, phir "+Math.round((next-dayAfter)/86400000)+" din ka gap hoga.";
+  else text+=" Plan khatam hote hi repeat shuru hoga."}
+ return text}
+function respSubmitReady(){return respGenerated&&respSlots.length>0&&respSlots.every(s=>!!s.memberId)&&respValidCons().length>0}
+function respUpdateSubmitDom(){const b=document.getElementById("respSubmitBtn");if(b)b.disabled=!respSubmitReady()}
+function respField(name,value){respDraft[name]=value;
+ if(["durationNum","durationUnit","membersNumber","startDate","repeatNum","repeatUnit"].includes(name)&&respGenerated){respGenerated=false;respStale=true;
+  const st=document.getElementById("respStaleMsg");if(st){st.textContent="Duration, Members Number, date ya Repeat badal gaya hai — Plan dobara Generate karein.";st.style.display="block"}}
+ const pv=document.getElementById("respPreview");if(pv)pv.textContent=respPreviewText();
+ respUpdateSubmitDom()}
+function respGenerate(){const d=respFormValues();
+ const fail=msg=>{respFormMsg=msg;render();showMsg(msg)};
+ if(d.num<1||d.num>999)return fail("Pehle kul Duration select karein — masalan 30 Days, 1 Month ya 1 Year. Ye poore plan ki duration hai.");
+ if(d.membersNumber<1||d.membersNumber>50)return fail("Members Number likhein — masalan 2, 3 ya 4. Ye 1 se 50 ke darmiyan ho.");
+ if(!d.start)return fail("Starting Date select karein.");
+ if(d.repeatNum<1||d.repeatNum>999)return fail("Repeat number likhein aur unit select karein — masalan Repeat 3 + Month.");
+ const totalRange=respDurationRange(d.start,d.num,d.unit);
+ if(d.membersNumber>totalRange.days)return fail("Members Number kul "+totalRange.days+" dinon se zyada nahi ho sakta — har member ko kam az kam 1 din chahiye. Members Number kam karein ya Duration barhayein.");
+ respFormMsg="";
+ const previous=respSlots.slice();respSlots=[];let cursor=d.start;
+ const shares=respDistribution(totalRange.days,d.membersNumber);
+ for(let i=0;i<d.membersNumber;i++){const blockDays=shares[i],blockEnd=respAddDays(cursor,blockDays-1);
+  let memberId="",memberName="";
+  if(previous[i]&&previous[i].memberId){memberId=previous[i].memberId;memberName=respMemberName(previous[i])}
+  respSlots.push({start:respISO(cursor),end:respISO(blockEnd),days:blockDays,memberId,memberName});
+  cursor=respAddDays(blockEnd,1)}
+ respGenerated=true;respStale=false;render();
+ showMsg("Plan generate ho gaya — kul "+totalRange.days+" din, "+d.membersNumber+" date blocks ("+respPerMemberText(totalRange.days,d.membersNumber)+"). Har block ke samne member select karein.")}
+function respSlotMember(i,value){if(!respSlots[i])return;respSlots[i].memberId=value;
+ const u=value?userById(value):null;respSlots[i].memberName=u?u.name:(value?respSlots[i].memberName:"");respUpdateSubmitDom()}
+function respSlotTotalsHTML(days){const items=respValidCons();
+ if(!items.length)return'<div class="resp-slot-totals"><span class="resp-none">Neeche Consumption add karein — kul quantity aur Expected Price yahan auto aa jayegi.</span></div>';
+ const state=respPriceState(items);
+ const rows=items.map(it=>{const tq=it.qty*days,price=respItemPrice(it);
+  return'<div class="resp-t-row"><span>'+esc(it.name)+' <span style="color:var(--mute)">('+respFmtQty(it.qty)+' '+esc(it.unit)+' rozana &times; '+days+' din'
+  +(price>0?' &middot; '+respFmtRs(price)+' per '+esc(it.unit):' &middot; Expected Price set nahi')+')</span></span>'
+  +'<b>'+respFmtQty(tq)+' '+esc(it.unit)+(price>0?'<br>'+respFmtRs(tq*price):'')+'</b></div>'}).join("");
+ const priceTotal=state.none
+  ?'<div class="resp-slot-price"><div class="resp-t-row"><span>Expected Price</span><b>Price set nahi</b></div></div>'
+  :'<div class="resp-slot-price"><div class="resp-t-row"><span>Member Expected Price'
+   +(state.partial?' <span style="color:var(--mute)">(kuch items ki price set nahi)</span>':'')
+   +'</span><b>'+respFmtRs(respItemsPrice(items,days))+'</b></div></div>';
+ return'<div class="resp-slot-totals">'+rows+priceTotal+'</div>'}
+function respRefreshSlotTotals(){respSlots.forEach((s,i)=>{const el=document.getElementById("respSlotTotals"+i);if(el)el.innerHTML=respSlotTotalsHTML(s.days)})}
+function respPriceLabel(c){return"Expected Price (Rs per "+(respConsUnit(c)||"Unit")+")"}
+function respConsField(i,field,value){if(!respCons[i])return;respCons[i][field]=value;
+ respRefreshSlotTotals();respUpdateSubmitDom()}
+function respConsUnitChange(i,value){if(!respCons[i])return;respCons[i].unit=value;render()}
+/* Inventory Product search/select: exact product milte hi us ka
+   Inventory Unit aur Price Expected Price mein auto aa jata hai.
+   Us ke baad Unit/Expected Price user change kar sakta hai — woh
+   manual change dobara auto overwrite nahi hota. Purana saved
+   product Inventory mein na ho to naam/unit/price waisay hi rehte
+   hain, sirf user ke naya product select karne par auto badalta hai. */
+function respConsProductInput(i,value){const c=respCons[i];if(!c)return;
+ c.name=value;
+ const q=String(value||"").trim().toLowerCase();
+ const p=q?respInventoryProducts().find(x=>String(x.name||"").trim().toLowerCase()===q):null;
+ if(p&&c.productId!==p.id){
+  c.productId=p.id;c.name=p.name;
+  c.unit=String(p.unit||"").trim()||c.unit;
+  const price=parseFloat(p.price);c.expectedPrice=isFinite(price)?String(price):"";
+  const nameInput=document.getElementById("respConsName"+i);
+  if(nameInput&&nameInput.value!==c.name)nameInput.value=c.name;
+  const unitSel=document.getElementById("respConsUnit"+i);
+  if(unitSel&&c.unit){
+   if(![...unitSel.options].some(o=>o.value===c.unit)){
+    const opt=document.createElement("option");opt.value=c.unit;opt.textContent=c.unit+" (saved)";unitSel.appendChild(opt)}
+   unitSel.value=c.unit}
+  const priceInput=document.getElementById("respConsPrice"+i);
+  if(priceInput)priceInput.value=c.expectedPrice;
+  const lb=document.getElementById("respPriceLabel"+i);
+  if(lb)lb.textContent=respPriceLabel(c);
+ }else if(!p)c.productId="";
+ respRefreshSlotTotals();respUpdateSubmitDom()}
+function respAddCons(){respCons.push(respNewCons());render();
+ const rows=document.querySelectorAll("[data-resp-cons-name]");if(rows.length)rows[rows.length-1].focus({preventScroll:true})}
+function respRemoveCons(i){respCons.splice(i,1);if(!respCons.length)respCons=[respNewCons()];render()}
+function respFormHTML(){const d=respDraft,editing=!!respEditingId;
+ const unitOpts=sel=>[["days","Days (Din)"],["months","Months (Mahine)"],["years","Year (Saal)"]].map(o=>`<option value="${o[0]}" ${sel===o[0]?"selected":""}>${o[1]}</option>`).join("");
+ const repeatOpts=sel=>[["days","Day"],["months","Month"],["years","Year"]].map(o=>`<option value="${o[0]}" ${sel===o[0]?"selected":""}>${o[1]}</option>`).join("");
+ const slotsHTML=respSlots.map((s,i)=>{const st=respSlotStatus(s.start,s.end);
+  let options=`<option value="" ${!s.memberId?"selected":""}>${S.users.length?"Member select karein":"Pehle member add karein"}</option>`
+   +S.users.map(u=>`<option value="${esc(u.id)}" ${u.id===s.memberId?"selected":""}>${esc(u.name)}</option>`).join("");
+  if(s.memberId&&!userById(s.memberId))options+=`<option value="${esc(s.memberId)}" selected>${esc(s.memberName||"Member")}</option>`;
+  return`<div class="resp-slot"><div class="resp-slot-grid">
+   <div><div class="resp-dates">Baari ${i+1}<br>${respFmtDate(s.start)} se<br>${respFmtDate(s.end)} tak</div>
+   <div class="resp-days">${s.days} din</div>
+   <span class="badge ${st.cls}">${st.text}</span></div>
+   <div><label for="respSlotMember${i}">Member</label>
+   <select id="respSlotMember${i}" onchange="respSlotMember(${i},this.value)">${options}</select></div>
+   </div><div id="respSlotTotals${i}">${respSlotTotalsHTML(s.days)}</div></div>`}).join("");
+ const inventoryUnits=respInventoryUnits(),inventoryProducts=respInventoryProducts();
+ const productListHTML=`<datalist id="respInventoryProducts">${inventoryProducts.map(p=>`<option value="${esc(p.name)}" label="${esc(p.unit||"")} • ${esc(respFmtRs(parseFloat(p.price)||0))}"></option>`).join("")}</datalist>`;
+ const consHTML=respCons.map((c,i)=>{
+  const savedUnit=respConsUnit(c);
+  const savedInInventory=inventoryUnits.some(u=>u.toLowerCase()===savedUnit.toLowerCase());
+  const unitNames=savedUnit&&!savedInInventory?[...inventoryUnits,savedUnit]:inventoryUnits;
+  const unitOptions=unitNames.length
+   ?unitNames.map(u=>`<option value="${esc(u)}" ${savedUnit.toLowerCase()===u.toLowerCase()?"selected":""}>${esc(u)}${savedUnit&&!savedInInventory&&u===savedUnit?" (saved)":""}</option>`).join("")
+   :`<option value="" selected>Inventory mein unit add karein</option>`;
+  return`<div class="resp-cons-row"><div class="resp-cons-grid">
+   <div class="resp-full"><label for="respConsName${i}">Product</label>
+   <input type="text" id="respConsName${i}" data-resp-cons-name list="respInventoryProducts" placeholder="${inventoryProducts.length?"Inventory product search/select karein":"Inventory mein product add karein"}" value="${esc(c.name)}" maxlength="120" autocomplete="off" oninput="respConsProductInput(${i},this.value)"></div>
+   <div><label for="respConsQty${i}">Per Day Quantity</label>
+   <input type="number" id="respConsQty${i}" min="0" step="any" inputmode="decimal" placeholder="Masalan: 5" value="${esc(c.qty)}" oninput="respConsField(${i},'qty',this.value)"></div>
+   <div><label for="respConsUnit${i}">Unit</label>
+   <select id="respConsUnit${i}" onchange="respConsUnitChange(${i},this.value)">${unitOptions}</select></div>
+   <div class="resp-full"><label for="respConsPrice${i}" id="respPriceLabel${i}">${esc(respPriceLabel(c))}</label>
+   <input type="number" id="respConsPrice${i}" min="0" step="any" inputmode="decimal" placeholder="Masalan: 100" value="${esc(c.expectedPrice==null?"":c.expectedPrice)}" oninput="respConsField(${i},'expectedPrice',this.value)">
+   <p class="resp-hint">Member ki Expected Price = kul quantity &times; ye price. Masalan 50 Kg &times; Rs 100 per Kg = Rs 5,000.</p></div>
+   </div>
+   <div style="margin-top:9px"><button class="btn danger sm" type="button" onclick="respRemoveCons(${i})">Hatayein</button></div>
+   </div>`}).join("");
+ return`<div class="card">${productListHTML}
+ <h2>${editing?"Responsibility Edit Karein":"Responsibility Create Karein"}</h2>
+ <div class="resp-form-section">
+  <h3><span class="n">1</span> Responsibility Duration</h3>
+  <div class="row">
+   <div><label for="respDurationNum">Duration number</label>
+   <input type="number" id="respDurationNum" min="1" max="999" step="1" value="${esc(d.durationNum)}" inputmode="numeric" oninput="respField('durationNum',this.value)"></div>
+   <div><label for="respDurationUnit">Unit</label>
+   <select id="respDurationUnit" onchange="respField('durationUnit',this.value)">${unitOpts(d.durationUnit)}</select></div>
+  </div>
+  <p class="resp-hint">Ye poore plan ki <b>kul duration</b> hai, har member ki alag nahi. Masalan 30 Days aur 3 members hon to har member ko 10 din milenge.</p>
+ </div>
+ <div class="resp-form-section">
+  <h3><span class="n">2</span> Members Number</h3>
+  <div><label for="respMembersNumber">Kitne members mein distribute hogi?</label>
+  <input type="number" id="respMembersNumber" min="1" max="50" step="1" value="${esc(d.membersNumber)}" inputmode="numeric" placeholder="Masalan: 4" oninput="respField('membersNumber',this.value)"></div>
+  <p class="resp-hint">Kul duration in members mein barabar distribute hogi. Masalan 30 Days mein 3 likhein to 10, 10 aur 10 din ke 3 date blocks banein ge. Asal member har date block ke samne select hoga.</p>
+ </div>
+ <div class="resp-form-section">
+  <h3><span class="n">3</span> Starting Date</h3>
+  <div class="resp-date-grid">
+   <div><label for="respStartDate">Starting Date</label>
+   <input type="date" id="respStartDate" value="${esc(d.startDate)}" onchange="respField('startDate',this.value)"></div>
+   <div><label for="respRepeatNum">Repeat</label>
+   <input type="number" id="respRepeatNum" min="1" max="999" step="1" value="${esc(d.repeatNum)}" inputmode="numeric" placeholder="3" oninput="respField('repeatNum',this.value)"></div>
+   <div><label for="respRepeatUnit">Repeat Unit</label>
+   <select id="respRepeatUnit" onchange="respField('repeatUnit',this.value)">${repeatOpts(d.repeatUnit)}</select></div>
+  </div>
+  <p class="resp-hint">Masalan Repeat 3 + Month select karein to poora plan har 3 Month mein repeat hoga.</p>
+  <p class="resp-preview" id="respPreview">${esc(respPreviewText())}</p>
+  <div style="margin-top:12px"><button class="btn gold" type="button" style="width:100%;min-height:50px;font-size:15px" onclick="respGenerate()">Plan Generate Karein</button></div>
+  <div class="resp-msg warn" id="respStaleMsg" style="display:${respStale?"block":"none"}">${editing&&respStale?"Ye purana plan purani setting par bana tha. Ab Duration poore plan ki kul duration hai aur members mein barabar distribute hogi — Plan dobara Generate karein, phir Update karein.":"Duration, Members Number, date ya Repeat badal gaya hai — Plan dobara Generate karein."}</div>
+ </div>
+ ${respSlots.length?`<div class="resp-form-section"><h3><span class="n">4</span> Har Duration ka Member</h3>${slotsHTML}</div>
+ <div class="resp-form-section"><h3><span class="n">5</span> Consumption</h3>${consHTML}
+ <div style="margin-top:12px"><button class="btn alt" type="button" onclick="respAddCons()">+ Ek aur Product</button></div></div>`:""}
+ <div class="resp-form-section">
+  <div class="field"><label for="respPlanTitle">Plan ka naam (optional)</label>
+  <input type="text" id="respPlanTitle" placeholder="Masalan: Ghar ki zimmedari" maxlength="80" autocomplete="off" value="${esc(d.title)}" oninput="respField('title',this.value)"></div>
+  ${respFormMsg?`<div class="resp-msg error" role="alert">${esc(respFormMsg)}</div>`:""}
+  <div class="row" style="margin-top:12px">
+   <div><button class="btn" id="respSubmitBtn" type="button" style="width:100%;min-height:50px" ${respSubmitReady()?"":"disabled"} onclick="respSubmitPlan()">${editing?"Update":"Submit"}</button></div>
+   <div style="flex:0 0 auto"><button class="btn alt" type="button" style="min-height:50px" onclick="respCancelForm()">Cancel</button></div>
+  </div>
+ </div></div>`}
+function respSubmitPlan(){ensureFields();
+ const fail=msg=>{respFormMsg=msg;render();showMsg(msg)};
+ if(!respGenerated||!respSlots.length)return fail("Pehle Plan Generate karein.");
+ if(respSlots.some(s=>!s.memberId))return fail("Har duration ke samne member select karein.");
+ const items=respValidCons();
+ if(!items.length)return fail("Consumption mein product, per day quantity, unit aur Expected Price (Rs per Unit) likhein.");
+ const d=respFormValues();
+ const planSlots=respSlots.map(s=>({start:s.start,end:s.end,days:s.days,memberId:s.memberId,memberName:respMemberName(s)}));
+ const seenIds=[];planSlots.forEach(s=>{if(!seenIds.includes(s.memberId))seenIds.push(s.memberId)});
+ const plan={id:respEditingId||uid(),title:respDraft.title.trim()||"Responsibility Plan",
+  durationNum:d.num,durationUnit:d.unit,durationScope:"total",membersNumber:d.membersNumber,
+  startDate:respDraft.startDate,repeatNum:d.repeatNum,repeatUnit:d.repeatUnit,
+  nextRepeatDate:respNextRepeatISO(respDraft.startDate,d.repeatNum,d.repeatUnit),
+  rounds:1,selectedIds:seenIds,consumptions:items,slots:planSlots};
+ if(respEditingId){S.responsibilityPlans=S.responsibilityPlans.map(p=>p.id===respEditingId?plan:p)}
+ else S.responsibilityPlans.unshift(plan);
+ const wasEditing=!!respEditingId,backToDetail=wasEditing&&respSelectedId===plan.id;
+ respFormOpen=false;respResetDraft();save();render();if(!backToDetail)respScrollToPlan(plan.id);
+ showMsg(wasEditing?"Plan update ho gaya.":"Plan submit ho gaya — card ban gaya hai.")}
+function respPlanTotals(plan){const totalDays=plan.slots.reduce((a,s)=>a+s.days,0);
+ return plan.consumptions.map(it=>{const qty=it.qty*totalDays;return{name:it.name,unit:it.unit,qty,expectedPrice:respItemPrice(it),totalPrice:qty*respItemPrice(it)}})}
+function respPlanExpected(plan){return plan.slots.reduce((a,s)=>a+respItemsPrice(plan.consumptions,s.days),0)}
+function respMemberWise(plan){const map={},order=[];
+ plan.slots.forEach(s=>{if(!map[s.memberId]){map[s.memberId]={name:respMemberName(s),days:0,turns:0,items:{},totalPrice:0};order.push(s.memberId)}
+  const rec=map[s.memberId];rec.days+=s.days;rec.turns+=1;
+  plan.consumptions.forEach(it=>{const key=it.name+"|"+it.unit;
+   if(!rec.items[key])rec.items[key]={name:it.name,unit:it.unit,qty:0,expectedPrice:respItemPrice(it),totalPrice:0};
+   const qty=it.qty*s.days;rec.items[key].qty+=qty;rec.items[key].totalPrice+=qty*respItemPrice(it);rec.totalPrice+=qty*respItemPrice(it)})});
+ return order.map(id=>map[id])}
+function respSummaryBox(icon,label,value,gold,note){return'<div class="resp-summary-box"><span class="resp-summary-icon">'+icon+'</span>'
+ +'<span class="resp-summary-text"><span class="resp-summary-label">'+esc(label)+'</span>'
+ +'<span class="resp-summary-value'+(gold?" gold":"")+'">'+esc(value)+'</span>'
+ +(note?'<span class="resp-summary-note">'+esc(note)+'</span>':'')+'</span></div>'}
+function respStripCell(icon,label,value,price,note){return'<div class="resp-strip-cell'+(price?" price":"")+'">'
+ +'<span class="resp-strip-label">'+icon+'<span>'+esc(label)+'</span></span>'
+ +'<span class="resp-strip-value">'+esc(value)+'</span>'
+ +(note?'<span class="resp-strip-note">'+esc(note)+'</span>':'')+'</div>'}
+function respPlanParts(plan){const totalDays=plan.slots.reduce((a,s)=>a+s.days,0),state=respPriceState(plan.consumptions);
+ const assigns=plan.slots.map((s,i)=>{const st=respSlotStatus(s.start,s.end),memberPrice=respItemsPrice(plan.consumptions,s.days),name=respMemberName(s),u=s.memberId?userById(s.memberId):null;
+  let detail=plan.consumptions.map(item=>{const qty=item.qty*s.days,price=respItemPrice(item);
+   return'<div class="resp-member-strip strip3">'
+   +respStripCell(RESP_ICONS.wheat,"Consumption",item.name+" — "+respFmtQty(item.qty)+" "+item.unit+" rozana")
+   +respStripCell(RESP_ICONS.quantity,"Total Quantity",respFmtQty(qty)+" "+item.unit)
+   +respStripCell(RESP_ICONS.wallet,"Expected Price",price>0?respFmtRs(qty*price):"Price set nahi",true,price>0?"":"Edit mein price add karein")
+   +'</div>'}).join("");
+  if(plan.consumptions.length>1)detail+='<div class="resp-member-total-price"><span class="resp-strip-label">'+RESP_ICONS.wallet
+   +'Member Expected Price'+(state.partial?' <span style="color:var(--mute)">(kuch items ki price set nahi)</span>':'')
+   +'</span><b>'+(state.none?"Price set nahi":respFmtRs(memberPrice))+'</b></div>';
+  const dateBand='<div class="resp-date-band"><div class="resp-date-band-grid">'
+   +'<span class="resp-date-band-icon">'+RESP_ICONS.calendar+'</span>'
+   +'<span class="resp-date-col"><span class="resp-date-label">Starting</span>'
+   +'<span class="resp-date-value">'+respFmtDate(s.start)+'</span></span>'
+   +'<span class="resp-date-arrow" aria-hidden="true">'+RESP_ICONS.arrow+'</span>'
+   +'<span class="resp-date-col"><span class="resp-date-label">Ending</span>'
+   +'<span class="resp-date-value">'+respFmtDate(s.end)+'</span></span></div>'
+   +'<span class="resp-duration-pill">'+s.days+(s.days===1?" Day":" Days")+'</span></div>';
+  return'<div class="resp-assign'+(st.kind==="current"?" current":st.kind==="done"?" done":"")+'">'
+   +'<div class="resp-who">'+(u?avatar(u):'<span class="avatar" aria-hidden="true">'+esc((name||"?").trim().charAt(0).toUpperCase()||"?")+'</span>')
+   +'<span class="resp-who-main"><b>'+esc(name)+'</b>'
+   +'<span class="resp-baari-pill">Baari '+(i+1)+'</span></span>'
+   +'<span class="resp-status-stack"><span class="badge '+st.cls+'">'+st.text+'</span>'
+   +(st.pill?'<span class="resp-countdown-pill">'+RESP_ICONS.clock+esc(st.pill)+'</span>':'')
+   +'</span></div>'+dateBand+detail+'</div>'}).join("");
+ const totals=respPlanTotals(plan).map(t=>'<div class="resp-t-row"><span>'+esc(t.name)+' — poore plan ki kul quantity</span><span><b>'
+  +respFmtQty(t.qty)+' '+esc(t.unit)+'</b>'
+  +(t.expectedPrice>0?'<br>'+respFmtRs(t.totalPrice)+' <span style="color:var(--mute)">('+respFmtRs(t.expectedPrice)+' per '+esc(t.unit)+')</span>':'<br><span style="color:var(--mute)">Expected Price set nahi</span>')
+  +'</span></div>').join("");
+ const memberWise=respMemberWise(plan).map(rec=>{
+  const itemsText=Object.keys(rec.items).map(k=>{const it=rec.items[k];
+   return esc(it.name)+' '+respFmtQty(it.qty)+' '+esc(it.unit)+(it.expectedPrice>0?' ('+respFmtRs(it.totalPrice)+')':'')}).join(" &middot; ");
+  return'<div class="resp-t-row"><span><b>'+esc(rec.name)+'</b> <span style="color:var(--mute)">('+rec.turns+(rec.turns===1?" baari":" baariyan")+', '+rec.days+' din)</span></span>'
+  +'<span>'+itemsText+'<br><b>'+(state.none?"Expected Price set nahi":"Expected Price: "+respFmtRs(rec.totalPrice))+'</b></span></div>'}).join("");
+ const repeat=respPlanRepeat(plan),nextRepeat=respPlanNextRepeat(plan),totalPrice=respPlanExpected(plan);
+ const summary='<div class="resp-plan-summary">'
+  +respSummaryBox(RESP_ICONS.clock,plan.durationScope==="total"?"Kul Duration:":"Har baari:",respUnitLabel(plan.durationNum,plan.durationUnit))
+  +respSummaryBox(RESP_ICONS.users,"Members:",String(respPlanMembersNumber(plan)))
+  +respSummaryBox(RESP_ICONS.calendar,"Shuruaat:",respFmtDate(plan.startDate))
+  +respSummaryBox(RESP_ICONS.repeat,"Repeat:","Har "+respUnitLabel(repeat.num,repeat.unit))
+  +respSummaryBox(RESP_ICONS.refresh,"Next Repeat:",nextRepeat?respFmtDate(nextRepeat):"—")
+  +respSummaryBox(RESP_ICONS.wallet,"Total Expected Price:",state.none?"Price set nahi":respFmtRs(totalPrice),true,
+    state.partial?"Kuch items ki price set nahi":state.none?"Edit mein price add karein":"")
+  +'</div>';
+ const totalbar='<div class="resp-totalbar"><h3>Member-wise kul zimmedari</h3>'
+  +'<div class="resp-t-row"><span>Kul baariyan / din</span><b>'+plan.slots.length+' baariyan &middot; '+totalDays+' din</b></div>'
+  +memberWise+totals
+  +'<div class="resp-t-row resp-grand-price"><span><b>Total Expected Price</b></span><b>'
+  +(state.none?"Price set nahi":respFmtRs(totalPrice))+'</b></div></div>';
+ return{summary,assigns,totalbar}}
+function respPlanActionsHTML(plan){return'<div class="resp-plan-actions">'
+ +'<button class="btn alt sm" type="button" onclick="event.stopPropagation();respDownloadPlan(\''+esc(plan.id)+'\')">Card Download</button>'
+ +'<button class="btn danger sm" type="button" onclick="event.stopPropagation();respDeletePlan(\''+esc(plan.id)+'\')">Delete</button>'
+ +'</div>'}
+function respPlanCardHTML(plan,options){const opts=options||{},parts=respPlanParts(plan);
+ const title='<span class="resp-plan-title-wrap"><span class="resp-plan-kicker">Responsibility Plan</span>'
+  +'<h2>'+esc(plan.title)+'</h2></span>';
+ const titleArea=opts.clickable
+  ?'<button class="resp-plan-open-btn" type="button" onclick="event.stopPropagation();openRespPlan(\''+esc(plan.id)+'\')" aria-label="'+esc(plan.title)+' Child Card kholein">'+title+'<span class="resp-plan-chevron" aria-hidden="true">›</span></button>'
+  :title;
+ const edit=opts.edit===false?""
+  :'<button class="resp-plan-edit-btn" type="button" onclick="event.stopPropagation();respEditPlan(\''+esc(plan.id)+'\')" aria-label="'+esc(plan.title)+' edit karein">'
+   +RESP_ICONS.pencil+'Edit</button>';
+ /* Child list mein sirf summary card: member cards/details neeche
+    nahi aatein — woh Child click karne par header ke neeche aati
+    hain. */
+ return'<article class="card resp-plan-card'+(opts.clickable?' resp-child-card':'')+'" data-resp-plan="'+esc(plan.id)+'"'
+  +(opts.clickable?' onclick="openRespPlan(\''+esc(plan.id)+'\')"':'')+'>'
+  +'<div class="resp-plan-head"><div class="resp-plan-head-top"><span class="resp-plan-icon">'+RESP_ICONS.clipboard+'</span>'
+  +titleArea+edit+'</div>'+parts.summary+'</div>'
+  +(opts.summaryOnly?""
+   :'<div class="resp-plan-body">'+parts.assigns+parts.totalbar
+    +(opts.actions===false?"":respPlanActionsHTML(plan))+'</div>')
+  +'</article>'}
+/* Parent collective: Total Responsibilities tamam Child cards,
+   Total Members tamam Child cards par likhe Members number ka
+   total (masalan Ato par Members 4 ho to Parent par bhi 4, chahe
+   date blocks mein ek member dobara aaye), Total Estimated Price
+   tamam Child cards ke Total Expected Price ka combined total.
+   Ye sirf estimate hai — Cash/Bank/Saving/Liabilities ko touch
+   nahi karta. */
+function respParentTotals(){const plans=respPlans(),oldCards=extraCardsOf("responsibility");
+ let totalMembers=0,totalEstimated=0,pricedItems=0,totalItems=0;
+ plans.forEach(plan=>{totalEstimated+=respPlanExpected(plan);
+  totalMembers+=respPlanMembersNumber(plan);
+  plan.consumptions.forEach(it=>{totalItems++;if(respItemPrice(it)>0)pricedItems++})});
+ return{plans,oldCards,totalResponsibilities:plans.length+oldCards.length,
+  totalMembers,totalEstimated,
+  priceNone:plans.length>0&&pricedItems===0,
+  pricePartial:pricedItems>0&&pricedItems<totalItems}}
+function respCollectiveCell(label,value,gold,note){return'<div class="resp-collective-cell">'
+ +'<span class="resp-collective-label">'+esc(label)+'</span>'
+ +'<span class="resp-collective-value'+(gold?' gold':'')+'">'+esc(value)+'</span>'
+ +(note?'<span class="resp-collective-note">'+esc(note)+'</span>':'')+'</div>'}
+function respParentCollectiveHTML(t){return'<div class="resp-parent-collective">'
+ +respCollectiveCell("Total Responsibilities",String(t.totalResponsibilities))
+ +respCollectiveCell("Total Members",String(t.totalMembers))
+ +respCollectiveCell("Total Estimated Price",t.priceNone?"Price set nahi":respFmtRs(t.totalEstimated),true,
+   t.pricePartial?"Kuch items ki price set nahi":t.priceNone?"Edit mein price add karein":"")
+ +'</div>'}
+/* Parent card: sirf Responsibility card + mandatory collective
+   fields. Child cards aur un ki member details Parent ke andar
+   ya neeche bilkul nahi aatein — woh Parent click karne par
+   Responsibility header ke neeche aate hain. */
+function respParentCardHTML(context){const t=respParentTotals();
+ const openFn=context==="head"?"openHeadExtraCat('responsibility')":"openExtraCat('responsibility')";
+ return'<article class="headlistcard vipmonth extracatcard resp-parent-card" onclick="'+openFn+'">'
+  +'<button class="resp-parent-open" type="button" onclick="event.stopPropagation();'+openFn+'" aria-label="Responsibility Parent Card kholein">'
+  +'<span class="row" style="align-items:center"><span class="ico" style="width:54px;height:54px;font-size:27px;flex:none">🤝</span>'
+  +'<span class="grow"><span class="vipbadge">'+t.totalResponsibilities+' Card'+(t.totalResponsibilities===1?'':'s')+'</span>'
+  +'<span class="hname" style="display:block;margin-top:5px">Responsibility</span></span>'
+  +'<span style="font-size:26px;color:#f0d48a;font-weight:900;flex:none">›</span></span>'
+  +respParentCollectiveHTML(t)+'</button></article>'}
+function respTopAvatarHTML(){const pr=currentProfile();
+ return pr.photo?'<img class="topavatar" src="'+safePhoto(pr.photo)+'" alt="'+esc(pr.name)+'" title="'+esc(pr.name)+'" onclick="openMyProfile()">'
+ :'<button class="topavatar" title="'+esc(pr.name)+'" aria-label="My Profile" onclick="openMyProfile()">'
+  +esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")+'</button>'}
+function respBellHTML(){const un=unreadCount();
+ return'<button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;'
+ +(un?'<span class="nbadge">'+(un>99?"99+":un)+'</span>':"")+'</button>'}
+function respParentHeadHTML(context){const t=respParentTotals();
+ return'<header class="topbar cardhead hascreate"><div class="headrow">'
+  +'<button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button>'
+  +'<div class="headicon" aria-hidden="true">🤝</div>'
+  +'<div class="headtitle"><div class="headkicker">'+(context==="head"?"Head • Extra":"Extra")+'</div><h1>Responsibility</h1></div>'
+  +respBellHTML()+respTopAvatarHTML()+'</div>'
+  +'<div class="cardheadamt resp-parent-headamt">'+respParentCollectiveHTML(t)+'</div></header>'
+  +headCreateBtn(["respCreateOpen()","Create Responsibility"])}
+function respChildHeadHTML(plan){const parts=respPlanParts(plan);
+ return'<header class="topbar cardhead resp-child-head"><div class="headrow">'
+  +'<button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button>'
+  +'<div class="headicon" aria-hidden="true">'+RESP_ICONS.clipboard+'</div>'
+  +'<div class="headtitle"><div class="headkicker">Responsibility Plan</div><h1>'+esc(plan.title)+'</h1></div>'
+  +respBellHTML()+respTopAvatarHTML()+'</div>'
+  +'<div class="cardheadamt resp-child-headamt"><div class="resp-child-editrow"><span>Child Card</span>'
+  +'<button class="resp-plan-edit-btn" type="button" onclick="respEditPlan(\''+esc(plan.id)+'\')" aria-label="'+esc(plan.title)+' edit karein">'
+  +RESP_ICONS.pencil+'Edit</button></div>'+parts.summary+'</div></header>'}
+function respDeletePlan(id){const plan=respPlanById(id);if(!plan)return;
+ if(!askPakka('"'+plan.title+'" Responsibility plan delete karein?'))return;
+ S.responsibilityPlans=S.responsibilityPlans.filter(p=>p.id!==id);
+ if(respSelectedId===id)respSelectedId=null;
+ if(respEditingId===id){respFormOpen=false;respResetDraft()}
+ save();render();showMsg("Plan delete ho gaya.")}
+function respPlanToText(plan){const lines=[],repeat=respPlanRepeat(plan),nextRepeat=respPlanNextRepeat(plan);
+ lines.push(plan.title);
+ lines.push((plan.durationScope==="total"?"Kul Duration: ":"Har baari: ")+respUnitLabel(plan.durationNum,plan.durationUnit)+" | Shuruaat: "+respFmtDate(plan.startDate));
+ lines.push("Members: "+respPlanMembersNumber(plan)+" | Repeat: Har "+respUnitLabel(repeat.num,repeat.unit)+(nextRepeat?" | Next Repeat: "+respFmtDate(nextRepeat):""));
+ lines.push("Total Expected Price: "+(respPriceState(plan.consumptions).none?"Price set nahi":respFmtRs(respPlanExpected(plan))));
+ lines.push("");
+ plan.slots.forEach((s,i)=>{const st=respSlotStatus(s.start,s.end);
+  lines.push("Baari "+(i+1)+": "+respMemberName(s)+" ("+st.text+(st.pill?" — "+st.pill:"")+")");
+  lines.push("  Starting: "+respFmtDate(s.start)+" | Ending: "+respFmtDate(s.end)+" ("+s.days+(s.days===1?" Day":" Days")+")");
+  plan.consumptions.forEach(it=>{const qty=it.qty*s.days,price=respItemPrice(it);
+   lines.push("  - "+it.name+": "+respFmtQty(qty)+" "+it.unit+" ("+respFmtQty(it.qty)+" "+it.unit+" rozana)"
+   +(price>0?" | Expected Price: "+respFmtRs(qty*price)+" ("+respFmtRs(price)+" per "+it.unit+")":" | Expected Price set nahi"))});
+  lines.push("  Member Expected Price: "+(respPriceState(plan.consumptions).none?"Price set nahi":respFmtRs(respItemsPrice(plan.consumptions,s.days))))});
+ lines.push("");lines.push("Member-wise kul zimmedari:");
+ respMemberWise(plan).forEach(rec=>{
+  const itemsText=Object.keys(rec.items).map(k=>{const it=rec.items[k];
+   return it.name+" "+respFmtQty(it.qty)+" "+it.unit+(it.expectedPrice>0?" ("+respFmtRs(it.totalPrice)+")":"")}).join(", ");
+  lines.push("  "+rec.name+" ("+rec.days+" din): "+itemsText+" | Expected Price: "
+   +(respPriceState(plan.consumptions).none?"Price set nahi":respFmtRs(rec.totalPrice)))});
+ return lines.join("\n")}
+function respDownloadPlan(id){const plan=respPlanById(id);if(!plan)return;
+ const name=(plan.title||"responsibility-plan").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"responsibility-plan";
+ const blob=new Blob([respPlanToText(plan)],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name+".txt";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function renderResponsibilityModule(context){ensureFields();
+ const plans=respPlans(),oldCards=extraCardsOf("responsibility"),editing=!!respEditingId&&respFormOpen;
+ const selected=!respFormOpen&&respSelectedId?respPlanById(respSelectedId):null;
+ if(respSelectedId&&!selected&&!respFormOpen)respSelectedId=null;
+ const backBtn=context==="head"
+  ?`<button class="btn alt sm" onclick="backToHeadExtraCats()">‹ Extra</button>`
+  :`<button class="btn alt sm" onclick="backToExtraCats()">‹ Extra</button>`;
+ if(selected){const parts=respPlanParts(selected);
+  $("#app").innerHTML=respChildHeadHTML(selected)+`
+  <div class="cardheadrow"><button class="btn alt sm" onclick="backToRespPlans()">‹ Responsibility</button></div>
+  <div class="resp-plan-body resp-detail-body" data-resp-plan="${esc(selected.id)}">${parts.assigns}${parts.totalbar}${respPlanActionsHTML(selected)}</div>`
+  +navHTML();return}
+ let body=`<div class="cardheadrow">${backBtn}</div>`;
+ if(!S.users.length&&!respFormOpen)body+=`<div class="card"><div class="empty resp-empty"><strong>Pehle Members mein member add karein.</strong>
+  <div style="margin-top:10px"><button class="btn gold" type="button" onclick="goMod('users')">Members Kholein</button></div></div></div>`;
+ if(respFormOpen)body+=respFormHTML();
+ if(!editing){
+  if(!respFormOpen)body+=`<div class="childheadrow"><h2>Child Cards</h2></div>`;
+  if(plans.length)body+=plans.map(plan=>respPlanCardHTML(plan,{clickable:true,summaryOnly:true})).join("");
+  else if(!oldCards.length&&S.users.length)body+=`<div class="card"><div class="empty resp-empty"><strong>Abhi koi responsibility card nahi hai</strong>Upar Create dabakar pehla plan banayein.</div></div>`;
+  if(oldCards.length)body+=`<div class="childheadrow"><h2>Purane Responsibility Cards</h2></div>`
+   +oldCards.map(h=>context==="head"?headCardHTML(h):extraCardHTML(h)).join("");
+ }
+ $("#app").innerHTML=respParentHeadHTML(context)+body+navHTML()}
+
+function renderExtraCat(cat){if(cat==="responsibility")return renderResponsibilityModule("extra");const t=extraCatTotals(cat);
  $("#app").innerHTML=extraCatHeadHTML(cat)+`
  <div class="cardheadrow"><button class="btn alt sm" onclick="backToExtraCats()">‹ Extra</button></div>
  <div class="childheadrow"><h2>Child Cards</h2></div>
@@ -3696,7 +5047,8 @@ function renderExtraCat(cat){const t=extraCatTotals(cat);
 /* Head > Extra mein category card bilkul Head card jaisa hai —
    Available Balance aur Income Estimate / Expenses Estimate /
    Transfer / Expenses / Remaining andar wale cards ke collective. */
-function headExtraCatCardHTML(cat){const t=extraCatTotals(cat);
+function headExtraCatCardHTML(cat){if(cat==="responsibility")return respParentCardHTML("head");
+ const t=extraCatTotals(cat);
  return `<button class="headlistcard vipmonth extracatcard" onclick="openHeadExtraCat('${cat}')">
  <div class="row" style="align-items:center"><div class="ico" style="width:54px;height:54px;font-size:27px;flex:none">${extraCatIcon(cat)}</div>
  <div class="grow"><span class="vipbadge">${t.count} Card${t.count===1?"":"s"}</span>
@@ -3718,7 +5070,7 @@ function headExtraCatHeadHTML(cat){const t=extraCatTotals(cat);
  <div class="headblocks estsplit">${block("Income Estimate",t.incEst,"gold")}${block("Expenses Estimate",t.est,"gold")}</div>
  <div class="headblocks estrest">${block("Transfer Amount",t.tr,"gold")}${block("Expenses",t.ex)}${block("Remaining Amount",t.rem,t.rem<0?"red":"gold")}</div></div></header>`
  +headCreateBtn(["createHeadForm('extra','"+cat+"')","Create Card — "+extraCatLabel(cat)])}
-function renderHeadExtraCat(cat){const t=extraCatTotals(cat);
+function renderHeadExtraCat(cat){if(cat==="responsibility")return renderResponsibilityModule("head");const t=extraCatTotals(cat);
  $("#app").innerHTML=headExtraCatHeadHTML(cat)+`
  <div class="cardheadrow"><button class="btn alt sm" onclick="backToHeadExtraCats()">‹ Extra</button></div>
  <div class="childheadrow"><h2>Child Cards</h2></div>
@@ -4621,13 +5973,14 @@ function openHead(id){const h=headById(id);
  /* Module (Monthly Management / All Finance) ke Head tab se card click
     ho to Head module mein wohi linked card khulta hai. */
  mod="expenses";
- if(h){headScope=h.scope;if(h.scope==="extra")headExtraCat=extraCatOf(h);if(h.monthId){selMonth=h.monthId;purMonth=h.monthId}}selHead=id;headTab="estimate";headPanelOpen=true;estSubTab="income";incEstDraft=null;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];estCurrent=null;hexpCart=[];hexpCurrent=null;openHeadInv=null;headTrTo="cash";headTrLiab=null;headTrAmtVal="";headTrSource=null;parentTransferOpen=false;posReset();navTop=true;render()}
+ if(h){headScope=h.scope;if(h.scope==="extra")headExtraCat=extraCatOf(h);if(h.monthId){selMonth=h.monthId;purMonth=h.monthId}}selHead=id;headTab="estimate";headPanelOpen=true;estSubTab="expenses";incEstDraft=null;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];estCurrent=null;hexpCart=[];hexpCurrent=null;openHeadInv=null;headTrTo="cash";headTrLiab=null;headTrAmtVal="";headTrSource=null;parentTransferOpen=false;posReset();navTop=true;render()}
 function backToHeads(){selHead=null;estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;estCart=[];hexpCart=[];openHeadInv=null;headTrLiab=null;headTrAmtVal="";headTrSource=null;parentTransferOpen=false;navTop=true;render()}
 function backToParentCard(parentId){estimateRows=null;headExpenseRows=null;estimateCurrent=null;headExpenseCurrent=null;openHead(parentId)}
 function createExtraChoice(){modal(`<h3>Create Card — Extra</h3>
- ${EXTRA_CATS.map(a=>`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="createHeadForm('extra','${a[0]}')">${a[2]} ${a[1]}</button>`).join("")}
+ <button class="btn gold" style="width:100%;margin-bottom:10px" onclick="respGoCreate()">🤝 Responsibility</button>
+ <button class="btn gold" style="width:100%;margin-bottom:10px" onclick="createHeadForm('extra','extraexpenses')">✨ Extra Expenses</button>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button></div>`)}
-function createHeadForm(scope=headScope||"monthly",cat){ensureFields();headScope=scope;
+function createHeadForm(scope=headScope||"monthly",cat){ensureFields();if(scope==="extra"&&cat==="responsibility")return respGoCreate();headScope=scope;
  if(scope==="extra"){pendingExtraCat=["responsibility","extraexpenses"].includes(cat)?cat:(mod==="extra"?selExtraCat:headExtraCat);
   if(!pendingExtraCat)return createExtraChoice()}
  pickIcon=scope==="monthly"?"📅":"🏗️";const isCard=scope==="monthly";
@@ -4824,7 +6177,7 @@ function submitHeadEntries(kind){const h=headById(selHead);if(!h)return;
   ensureFields();const u=S.units.find(x=>x.id===r.unitId);
   rec.unitId=r.unitId;rec.unitName=u?u.name:(r.unitName||"");rec.unitPrice=+r.unitPrice;rec.qty=+r.qty;rec.amount=rec.unitPrice*rec.qty;
   if(kind==="estimate")h.estimates.push(rec);else h.headExpenses.push(rec)});
- if(kind==="estimate"){estimateRows=null;estimateCurrent=null}else{headExpenseRows=null;headExpenseCurrent=null}
+ if(kind==="estimate"){estimateRows=null;estimateCurrent=null;incEstSyncSaved(h)}else{headExpenseRows=null;headExpenseCurrent=null}
  save();render();showMsg((kind==="estimate"?"Estimate":"Expenses")+" submit ho gaya — Report neeche show ho raha hai. Total "+rs(rows.reduce((a,r)=>a+(+r.amount),0)))}
 /* ---------- CARD EXPENSES (Monthly Management / All Finance) ----------
    Product Inventory module se select hota hai, bilkul Estimate ki tarah.
@@ -4945,10 +6298,11 @@ function editHeadEntry(kind,id){const h=headById(selHead);if(!h)return;
    if(!(+v[0]>0))return showMsg("Sahi amount likhein.");x.amount=+v[0];
    if(/^\d{4}-\d{2}-\d{2}$/.test(v[1].trim()))x.date=v[1].trim();
   }
+  if(kind==="estimate")incEstSyncSaved(h);
   save();render()})}
 function delHeadEntry(kind,id){const h=headById(selHead);if(!h)return;
  if(!askPakka("Ye entry delete karein?"))return;
- if(kind==="estimate")h.estimates=h.estimates.filter(x=>x.id!==id);
+ if(kind==="estimate"){h.estimates=h.estimates.filter(x=>x.id!==id);incEstSyncSaved(h)}
  else h.headExpenses=h.headExpenses.filter(x=>x.id!==id);
  save();render()}
 function addSubHead(headId){const h=headById(headId);if(!h)return;
@@ -4963,7 +6317,7 @@ function editSubHead(headId,id){const h=headById(headId);if(!h)return;const sh=h
 function delSubHead(headId,id){const h=headById(headId);if(!h)return;
  if(!askPakka("Sub-head delete karein? Us ki estimate/expenses history bhi delete ho jayegi."))return;
  h.subheads=h.subheads.filter(x=>x.id!==id);
- h.estimates=h.estimates.filter(x=>x.subheadId!==id);
+ h.estimates=h.estimates.filter(x=>x.subheadId!==id);incEstSyncSaved(h);
  h.headExpenses=h.headExpenses.filter(x=>x.subheadId!==id);
  estimateRows=entryDraft("estimate").filter(x=>x.subheadId!==id);
  headExpenseRows=entryDraft("expenses").filter(x=>x.subheadId!==id);
@@ -5050,7 +6404,7 @@ function renderMonthlyExpenses(){ensureFields();
   cards.map(c=>headCardHTML(c)+parentCombineHistoryHTML(c)).join("")+navHTML();return}
  if(headScope==="extra"){
   if(headExtraCat)return renderHeadExtraCat(headExtraCat);
-  const total=headsForScope("extra").length;
+  const total=headsForScope("extra").length+respPlans().length;
   $("#app").innerHTML=head("Head — Extra","","✨","Head • Extra",["createExtraChoice()","Create Card — Extra"])+`
   <button class="btn alt sm" style="margin-bottom:10px" onclick="backToHeadScopes()">‹ Head</button>
   <div class="row between" style="margin:2px 2px 10px"><h3 style="margin:0">Created Heads — Extra</h3>
@@ -5153,14 +6507,14 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
  <div class="field"><label>Current Password</label><input id="curPw" type="password" inputmode="numeric"></div>
  <div class="field"><label>New Password</label><input id="newPw" type="password" inputmode="numeric"></div>
  <button class="btn" style="width:100%" onclick="changeClosePw()">Password Change Karein</button></div>`+navHTML()}
-function exportBackup(){const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+function exportBackup(){ensureFields();const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="Household_Backup_"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function importBackup(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const d=JSON.parse(r.result);
   if(!d||!Array.isArray(d.users)||!Array.isArray(d.months))throw 0;
   if(!askPakka("Backup restore karein? Maujooda data replace ho jayega."))return;
-  S=d;save();mod="dashboard";render();showMsg("Backup restore ho gaya.")}
+  if(!Array.isArray(d.responsibilityPlans))d.responsibilityPlans=[];S=d;respFormOpen=false;respSelectedId=null;respResetDraft();incEstDraft=null;estSubTab="expenses";selExtraCard=null;selExtraCat=null;headExtraCat=null;selHead=null;save();mod="dashboard";render();showMsg("Backup restore ho gaya.")}
   catch(e){showMsg("Ye sahi backup file nahi hai.")}};
  r.readAsText(f)}
 function changeClosePw(){if($("#curPw").value!==(S.closePw||"1234"))return showMsg("Current password galat hai.");
@@ -5179,11 +6533,15 @@ function scrollTrSelected(){document.querySelectorAll(".trcircles").forEach(row=
  row.scrollLeft=Math.max(0,sel.offsetLeft-(row.clientWidth-sel.offsetWidth)/2)})}
 function render(){closeModal();role="admin";view="admin";const keepY=window.scrollY||0,toTop=navTop;navTop=false;
  ({dashboard:renderDashboard,users:renderUsers,manage:renderManage,income:renderManage,inventory:renderInventory,purchasing:renderManage,expenses:renderMonthlyExpenses,finance:renderFinance,yearly:renderYearly,extra:renderExtra,savings:renderSavings,reports:renderReports,history:renderHistory,settings:renderSettings}[mod]||renderDashboard)();
+ /* Member history se source card par gaye hon to wapas isi member
+    ki history/detail par aane ka button bottom navigation ke upar
+    rehta hai — navigation detail ko permanently nahi dhakti. */
+ if(memReturn&&mod!=="users"){const rb=document.createElement("button");
+  rb.type="button";rb.className="memreturnbtn";rb.textContent="‹ Member History";
+  rb.onclick=memBackFromSource;document.getElementById("app").appendChild(rb)}
  applyViewOnly(document);window.scrollTo(0,toTop?0:keepY);scrollTrSelected()}
 ensureFields();render();
 /* Page band/background hone par bhi data foran save ho jaye. */
 window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
 </script></body></html>
-
-<!-- Household Financial Admin update 2026-12-31 14:55 PKT -->
