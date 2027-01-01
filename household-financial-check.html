@@ -3,6 +3,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial Check</title>
 <meta name="color-scheme" content="light">
+<!-- Build 202701011625 — Profile Picture Gol Daira Crop:
+     Member Create/Edit aur Admin Profile mein picture select
+     karte hi full-screen crop screen khulti hai: beech mein
+     bara gol daira, bahar wala hissa dim, picture ungli/mouse
+     se drag/move, pinch + slider + +/- button se Zoom In/Out,
+     Reset/Fit se dobara center fit. Picture hamesha dairay ko
+     poora cover karti hai, khaali jagah nahi aati. Save
+     Picture par sirf dairay ke andar wala hissa square crop
+     hokar (512px JPEG compress) profile picture banta hai —
+     form preview, member card, header, notification/avatar
+     har jagah wohi fit picture waisi hi nazar aati hai, aadhi
+     crop nahi hoti. Cancel par purani picture mehfooz rehti
+     hai. Mojooda picture par click ya Picture Adjust Karein
+     se dobara crop/adjust ho sakta hai. Cropped picture
+     reload aur backup/restore ke baad bhi waisi hi rehti
+     hai. Baqi design/hisaab/data/approval/password/module
+     access preserve hain. -->
 <!-- Build 202701011555 — Member Head Card Create + Approval:
      Koi bhi logged-in member Head ke andar naya card bana sakta
      hai (Monthly Parent/Child, Monthly Management, All Finance
@@ -203,7 +220,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build-version" content="202701011555">
+<meta name="build-version" content="202701011625">
 <link rel="icon" href="data:,">
 <style>
 :root{--navy:#081a38;--navy2:#12305f;--gold:#c9a24b;--gold2:#f0d48a;--bg:#f4f6fb;--card:#fff;--ink:#12203c;--mute:#6b7690;--line:#e6eaf2;--green:#15965c;--red:#c0392b}
@@ -266,6 +283,22 @@ nav button{flex:1;border:0;background:none;padding:8px 0 7px;font-size:.66rem;fo
 nav button b{display:block;font-size:1.2rem}nav button.sel{color:#fff;background:linear-gradient(140deg,#0d2a57,#081a38)}nav button.sel b{color:var(--gold2)}
 .modal{position:fixed;inset:0;background:rgba(6,17,36,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:20px 18px 28px;box-shadow:0 -14px 40px rgba(0,0,0,.3)}
+.photoprevrow{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+.photoprevrow .avatar{width:72px;height:72px;cursor:pointer}
+.cropwrap{position:fixed;inset:0;z-index:90;background:#06152e;color:#fff;display:flex;justify-content:center}
+.cropinner{width:100%;max-width:560px;height:100dvh;display:flex;flex-direction:column;padding:16px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.crophead h3{color:#fff;font-size:1.2rem;margin:0 0 4px}
+.crophead p{margin:0 0 12px;color:#c9d6ee;font-size:.88rem}
+.cropstage{position:relative;flex:1;min-height:240px;overflow:hidden;border-radius:22px;background:#0a2148;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.cropstage:active{cursor:grabbing}
+.cropstage img{position:absolute;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.cropcircle{position:absolute;border:3px solid var(--gold2);border-radius:50%;box-shadow:0 0 0 9999px rgba(4,12,28,.66),inset 0 0 0 1px rgba(255,255,255,.35);pointer-events:none}
+.cropzoom{display:flex;align-items:center;gap:10px;margin-top:14px}
+.cropzoom button{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid rgba(240,212,138,.6);background:rgba(255,255,255,.08);color:#fff;font-size:24px;font-weight:900;cursor:pointer;padding:0}
+.cropzoom input[type=range]{flex:1;min-width:0;width:auto}
+.cropreset{align-self:center;margin-top:6px;background:none;border:0;color:var(--gold2);font:inherit;font-weight:850;cursor:pointer;padding:8px 14px}
+.cropbtns{display:flex;gap:10px;margin-top:8px}
+.cropbtns .btn{flex:1}
 .iconpick{display:flex;flex-wrap:wrap;gap:8px}.iconpick button{width:48px;height:48px;font-size:23px;border:1.5px solid var(--line);background:#fff;border-radius:50%;cursor:pointer}
 .iconpick button.sel{border-color:var(--gold);background:#fdf3d8}
 .vip{background:radial-gradient(340px 200px at 112% -30%,rgba(201,162,75,.45),transparent 60%),linear-gradient(140deg,#0d2a57,#06152e);color:#fff;border:1px solid var(--gold);border-radius:26px;padding:20px;position:relative;overflow:hidden;box-shadow:0 16px 34px rgba(8,26,56,.35)}
@@ -5514,6 +5547,166 @@ function renderManage(){
  ${manageIncomeBody(closed)}
  ${!closed?`<button class="closered" onclick="closeMonthForm()">🔒 Close Month ›</button>`:""}`+navHTML()}
 
+/* ---------- PROFILE PICTURE CROP — GOL DAIRA ----------
+   Member Create/Edit aur Admin Profile mein picture select
+   karte hi ye crop screen khulti hai. Beech mein bara gol
+   daira hota hai, bahar wala hissa dim nazar aata hai.
+   Picture ungli/mouse se drag/move hoti hai, pinch, slider
+   aur +/- button se Zoom In/Out hota hai, Reset/Fit picture
+   ko dobara center fit kar deta hai. Zoom/move ki limits
+   aisi hain ke picture hamesha dairay ko poora cover kare,
+   khaali jagah kabhi na aaye. Save Picture par sirf dairay
+   ke andar wala hissa square crop hokar compress (512px
+   JPEG) profile picture banta hai, is liye preview, member
+   card, header aur avatar har jagah wohi fit picture waisi
+   hi nazar aati hai. Cancel par purani picture mehfooz
+   rehti hai. Mojooda picture par click ya Picture Adjust
+   Karein se dobara adjust ho sakta hai. */
+let cropState=null;
+function cropClamp(){const c=cropState;if(!c)return;
+ c.scale=Math.min(c.maxScale,Math.max(c.minScale,c.scale));
+ const w=c.nw*c.scale,h=c.nh*c.scale,half=c.D/2;
+ c.x=Math.min(c.cx-half,Math.max(c.cx+half-w,c.x));
+ c.y=Math.min(c.cy-half,Math.max(c.cy+half-h,c.y))}
+function cropDraw(){const c=cropState;if(!c)return;cropClamp();
+ const img=document.getElementById("cropImg"),cir=document.getElementById("cropCircle"),sl=document.getElementById("cropZoom");
+ if(img){img.style.width=(c.nw*c.scale)+"px";img.style.height=(c.nh*c.scale)+"px";
+  img.style.left=c.x+"px";img.style.top=c.y+"px"}
+ if(cir){cir.style.width=c.D+"px";cir.style.height=c.D+"px";
+  cir.style.left=(c.cx-c.D/2)+"px";cir.style.top=(c.cy-c.D/2)+"px"}
+ if(sl)sl.value=String(c.scale/c.minScale)}
+function cropLayout(fit){const c=cropState,st=document.getElementById("cropStage");if(!c||!st)return;
+ const oldD=c.D||0,oldCx=c.cx||0,oldCy=c.cy||0;
+ const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;
+ c.cx=w/2;c.cy=h/2;c.D=Math.max(160,Math.min(w,h)*0.88);
+ c.minScale=c.D/Math.min(c.nw,c.nh);c.maxScale=c.minScale*4;
+ if(fit||!oldD){c.scale=c.minScale;
+  c.x=c.cx-c.nw*c.scale/2;c.y=c.cy-c.nh*c.scale/2}
+ else{const r=c.D/oldD;
+  const dx=((c.x+c.nw*c.scale/2)-oldCx)*r,dy=((c.y+c.nh*c.scale/2)-oldCy)*r;
+  c.scale*=r;c.x=c.cx+dx-c.nw*c.scale/2;c.y=c.cy+dy-c.nh*c.scale/2}
+ cropDraw()}
+function cropSetZoom(z,px,py){const c=cropState;if(!c)return;
+ z=Math.min(4,Math.max(1,z));
+ if(px===undefined){px=c.cx;py=c.cy}
+ const ns=c.minScale*z,ix=(px-c.x)/c.scale,iy=(py-c.y)/c.scale;
+ c.scale=ns;c.x=px-ix*ns;c.y=py-iy*ns;cropDraw()}
+function cropZoomBtn(dir){const c=cropState;if(c)cropSetZoom(c.scale/c.minScale*(dir>0?1.18:1/1.18))}
+function cropZoomSlider(v){cropSetZoom(+v||1)}
+function cropReset(){cropLayout(true)}
+function cropBindStage(){const st=document.getElementById("cropStage");if(!st)return;
+ st.addEventListener("pointerdown",e=>{const c=cropState;if(!c)return;
+  try{st.setPointerCapture(e.pointerId)}catch(err){}
+  const r=st.getBoundingClientRect();
+  c.pointers[e.pointerId]={x:e.clientX-r.left,y:e.clientY-r.top};
+  const pts=Object.values(c.pointers);
+  if(pts.length===2){const mx=(pts[0].x+pts[1].x)/2,my=(pts[0].y+pts[1].y)/2;
+   c.pinch={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),
+    z:c.scale/c.minScale,ix:(mx-c.x)/c.scale,iy:(my-c.y)/c.scale}}
+  e.preventDefault()});
+ st.addEventListener("pointermove",e=>{const c=cropState;if(!c||!c.pointers[e.pointerId])return;
+  const r=st.getBoundingClientRect(),nx=e.clientX-r.left,ny=e.clientY-r.top;
+  const prev=c.pointers[e.pointerId];c.pointers[e.pointerId]={x:nx,y:ny};
+  const pts=Object.values(c.pointers);
+  if(pts.length>=2&&c.pinch){
+   const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   const mx=(pts[0].x+pts[1].x)/2,my=(pts[0].y+pts[1].y)/2;
+   const z=Math.min(4,Math.max(1,c.pinch.z*(c.pinch.d?d/c.pinch.d:1)));
+   c.scale=c.minScale*z;c.x=mx-c.pinch.ix*c.scale;c.y=my-c.pinch.iy*c.scale;cropDraw()}
+  else if(pts.length===1){c.x+=nx-prev.x;c.y+=ny-prev.y;cropDraw()}
+  e.preventDefault()});
+ const up=e=>{const c=cropState;if(!c)return;delete c.pointers[e.pointerId];
+  if(Object.keys(c.pointers).length<2)c.pinch=null};
+ st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+ st.addEventListener("wheel",e=>{const c=cropState;if(!c)return;e.preventDefault();
+  const r=st.getBoundingClientRect();
+  cropSetZoom(c.scale/c.minScale*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false})}
+window.addEventListener("resize",()=>{if(cropState)cropLayout(false)});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&cropState)closePhotoCrop()});
+function closePhotoCrop(){const c=cropState;cropState=null;
+ const d=document.getElementById("cropWrap");if(d)d.remove();
+ if(c&&c.revokeUrl)URL.revokeObjectURL(c.revokeUrl)}
+function openPhotoCrop(src,target,revokeUrl){
+ if(role==="user")return showMsg("Member picture change nahi kar sakta — Admin se kahein.");
+ closePhotoCrop();
+ const img=new Image();
+ img.onload=()=>{
+  cropState={img:img,target:target,revokeUrl:revokeUrl||"",
+   nw:img.naturalWidth,nh:img.naturalHeight,scale:1,minScale:1,maxScale:4,
+   x:0,y:0,cx:0,cy:0,D:0,pointers:{},pinch:null};
+  const d=document.createElement("div");d.className="cropwrap";d.id="cropWrap";
+  d.innerHTML=`<div class="cropinner">
+   <div class="crophead"><h3>⭕ Profile Picture Set Karein</h3>
+   <p>Picture ko ungli ya mouse se move karein. Zoom In / Out karke chehra gol dairay ke andar fit karein — dairay ke bahar wala hissa save nahi hoga.</p></div>
+   <div class="cropstage" id="cropStage"><img id="cropImg" alt=""><div class="cropcircle" id="cropCircle"></div></div>
+   <div class="cropzoom"><button type="button" aria-label="Zoom Out" onclick="cropZoomBtn(-1)">−</button>
+   <input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom" oninput="cropZoomSlider(this.value)">
+   <button type="button" aria-label="Zoom In" onclick="cropZoomBtn(1)">+</button></div>
+   <button type="button" class="cropreset" onclick="cropReset()">⟲ Reset / Fit — picture dobara center mein fit karein</button>
+   <div class="cropbtns"><button type="button" class="btn alt" onclick="closePhotoCrop()">Cancel</button>
+   <button type="button" class="btn gold" onclick="savePhotoCrop()">✓ Save Picture</button></div>
+  </div>`;
+  document.body.appendChild(d);
+  document.getElementById("cropImg").src=src;
+  cropBindStage();cropLayout(true)};
+ img.onerror=()=>{if(revokeUrl)URL.revokeObjectURL(revokeUrl);
+  showMsg("Ye picture khul nahi saki — doosri picture select karein.")};
+ img.src=src}
+/* Phone ki lambi/wide picture pehle sahi rukh (EXIF) mein
+   munasib size par aa jati hai, phir crop screen khulti hai
+   taake chehra ulta ya aadha na aaye aur storage full na ho. */
+function cropFromFile(file,target){
+ if(!file)return;
+ if(file.type&&file.type.indexOf("image/")!==0)return showMsg("Sirf picture select karein.");
+ const fallback=()=>{const u=URL.createObjectURL(file);openPhotoCrop(u,target,u)};
+ if(window.createImageBitmap){
+  createImageBitmap(file,{imageOrientation:"from-image"}).then(bmp=>{
+   try{const max=1600,sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const cv=document.createElement("canvas");
+    cv.width=Math.max(1,Math.round(bmp.width*sc));
+    cv.height=Math.max(1,Math.round(bmp.height*sc));
+    const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.drawImage(bmp,0,0,cv.width,cv.height);
+    if(bmp.close)bmp.close();
+    cv.toBlob(b=>{if(!b)return fallback();
+     const u=URL.createObjectURL(b);openPhotoCrop(u,target,u)},"image/jpeg",0.92);
+   }catch(e){fallback()}
+  }).catch(fallback);
+ }else fallback()}
+function savePhotoCrop(){const c=cropState;if(!c)return;cropClamp();
+ const half=c.D/2;
+ const sx=(c.cx-half-c.x)/c.scale,sy=(c.cy-half-c.y)/c.scale,ss=c.D/c.scale;
+ let out=512,data="";
+ for(let q=0.86;q>=0.6;q-=0.13){
+  const cv=document.createElement("canvas");cv.width=out;cv.height=out;
+  const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,out,out);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.drawImage(c.img,sx,sy,ss,ss,0,0,out,out);
+  data=cv.toDataURL("image/jpeg",q);
+  if(data.length<190000)break;
+  if(q<=0.73)out=384}
+ const target=c.target;closePhotoCrop();
+ if(target==="admin"){adminPhotoData=data;updateAdminPhotoPrev();
+  showMsg("Picture gol dairay mein set ho gayi ✓ Ab Save Admin Profile dabayein, picture waisi hi rahegi.")}
+ else{photoData=data;updateMemberPhotoPrev();
+  showMsg("Picture gol dairay mein set ho gayi ✓ Ab Save Member dabayein, picture waisi hi rahegi.")}}
+function memberPhotoPrevHTML(){
+ return safePhoto(photoData)?`<div class="photoprevrow"><img class="avatar" src="${esc(safePhoto(photoData))}" alt="" title="Picture adjust karein" onclick="adjustMemberPhoto()"><button type="button" class="btn alt sm" onclick="adjustMemberPhoto()">✏️ Picture Adjust Karein</button></div>`:""}
+function updateMemberPhotoPrev(){const el=document.getElementById("photoPrev");
+ if(el)el.innerHTML=memberPhotoPrevHTML()}
+function adjustMemberPhoto(){if(safePhoto(photoData))openPhotoCrop(safePhoto(photoData),"member","")}
+function adminPhotoPrevHTML(){const p=safePhoto(adminPhotoData||"");
+ if(p)return `<img class="avatar" style="width:64px;height:64px;cursor:pointer" src="${esc(p)}" alt="" title="Picture adjust karein" onclick="adjustAdminPhoto()">`;
+ const nm=(S.adminProfile&&S.adminProfile.name)||"A";
+ return `<div class="avatar" style="width:64px;height:64px">${esc(nm.trim().charAt(0).toUpperCase()||"A")}</div>`}
+function adminPhotoAdjustHTML(){
+ return safePhoto(adminPhotoData||"")?`<div style="margin-top:8px"><button type="button" class="btn alt sm" onclick="adjustAdminPhoto()">✏️ Picture Adjust Karein</button></div>`:""}
+function updateAdminPhotoPrev(){
+ const el=document.getElementById("adminPhotoPrev");if(el)el.innerHTML=adminPhotoPrevHTML();
+ const adj=document.getElementById("adminPhotoAdjust");if(adj)adj.innerHTML=adminPhotoAdjustHTML()}
+function adjustAdminPhoto(){const p=safePhoto(adminPhotoData||"");
+ if(p)openPhotoCrop(p,"admin","")}
+
 let photoData="";
 function toggleAccessChip(btn){if(!btn||btn.disabled)return;
  const on=!btn.classList.contains("sel");
@@ -5523,7 +5716,9 @@ function userForm(id){ensureFields();const u=id?userById(id):null;photoData=u?u.
  const savedPw=u?(u.pwPlain||""):"";
  const optSel=u&&Array.isArray(u.moduleAccess)?u.moduleAccess:[];
  modal(`<div class="createhead"><div class="chic">👥</div><div><b>${u?"Edit Member":"Create Member"}</b></div></div>
- <div class="field"><label>Profile Picture</label><input type="file" accept="image/*" onchange="readPhoto(this)"> <div id="photoPrev" style="margin-top:8px">${safePhoto(photoData)?`<img class="avatar" src="${esc(safePhoto(photoData))}">`:""}</div></div>
+ <div class="field"><label>Profile Picture</label><input type="file" accept="image/*" onchange="readPhoto(this)">
+ <div class="small muted" style="margin-top:5px">Picture select karte hi gol daira khulega — picture move/zoom karke chehra dairay mein fit karein, phir Save Picture dabayein.</div>
+ <div id="photoPrev">${memberPhotoPrevHTML()}</div></div>
  <div class="field"><label>Name</label><input id="uuName" value="${esc(u?u.name:"")}"></div>
  <div class="row"><div class="field"><label>Age</label><input id="uuAge" type="number" value="${esc(u?u.age:"")}"></div>
  <div class="field"><label>Fixed Price (Rs)</label><input id="uuFixed" type="number" value="${u?u.fixed:""}"></div></div>
@@ -5536,11 +5731,7 @@ function userForm(id){ensureFields();const u=id?userById(id):null;photoData=u?u.
  <div class="accesschips">${PERMANENT_MODULES.map(m=>`<button type="button" class="accesschip sel perm" disabled aria-pressed="true" title="Permanent access">${m[1]} ${m[2]} 🔒 Permanent</button>`).join("")}</div>
  <div class="accesschips">${OPTIONAL_MODULES.map(m=>`<button type="button" class="accesschip${optSel.includes(m[0])?" sel":""}" data-mod="${m[0]}" aria-pressed="${optSel.includes(m[0])?"true":"false"}" onclick="toggleAccessChip(this)">${m[1]} ${m[2]}</button>`).join("")}</div></div>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="saveUser('${id||""}')">Save Member</button></div>`)}
-function readPhoto(inp){const f=inp.files[0];if(!f)return;const img=new Image();
- img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,300/Math.max(img.width,img.height));
- c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
- photoData=c.toDataURL("image/jpeg",.82);$("#photoPrev").innerHTML=`<img class="avatar" src="${esc(safePhoto(photoData))}">`};
- img.src=URL.createObjectURL(f)}
+function readPhoto(inp){const f=inp.files&&inp.files[0];inp.value="";cropFromFile(f,"member")}
 function saveUser(id){const name=$("#uuName").value.trim();
  if(!name)return showMsg("Name lazmi hai.");
  if((+$("#uuFixed").value||0)<0)return showMsg("Fixed price theek likhein.");
@@ -8146,12 +8337,7 @@ function renderHistory(){$("#app").innerHTML=head("History & Audit","","📋","H
 
 /* ---------- SETTINGS & BACKUP ---------- */
 let adminPhotoData=null;
-function readAdminPhoto(inp){const f=inp.files[0];if(!f)return;const img=new Image();
- img.onload=()=>{const c=document.createElement("canvas"),sc=Math.min(1,300/Math.max(img.width,img.height));
- c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
- adminPhotoData=c.toDataURL("image/jpeg",.82);
- const pv=document.getElementById("adminPhotoPrev");if(pv)pv.innerHTML=`<img class="avatar" style="width:64px;height:64px" src="${adminPhotoData}">`};
- img.src=URL.createObjectURL(f)}
+function readAdminPhoto(inp){const f=inp.files&&inp.files[0];inp.value="";cropFromFile(f,"admin")}
 function saveAdminProfile(){if(role!=="admin")return;ensureFields();
  const name=document.getElementById("adminName").value.trim();
  if(!name)return showMsg("Admin ka naam likhein.");
@@ -8173,10 +8359,11 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
  const pr=currentProfile();
  const adminCards=role==="admin"?`
  <div class="card"><h3>👤 Admin Profile</h3>
- <div class="row" style="align-items:center"><div id="adminPhotoPrev">${S.adminProfile.photo?`<img class="avatar" style="width:64px;height:64px" src="${safePhoto(S.adminProfile.photo)}">`:`<div class="avatar" style="width:64px;height:64px">${esc((S.adminProfile.name||"A").trim().charAt(0).toUpperCase())}</div>`}</div>
+ <div class="row" style="align-items:center"><div id="adminPhotoPrev">${adminPhotoPrevHTML()}</div>
  <div class="grow"><div class="field" style="margin:0"><label>Admin Name</label><input id="adminName" value="${esc(S.adminProfile.name||"Admin")}"></div></div></div>
  <div class="field"><label>Profile Picture Upload</label><input type="file" accept="image/*" onchange="readAdminPhoto(this)">
- </div>
+ <div class="small muted" style="margin-top:5px">Picture select karte hi gol daira khulega — picture move/zoom karke chehra dairay mein fit karein, phir Save Picture dabayein.</div>
+ <div id="adminPhotoAdjust">${adminPhotoAdjustHTML()}</div></div>
  <button class="btn gold" style="width:100%" onclick="saveAdminProfile()">Save Admin Profile</button></div>
  <div class="card"><h3>🔔 Notification / Reminder Bhejein</h3>
  <div class="field"><label>Kis ko bhejein</label><select id="notifTo">
@@ -8359,6 +8546,8 @@ const VIEW_ONLY_BLOCKED=["mergeStoredCredentials","setMemberPassword",
 "submitHeadEntries","addHexpRow","submitHeadExpenses","delHeadInvoice",
 "editHeadEntry","delHeadEntry","addSubHead","editSubHead","delSubHead",
 "readAdminPhoto","saveAdminProfile","sendNotification","delNotification",
+"cropFromFile","openPhotoCrop","savePhotoCrop","cropZoomBtn","cropZoomSlider",
+"cropReset","adjustMemberPhoto","adjustAdminPhoto",
 "exportBackup","importBackup","changeClosePw","setIcon"];
 function installViewOnlyGuard(){
  VIEW_ONLY_BLOCKED.forEach(name=>{
