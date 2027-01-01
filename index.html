@@ -3,7 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial</title>
 <meta name="color-scheme" content="light">
-<!-- Build 202701012113 — Live: Product History/Reports/Compare/Estimate + History & Audit/Reports Center + Online Real-Time Database:
+<!-- Build 202701012204 — Modules drawer/bottom nav mobile Home/Back se kaafi upar; Settings se Month Close Password khatam (month/December close bina password, sirf Confirm/Cancel); Reset All Data teen password steps; card/Product/Category forms mein emoji picker grid + apna emoji. Neeche purani build notes:
+     Build 202701012113 — Live: Product History/Reports/Compare/Estimate + History & Audit/Reports Center + Online Real-Time Database:
      Supabase alag Household Financial project se Admin/member
      login, online data, approval notification, bell badge,
      card detail, Approve aur message sab phones par real-time
@@ -273,13 +274,13 @@ window.HF_CHECK_MODE=false;
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build-version" content="202701011625">
+<meta name="build-version" content="202701012204">
 <link rel="icon" href="data:,">
 <style>
 :root{--navy:#081a38;--navy2:#12305f;--gold:#c9a24b;--gold2:#f0d48a;--bg:#f4f6fb;--card:#fff;--ink:#12203c;--mute:#6b7690;--line:#e6eaf2;--green:#15965c;--red:#c0392b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:linear-gradient(180deg,#e9edf6,#f7f8fc 220px);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.wrap{max-width:520px;margin:0 auto;padding:0 14px calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px calc(164px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 header.topbar{background:radial-gradient(340px 150px at 112% 130%,rgba(240,212,138,.85),rgba(201,162,75,.25) 45%,transparent 70%),linear-gradient(120deg,#06152e,#0d2a57 60%,#123a75);color:#fff;margin:0 -14px 18px;padding:16px 16px 24px;border-radius:0 0 34px 34px;position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(8,26,56,.35);display:flex;align-items:center;gap:13px}
 header.topbar:before{content:"";position:absolute;right:-56px;top:-96px;width:210px;height:210px;border:2px solid rgba(240,212,138,.4);border-radius:50%}
 header.topbar:after{content:"";position:absolute;right:-30px;bottom:-86px;width:330px;height:130px;border-top:4px solid var(--gold2);border-radius:50%;transform:rotate(-7deg);opacity:.95}
@@ -300,7 +301,7 @@ h2{font-size:1.15rem;color:var(--navy);margin:16px 0 12px}h3{font-size:1rem;colo
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin-bottom:14px;box-shadow:0 10px 26px rgba(8,26,56,.08)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--navy);background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;border-radius:16px;padding:12px 16px;min-height:50px;cursor:pointer;font-weight:800;font:inherit;box-shadow:0 8px 18px rgba(8,26,56,.22)}
 .btn.gold{background:linear-gradient(135deg,#f3d98f,#d9ae4e);border-color:#d9ae4e;color:#2a1e00;box-shadow:0 8px 20px rgba(201,162,75,.4)}
-.btn.alt{background:#fff;color:var(--navy);border-color:#d3dae7;box-shadow:none}.btn.danger{background:#fff5f4;color:var(--red);border-color:#f0c4bf;box-shadow:none}
+.btn.alt{background:#fff;color:var(--navy);border-color:#d3dae7;box-shadow:none}.btn.danger{background:#fff5f4;color:var(--red);border-color:#f0c4bf;box-shadow:none}.btn.resetall{background:#b42318;color:#fff;border-color:#b42318;box-shadow:none}
 .btn.sm{min-height:36px;padding:5px 12px;font-size:.83rem;border-radius:11px}.btn:disabled{opacity:.45}
 input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid #dbe1ee;border-radius:15px;background:#fbfcfe;min-height:50px;font:inherit;color:var(--ink)}
 input:focus,select:focus{outline:2px solid rgba(201,162,75,.55);border-color:var(--gold)}
@@ -388,7 +389,7 @@ table.produsage.compact{min-width:0;font-size:.86rem}table.produsage.prodesttabl
 .badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.72rem;font-weight:850;background:#eef2f9;color:var(--navy)}
 .badge.g{background:#e2f5ea;color:var(--green)}.badge.r{background:#fdecea;color:var(--red)}.badge.y{background:#fdf3d8;color:#7a5c10}
 .empty{text-align:center;color:var(--mute);padding:26px 10px}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:calc(100% - 20px);max-width:500px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:24px;display:flex;z-index:40;padding:6px;box-shadow:0 16px 36px rgba(8,26,56,.22)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:calc(100% - 20px);max-width:500px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:24px;display:flex;z-index:40;padding:6px;box-shadow:0 16px 36px rgba(8,26,56,.22)}
 nav button{flex:1;border:0;background:none;padding:8px 0 7px;font-size:.66rem;font-weight:850;color:var(--mute);cursor:pointer;font-family:inherit;border-radius:17px}
 nav button b{display:block;font-size:1.2rem}nav button.sel{color:#fff;background:linear-gradient(140deg,#0d2a57,#081a38)}nav button.sel b{color:var(--gold2)}
 .modal{position:fixed;inset:0;background:rgba(6,17,36,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center}
@@ -409,7 +410,7 @@ nav button b{display:block;font-size:1.2rem}nav button.sel{color:#fff;background
 .cropreset{align-self:center;margin-top:6px;background:none;border:0;color:var(--gold2);font:inherit;font-weight:850;cursor:pointer;padding:8px 14px}
 .cropbtns{display:flex;gap:10px;margin-top:8px}
 .cropbtns .btn{flex:1}
-.iconpick{display:flex;flex-wrap:wrap;gap:8px}.iconpick button{width:48px;height:48px;font-size:23px;border:1.5px solid var(--line);background:#fff;border-radius:50%;cursor:pointer}
+.iconpick{display:flex;flex-wrap:wrap;gap:8px;max-height:216px;overflow-y:auto;padding:4px 2px}.emojicustom{display:flex;gap:8px;margin:8px 0 14px}.emojicustom input{flex:1;text-align:center;font-size:22px;min-height:46px}.emojicustom .btn{min-height:46px}.iconpick button{width:48px;height:48px;font-size:23px;border:1.5px solid var(--line);background:#fff;border-radius:50%;cursor:pointer}
 .iconpick button.sel{border-color:var(--gold);background:#fdf3d8}
 .vip{background:radial-gradient(340px 200px at 112% -30%,rgba(201,162,75,.45),transparent 60%),linear-gradient(140deg,#0d2a57,#06152e);color:#fff;border:1px solid var(--gold);border-radius:26px;padding:20px;position:relative;overflow:hidden;box-shadow:0 16px 34px rgba(8,26,56,.35)}
 .vip:after{content:"";position:absolute;right:-46px;top:-66px;width:180px;height:180px;border:2px solid rgba(240,212,138,.55);border-radius:50%}
@@ -420,7 +421,7 @@ input[type=range]{accent-color:var(--gold);padding:0;min-height:34px}
 .toggle button.sel{background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff}
 .drawerwrap{position:fixed;inset:0;z-index:70;background:rgba(6,17,36,.6);display:none}
 .drawerwrap.open{display:block}
-.drawer{position:absolute;left:0;top:0;bottom:0;width:84%;max-width:325px;background:radial-gradient(300px 200px at 120% -10%,rgba(201,162,75,.4),transparent 60%),linear-gradient(180deg,#0d2a57,#06152e);color:#fff;padding:22px 15px;transform:translateX(-105%);transition:transform .28s;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.4);border-radius:0 28px 28px 0}
+.drawer{position:absolute;left:0;top:0;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-radius:0 28px 28px 0;width:84%;max-width:325px;background:radial-gradient(300px 200px at 120% -10%,rgba(201,162,75,.4),transparent 60%),linear-gradient(180deg,#0d2a57,#06152e);color:#fff;padding:22px 15px;transform:translateX(-105%);transition:transform .28s;overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.4);border-radius:0 28px 28px 0}
 .drawerwrap.open .drawer{transform:none}
 .drawer h3{color:#fff;margin:2px 4px 2px;font-size:1.15rem}.drawer .sub{color:#c9d6ee;font-size:.8rem;margin:0 4px 16px}
 .drawer button.mod{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#e9eff9;padding:14px 13px;border-radius:16px;font:inherit;font-weight:800;cursor:pointer;margin-bottom:5px}
@@ -460,7 +461,7 @@ label{font-size:12.5px}.field{margin-bottom:9px}.row{gap:7px;min-width:0}.row>*{
 .avatar{width:42px;height:42px;font-size:15px}
 .member{width:76px;border-radius:16px;padding:9px 3px;font-size:12.5px}
 .badge{padding:2px 8px;font-size:10.5px;white-space:nowrap}.empty{padding:18px 8px}
-nav{bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:calc(100% - 16px);max-width:464px;border-radius:18px;padding:4px}
+nav{bottom:calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:calc(100% - 16px);max-width:464px;border-radius:18px;padding:4px}
 nav button{padding:6px 0 5px;font-size:10px;border-radius:13px;min-width:0}nav button b{font-size:17px;line-height:1.15}
 .sheet{max-width:480px;border-radius:22px 22px 0 0;padding:16px 14px 22px}
 .iconpick{gap:6px}.iconpick button{width:40px;height:40px;font-size:19px}
@@ -1894,7 +1895,8 @@ button.memhead-block{cursor:pointer}
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const rs=n=>"Rs "+Math.round(+n||0).toLocaleString("en-PK");
-const ICONS=["🛒","🍞","🥛","🍚","🧼","🥦","🍎","🥩","🧴","👕","💊","📚","⛽","💡","🏠","🎒","🧹","🍬","☕","🧂"];
+const EMOJI_CHOICES=["🏷️","✨","📅","🛒","🏠","💡","🎒","🚌","💊","📚","⛽","🧱","⚙️","🍞","🥛","🍚","🧼","🥦","🍎","🥩","🧴","👕","🧹","🍬","☕","🧂","🍗","🍳","🥚","🧀","🍰","🍦","🍉","🍌","🍇","🥭","🌶️","🧅","🥔","🍅","🥕","🐄","🐐","🐔","🐟","💰","💵","💳","🏦","📈","📉","🧾","📦","🚗","🏍️","✈️","🚜","🔧","🔨","🪚","🎨","🖥️","📱","⌚","👟","👔","🎁","🎉","❤️","⭐","🔥","🌙","☀️","🌧️","🌳","🌸","🕌","🏫","🏥","🏪","🏭","⚽","🏏","🎮","🎵","📷","✂️","🧲","🔑","🛏️","🪑","🚿","🧺","🪣","🧯","🩺","💉","🌡️","📐","✏️","🖊️","📁","🗂️","📌","🔔","👥","👨‍👩‍👧","🤝","🙏","✅","⚠️","🚨","💎","👑","🏆","🎯","🚀"];
+const ICONS=EMOJI_CHOICES;
 const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const mName=id=>{if(!id)return"—";const[y,m]=id.split("-");return MN[+m-1]+" "+y};
 /* Date hamesha is tarah: pehle date, phir month — maslan "30 December 2026" */
@@ -2390,10 +2392,9 @@ function monthlyYearSnapshot(y){const b=zeroBal();
   const n=monthNet(mid);b.cash+=n.cash;b.bank+=n.bank;b.saving+=n.saving});
  applyFlow(b,"monthly",+y);return finishBal(b)}
 function closeDecemberForm(y){modal(`<h3>🔒 Monthly Management Close — ${y}</h3>
- <div class="field"><label>Password</label><input id="decClosePw" type="password" inputmode="numeric"></div>
+ <p class="muted small">Close karne par is saal ka amount All Finance mein chala jayega aur Monthly Management zero ho jayega.</p>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="doCloseDecember(${y})">Monthly Management Close Karein</button></div>`)}
 function doCloseDecember(y){ensureFields();
- if(document.getElementById("decClosePw").value!==(S.closePw||"1234"))return showMsg("Password galat hai.");
  if(yearClosed(y))return showMsg("Ye saal pehle se close hai.");
  /* Saal ke open months pehle close — un ka Cash/Bank/Saving/Liabilities
     pehle Monthly Management mein, phir sab All Finance mein jayega. */
@@ -2407,7 +2408,7 @@ function doCloseDecember(y){ensureFields();
  showMsg(y+" ki Monthly Management close ho gayi — Cash "+rs(b.cash)+", Bank "+rs(b.bank)+", Saving "+rs(b.saving)+" aur Liabilities Remaining "+rs(lt.remaining)+" All Finance ke same accounts mein chale gaye. Monthly Management zero ho gaya.")}
 function maybeYearlyClose(){return false}
 
-function zeroData(keepPw,keepProfile){const cm=curMonth();
+function zeroData(keepProfile){const cm=curMonth();
  const cats=[["Grocery","🛒"],["Dairy","🥛"],["Vegetables","🥦"],["Cleaning","🧼"]].map(x=>({id:uid(),name:x[0],icon:x[1]}));
  const cat=n=>cats.find(c=>c.name===n).id;
  const products=[["Atta","Kg","Grocery","🍞"],["Chawal","Kg","Grocery","🍚"],["Cheeni","Kg","Grocery","🍬"],["Daal","Kg","Grocery","🫘"],
@@ -2418,9 +2419,96 @@ function zeroData(keepPw,keepProfile){const cm=curMonth();
   units:["Kg","Litre","Piece","Dozen","Day","Bag","Trip"].map(n=>({id:uid(),name:n})),
   purchases:[],responsibilityPlans:[],heads:[],expenses:[],transfers:[],monthlyClosings:[],yearlyClosings:[],
   assets:[],liabilities:[],mgmtYears:[],notifications:[],cardApprovals:[],deletedApprovalIds:[],deletedHeadIds:[],cardMessages:[],deletedMessageIds:[],deletedNotificationIds:[],adminProfile:keepProfile||{name:"Admin",photo:""},openingOffset:{cash:0,bank:0,saving:0},
-  ...(keepPw?{closePw:keepPw}:{}),demo:false,zeroAccounts:true,headScopeV2:true}}
-function clearAllData(){if(!askPakka("All accounts zero kar dein? Saara data delete ho jayega."))return;
- S=zeroData(S.closePw,S.adminProfile);save(true);mod="dashboard";render();showMsg("All accounts zero ho gaye. Ab apna asal data add karein.")}
+  demo:false,zeroAccounts:true,headScopeV2:true}}
+/* Reset All Data: sirf Admin. Sirf teen password steps aur
+   final Confirm. Galat password ya Cancel par data bilkul
+   waisa rehta hai. Password screen/report mein show nahi hote. */
+let resetAllStep=0,resetAllCodes=[],resetAllBusy=false;
+function freshResetData(keepProfile){
+ const cm=curMonth();
+ return{users:[],months:[{id:cm,closed:false}],payments:[],categories:[],products:[],units:[],
+  purchases:[],extraIncomes:[],responsibilityPlans:[],heads:[],expenses:[],transfers:[],
+  monthlyClosings:[],yearlyClosings:[],assets:[],liabilities:[],mgmtYears:[],
+  notifications:[],cardApprovals:[],deletedApprovalIds:[],deletedHeadIds:[],
+  cardMessages:[],deletedMessageIds:[],deletedNotificationIds:[],auditNotes:[],notifSeq:0,
+  adminProfile:keepProfile?JSON.parse(JSON.stringify(keepProfile)):{name:"Admin",photo:""},
+  openingOffset:{cash:0,bank:0,saving:0},demo:false,zeroAccounts:true,
+  headScopeV2:true,extraModuleV1:true}}
+function openResetAllData(){
+ if(role!=="admin")return showMsg("Reset All Data sirf Admin kar sakta hai.");
+ resetAllStep=1;resetAllCodes=[];resetAllBusy=false;
+ renderResetAllStep("")}
+function cancelResetAllData(){
+ if(resetAllBusy)return;
+ resetAllStep=0;resetAllCodes=[];closeModal();
+ showMsg("Reset cancel ho gaya — data bilkul waisa hi hai.")}
+function renderResetAllStep(error){
+ const step=resetAllStep,last=step===3;
+ modal(`<h3 style="color:#b42318">⚠️ Reset All Data</h3>
+ <p class="small muted">Password Step ${step} / 3</p>
+ ${last?`<div style="background:#fff1f0;border:1px solid #f0c4bf;border-radius:12px;padding:12px;margin:10px 0;color:#7a1f1a">
+ <b>Final warning:</b> Confirm karte hi tamam members aur member logins, Head / Monthly / Monthly Management / All Finance / Extra cards, transactions, amounts, history, notifications/messages, Responsibility plans, products, categories, units aur purchasing sab khatam ho jayenge. Website fresh zero se start hogi. Admin login mehfooz rahega. Ye wapas nahi aayega.</div>`:""}
+ <div class="field"><label>${last?"Teesra":"Pehla Doosra Teesra".split(" ")[step-1]} Password</label>
+ <input id="resetAllCode" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4 hindsay likhein"></div>
+ ${error?`<p role="alert" style="color:#b42318;font-weight:800">${esc(error)}</p>`:""}
+ <div class="row"><button class="btn alt" onclick="cancelResetAllData()">Cancel</button>
+ <button id="resetAllNextBtn" class="btn" style="background:#b42318;color:#fff;border-color:#b42318" onclick="${last?"confirmResetAllData()":"resetAllNext()"}">${last?"Confirm — Reset All Data":"Next"}</button></div>`);
+ const el=document.getElementById("resetAllCode");
+ if(el){el.focus({preventScroll:true});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"){(last?confirmResetAllData:resetAllNext)()}})}}
+function resetAllCodeValue(){
+ const el=document.getElementById("resetAllCode");
+ return el?String(el.value||"").trim():""}
+function resetAllNext(){
+ if(role!=="admin"||resetAllBusy)return;
+ const expected=["1234","0000","1234"][resetAllStep-1];
+ const code=resetAllCodeValue();
+ if(code!==expected)return renderResetAllStep("Password galat hai — agla step nahi khulega aur data reset nahi hua.");
+ resetAllCodes[resetAllStep-1]=code;resetAllStep++;renderResetAllStep("")}
+async function confirmResetAllData(){
+ if(role!=="admin"||resetAllBusy)return;
+ const code=resetAllCodeValue();
+ if(code!=="1234")return renderResetAllStep("Password galat hai — data reset nahi hua.");
+ resetAllCodes[2]=code;resetAllBusy=true;
+ const btn=document.getElementById("resetAllNextBtn");
+ if(btn){btn.disabled=true;btn.textContent="Reset ho raha hai…"}
+ const fresh=freshResetData(S.adminProfile);
+ const onlineRequired=!window.HF_CHECK_MODE&&location.protocol!=="file:"&&
+  !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+ try{
+  if(onlineRequired){
+   if(!window.HouseholdOnline||typeof window.HouseholdOnline.resetAll!=="function")
+    throw new Error("Online database ready nahi hai.");
+   await window.HouseholdOnline.resetAll(fresh,resetAllCodes.slice());
+  }else if(window.HouseholdOnline&&typeof window.HouseholdOnline.resetAll==="function"){
+   await window.HouseholdOnline.resetAll(fresh,resetAllCodes.slice());
+  }
+ }catch(e){
+  resetAllBusy=false;
+  return renderResetAllStep("Reset nahi hua: "+(e&&e.message?e.message:"online error")+" — maujooda data mehfooz hai. Internet check karke dobara Confirm karein.");
+ }
+ /* Online success ke baad hi local fresh hota hai. Purani local
+    conflict/pre-online copies bhi hat ti hain taake purana data
+    kisi purani tab/copy se wapas na aaye. */
+ try{const stale=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+   if(k&&(k.startsWith("hfm_conflict_backup_")||k.startsWith("hfm_preonline_backup_")))stale.push(k)}
+  stale.forEach(k=>localStorage.removeItem(k))}catch(e){}
+ try{sessionStorage.removeItem("hfm_user_member")}catch(e){}
+ window.HF_PW_CACHE={};
+ S=fresh;ensureFields();
+ role="admin";view="admin";userMode=false;loginUser=null;mod="dashboard";
+ selMonth=curMonth();purMonth=curMonth();selMember=null;selUser=null;selCat=null;selProd=null;
+ cart=[];incEntries=[];extraIncEntries=[];selHead=null;headScope=null;selExtraCard=null;
+ selExtraCat=null;headExtraCat=null;respSelectedId=null;invPage=null;memDetail=null;memReturn=null;
+ dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear()));dashMi=new Date().getMonth();
+ memYear=new Date().getFullYear();memMi=new Date().getMonth();repYear=new Date().getFullYear();repMonth=null;
+ finYear=null;navTop=true;
+ if(typeof respResetDraft==="function")respResetDraft();
+ resetAllStep=0;resetAllCodes=[];resetAllBusy=false;
+ const saved=save(true);closeModal();render();
+ showMsg(saved?"Reset All Data ho gaya — website fresh zero se start hai. Ab naye members aur cards banayein.":
+  "Reset ho gaya, lekin is phone ki storage mein fresh data save nahi hua — page band kiye baghair Settings se dobara check karein.")}
+
 const safePhoto=v=>/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v||"")?v:"";
 function avatar(u,size){if(u&&u.photo)return `<img class="avatar" ${size?`style="width:${size}px;height:${size}px"`:""} src="${safePhoto(u.photo)}" alt="">`;
  return `<div class="avatar" ${size?`style="width:${size}px;height:${size}px"`:""}>${esc((u?u.name:"?").trim().charAt(0).toUpperCase()||"?")}</div>`}
@@ -3322,8 +3410,8 @@ function openMemberHeadCardForm(presetScope,presetParentId){
  <input id="memberCardEstimate" data-member-card-field="1" type="number" inputmode="numeric" min="0" step="1" placeholder="Rs 0"></div>
  <div class="field"><label data-member-card-field="1">Date</label>
  <input id="memberCardDate" data-member-card-field="1" type="date" value="${today()}"></div></div>
- <label data-member-card-field="1">Icon Select Karein</label>
- <div class="iconpick" style="margin-bottom:14px">${HEAD_ICONS.map(i=>`<button type="button" class="${i===memberCardIcon?"sel":""}" onclick="setMemberCardIcon('${i}')">${i}</button>`).join("")}</div>
+ <label data-member-card-field="1">Icon / Emoji Select Karein</label>
+ ${emojiPickerHTML(memberCardIcon,"setMemberCardIcon")}
  <button class="btn gold" style="width:100%;margin-bottom:9px;white-space:normal" onclick="submitMemberHeadCard()">✓ Card Banayein</button>
  <button class="btn alt" style="width:100%" onclick="closeModal()">Cancel</button>`);
  const nameEl=document.getElementById("memberCardName");
@@ -3582,13 +3670,18 @@ let modalRerender=null,notifModalOpen=false;
 function modal(html,rerender){closeModal();modalRerender=rerender||null;const d=document.createElement("div");d.className="modal";d.id="modal";d.innerHTML=`<div class="sheet">${html}</div>`;
  d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d);applyViewOnly(d)}
 function closeModal(){const m=$("#modal");if(m)m.remove();modalRerender=null;notifModalOpen=false}
-function iconPick(sel,fn){return `<div class="iconpick">${ICONS.map(i=>`<button type="button" class="${i===sel?"sel":""}" onclick="${fn}('${i}')">${i}</button>`).join("")}</div>`}
 let pickIcon="🛒";function setIcon(i){pickIcon=i;document.querySelectorAll(".iconpick button").forEach(b=>b.classList.toggle("sel",b.textContent===i))}
+function firstEmoji(v){v=String(v||"").trim();if(!v)return "";try{const seg=new Intl.Segmenter(undefined,{granularity:"grapheme"});return [...seg.segment(v)][0].segment}catch(e){return [...v][0]||""}}
+function setCustomEmoji(fn){const el=document.getElementById("customEmoji");const i=firstEmoji(el&&el.value);if(!i)return showMsg("Pehle emoji likhein ya paste karein.");if(fn==="setMemberCardIcon")setMemberCardIcon(i);else setIcon(i);showMsg("Emoji select ho gaya: "+i)}
+function emojiPickerHTML(sel,fn,extra){const list=[...new Set([...(extra||[]),...EMOJI_CHOICES,...(sel?[sel]:[])])];
+ return `<div class="iconpick">${list.map(i=>`<button type="button" class="${i===sel?"sel":""}" onclick="${fn}('${i}')">${i}</button>`).join("")}</div>
+ <div class="emojicustom"><input id="customEmoji" placeholder="Apna emoji yahan likhein 😀" aria-label="Apna emoji"><button type="button" class="btn alt" onclick="setCustomEmoji('${fn}')">Emoji Lagayein</button></div>`}
+function iconPick(sel,fn){return emojiPickerHTML(sel,fn)}
 
 /* Maujooda data kabhi zero nahi hoga: sirf bilkul pehli dafa (koi data
    na ho) khali structure banta hai. Member/amount ek dafa dala gaya to
    agli changing par bhi wahi data milega, dobara nahi dalna parega. */
-if(firstLoad){S=zeroData(S.closePw,S.adminProfile);save()}
+if(firstLoad){S=zeroData(S.adminProfile);save()}
 else if(!zeroMigration){save()}
 /* ---------- USER LINK / MEMBER LOGIN (sirf view) ----------
    User link isi portal ka alag user mode hai: Admin link ke aakhir
@@ -3781,7 +3874,7 @@ function logout(){userSessionClear();loginUser=null;closeModal();
    kar dikhata hai, is liye direct function/route se bhi data
    change nahi hota. Estimate/Expenses full-screen page sirf
    dekhne ke liye khulta hai, andar Add/Submit/Edit band hain. */
-const VIEW_ONLY_ALLOW=/^(goMod|toggleDrawer|logout|closeModal|openMyProfile|openNotifications|openApprovalNotification|openMessageNotification|openApprovalSend|sendApprovalToAdmin|openApprovalThread|markGenericNotifRead|markAllNotifRead|sendCardMessage|openMemberHeadCardForm|submitMemberHeadCard|sendMemberCardApproval|setMemberCardIcon|dashSetMonth|openHead|openHeadScope|goHeadScope|backToHeadScopes|backToHeads|backToParentCard|openHeadExtraCat|backToHeadExtraCats|openExtraCat|backToExtraCats|openExtraCard|backToExtraCards|openRespPlan|backToRespPlans|memRespToggle|memOpenRespPlan|memOpenExtraCard|memOpenExtraIncome|memOpenMonthly|memSource|memBackFromSource|memOpenDetail|memCloseDetail|memGoSection|memBackCombine|memInvToggle|memPayInvToggle|memHistScroll|memSetMonth|memSlide|memSetYear|togglePayHist|toggleHistShow|openMonthCard|backToMonths|monStripSet|extraStripSet|headTabSet|headPanelToggle|parentTransferToggle|estSubSet|openInvPage|closeInvPage|posPick|posQty|posAdd|posSubmit|posDel|posEdit|savePosEdit|addEstRow|submitEstimate|updateIncomeEstimate|incEstMemberChange|estSetCat|estSetProd|hexpSetCat|hexpSetProd|purSetCat|purSetProd|posSetCat|posSetProd|posSearchGo|posToggle|monthReport|allTransactionsWindow|ledgerTab|ledgerSearch|ledgerFilter|ledgerMore|ledgerToggle|ledgerTxToggle|ledgerCalOpen|ledgerCalNav|ledgerCalSet|ledgerCalSelect|ledgerCalClear|prodShow|prodAddToggle|prodAddShow|prodPanelToggle|prodHistModeSet|prodHistYearSet|prodHistMonthSet|prodHistField|prodCompareModeSet|prodEstModeSet|prodEstField|prodEstCatAllSet|prodEstCatToggle|prodEstProdAllSet|prodEstProdToggle|prodEstGenerate|prodRepPreset|prodRepGenerate|prodRepField|prodRepCatSet|prodRepAllSet|prodRepProdToggle|mgmtTrToggle|setYearExpMode|setFinExpMode)\s*\(|^(invTab|purTab|purPanel|repTab|repYear|repMonth|repMember|repCat|histMonth|histInv|liabScopeTab|finYear|finCloseOpen|yearCloseOpen|selCat|selProd|selLiab|selUser|selHead|memTab|openProfileMonth|openMemRcpt)\s*=|^event\.stopPropagation\(\);?\s*(dashSetMonth|memSetMonth|openRespPlan|openApprovalSend|openApprovalThread)\(|classList\.toggle/;
+const VIEW_ONLY_ALLOW=/^(goMod|toggleDrawer|logout|closeModal|openMyProfile|openNotifications|openApprovalNotification|openMessageNotification|openApprovalSend|sendApprovalToAdmin|openApprovalThread|markGenericNotifRead|markAllNotifRead|sendCardMessage|openMemberHeadCardForm|submitMemberHeadCard|sendMemberCardApproval|setMemberCardIcon|setCustomEmoji|dashSetMonth|openHead|openHeadScope|goHeadScope|backToHeadScopes|backToHeads|backToParentCard|openHeadExtraCat|backToHeadExtraCats|openExtraCat|backToExtraCats|openExtraCard|backToExtraCards|openRespPlan|backToRespPlans|memRespToggle|memOpenRespPlan|memOpenExtraCard|memOpenExtraIncome|memOpenMonthly|memSource|memBackFromSource|memOpenDetail|memCloseDetail|memGoSection|memBackCombine|memInvToggle|memPayInvToggle|memHistScroll|memSetMonth|memSlide|memSetYear|togglePayHist|toggleHistShow|openMonthCard|backToMonths|monStripSet|extraStripSet|headTabSet|headPanelToggle|parentTransferToggle|estSubSet|openInvPage|closeInvPage|posPick|posQty|posAdd|posSubmit|posDel|posEdit|savePosEdit|addEstRow|submitEstimate|updateIncomeEstimate|incEstMemberChange|estSetCat|estSetProd|hexpSetCat|hexpSetProd|purSetCat|purSetProd|posSetCat|posSetProd|posSearchGo|posToggle|monthReport|allTransactionsWindow|ledgerTab|ledgerSearch|ledgerFilter|ledgerMore|ledgerToggle|ledgerTxToggle|ledgerCalOpen|ledgerCalNav|ledgerCalSet|ledgerCalSelect|ledgerCalClear|prodShow|prodAddToggle|prodAddShow|prodPanelToggle|prodHistModeSet|prodHistYearSet|prodHistMonthSet|prodHistField|prodCompareModeSet|prodEstModeSet|prodEstField|prodEstCatAllSet|prodEstCatToggle|prodEstProdAllSet|prodEstProdToggle|prodEstGenerate|prodRepPreset|prodRepGenerate|prodRepField|prodRepCatSet|prodRepAllSet|prodRepProdToggle|mgmtTrToggle|setYearExpMode|setFinExpMode)\s*\(|^(invTab|purTab|purPanel|repTab|repYear|repMonth|repMember|repCat|histMonth|histInv|liabScopeTab|finYear|finCloseOpen|yearCloseOpen|selCat|selProd|selLiab|selUser|selHead|memTab|openProfileMonth|openMemRcpt)\s*=|^event\.stopPropagation\(\);?\s*(dashSetMonth|memSetMonth|openRespPlan|openApprovalSend|openApprovalThread)\(|classList\.toggle/;
 function viewOnlyAllowed(oc){oc=String(oc||"").trim();
  return VIEW_ONLY_ALLOW.test(oc)}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
@@ -3814,7 +3907,7 @@ function applyViewOnly(root){if(role!=="user")return;root=root||document;
   if(/^(posAdd|posSubmit|posDel|posEdit|posQty|savePosEdit|addEstRow|submitEstimate|updateIncomeEstimate)\s*\(/.test(oc.trim())&&!inEst(el)){
    el.style.display="none";el.disabled=true;return}
   if(viewOnlyAllowed(oc)&&(!/create|edit|delete|add expense/i.test(txt)
-   ||/^(openMemberHeadCardForm|submitMemberHeadCard|sendMemberCardApproval|setMemberCardIcon|sendCardMessage|posAdd|posSubmit|posDel|posEdit|posQty|savePosEdit|addEstRow|submitEstimate|updateIncomeEstimate)\s*\(/.test(oc.trim())))return;
+   ||/^(openMemberHeadCardForm|submitMemberHeadCard|sendMemberCardApproval|setMemberCardIcon|setCustomEmoji|sendCardMessage|posAdd|posSubmit|posDel|posEdit|posQty|savePosEdit|addEstRow|submitEstimate|updateIncomeEstimate)\s*\(/.test(oc.trim())))return;
   el.style.display="none";el.disabled=true});
  root.querySelectorAll("[onclick]").forEach(el=>{
   if(el.tagName==="BUTTON"||el.tagName==="INPUT"||el.tagName==="SELECT"||el.tagName==="TEXTAREA"||el.tagName==="A"||el.tagName==="LABEL")return;
@@ -3919,10 +4012,8 @@ function delPayment(id){const p=S.payments.find(x=>x.id===id);
  S.payments=S.payments.filter(p=>p.id!==id);save();render()}
 function closeMonthForm(){modal(`<h3>🔒 Close This Month — ${mName(selMonth)}</h3>
  <p class="muted small">Close ke baad edit/delete band ho jayega.</p>
- <div class="field"><label>Password</label><input id="closePw" type="password" inputmode="numeric"></div>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="closeMonth()">Close Month</button></div>`)}
 function closeMonth(){if(!selMonth||isClosedMonth(selMonth))return showMsg("Ye month pehle se close hai.");
- if($("#closePw").value!==(S.closePw||"1234"))return showMsg("Password galat hai.");
  monthObj(selMonth).closed=true;recordMonthlyClosing(selMonth);save();closeModal();render()}
 
 /* ---------- INVENTORY ---------- */
@@ -4139,7 +4230,7 @@ function renderInventory(){
  +navHTML()}
 function catForm(id){const c=id?S.categories.find(x=>x.id===id):null;pickIcon=c?c.icon:"🛒";
  modal(`<h3>${c?"Edit":"Add"} Category</h3><div class="field"><label>Category Name</label><input id="cName" value="${esc(c?c.name:"")}"></div>
- <label>Icon Select</label>${iconPick(pickIcon,"setIcon")}
+ <label>Icon / Emoji Select</label>${iconPick(pickIcon,"setIcon")}
  <div class="row" style="margin-top:14px"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="saveCat('${id||""}')">Save</button></div>`)}
 function saveCat(id){const n=$("#cName").value.trim();if(!n)return showMsg("Naam likhein.");
  if(id){const c=S.categories.find(x=>x.id===id);c.name=n;c.icon=pickIcon}else S.categories.push({id:uid(),name:n,icon:pickIcon});
@@ -4151,7 +4242,7 @@ function prodForm(id){const p=id?S.products.find(x=>x.id===id):null;pickIcon=p?p
  <div class="row"><div class="field"><label>Unit</label><select id="pUnit">${S.units.map(u=>`<option ${p&&p.unit===u.name?"selected":""}>${esc(u.name)}</option>`).join("")}</select></div>
  <div class="field"><label>Price (Rs)</label><input id="pPrice" type="number" value="${p?p.price:""}"></div></div>
  <div class="field"><label>Category (Purchasing ke liye)</label><select id="pCat">${S.categories.map(c=>`<option value="${c.id}" ${p&&p.catId===c.id?"selected":""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></div>
- <label>Icon Select</label>${iconPick(pickIcon,"setIcon")}
+ <label>Icon / Emoji Select</label>${iconPick(pickIcon,"setIcon")}
  <div class="row" style="margin-top:14px"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="saveProd('${id||""}')">Save</button></div>`)}
 function saveProd(id){const n=$("#pName").value.trim(),price=+$("#pPrice").value;
  if(!(price>=0))return showMsg("Product price theek likhein.");
@@ -7217,7 +7308,7 @@ function updateExtraCard(id){const h=headById(id);if(!h||h.scope!=="extra")retur
  <div class="field"><label>Card Name</label><input id="updExtraName" value="${esc(h.name)}" placeholder="Card ka naam likhein"></div>
  <div class="field"><label>Date</label><input id="updExtraDate" type="date" value="${esc(h.date||today())}"></div>
  <div class="field"><label>Card Kis Mein Hai</label><select id="updExtraCat">${EXTRA_CATS.map(a=>`<option value="${a[0]}" ${extraCatOf(h)===a[0]?"selected":""}>${a[2]} ${a[1]}</option>`).join("")}</select></div>
- <label>Icon Select Karein</label><div class="iconpick" style="margin-bottom:14px">${["✨",...HEAD_ICONS].map(i=>`<button type="button" class="${i===pickIcon?"sel":""}" onclick="setIcon('${i}')">${i}</button>`).join("")}</div>
+ <label>Icon / Emoji Select Karein</label>${emojiPickerHTML(pickIcon,"setIcon",["✨"])}
  <button class="btn gold" style="width:100%" onclick="saveExtraCardUpdate('${h.id}')">✓ Update</button>`)}
 function saveExtraCardUpdate(id){const h=headById(id);if(!h||h.scope!=="extra")return;
  const n=document.getElementById("updExtraName").value.trim();
@@ -7903,28 +7994,37 @@ function refreshHeadUI(){if(document.getElementById("modal")){headWindow();rende
 function addHead(scope="monthly"){const n=$("#hName").value.trim();if(!n)return showMsg("Head naam likhein.");
  S.heads.push({id:uid(),name:n,scope,monthId:scope==="monthly"?((selMonth&&monthObj(selMonth))?selMonth:curMonth()):null,extraCat:scope==="extra"?(headExtraCat||selExtraCat||"extraexpenses"):undefined,icon:"🏷️",date:today(),createdByType:"admin",createdById:"__admin",createdByName:(S.adminProfile&&S.adminProfile.name)||"Admin",createdAt:Date.now(),subheads:[],estimates:[],incomeEstimates:[],headExpenses:[],transfers:[]});save();refreshHeadUI()}
 function editHead(id){const h=S.heads.find(x=>x.id===id);if(!h)return;
+ pickIcon=h.icon||"🏷️";
  if(h.scope==="monthly"&&!h.parentId){
   modal(`<div class="row between"><h3>✏️ Card Edit</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
   <div class="field"><label>Card Naam</label><input id="editMonthlyCardName" value="${esc(h.name)}"></div>
+  <label>Icon / Emoji Select Karein</label>${emojiPickerHTML(pickIcon,"setIcon")}
   <button class="btn gold" style="width:100%;margin-bottom:10px" onclick="saveMonthlyCardName('${h.id}')">Save</button>
   <button class="btn danger" style="width:100%" onclick="closeModal();delHead('${h.id}')">🗑 Card Delete Karein</button>`);return}
  if(h.scope==="extra"){
   modal(`<div class="row between"><h3>✏️ Card Edit</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
   <div class="field"><label>Card Naam</label><input id="editExtraHeadName" value="${esc(h.name)}"></div>
   <div class="field"><label>Card Kis Mein Hai</label><select id="editExtraHeadCat">${EXTRA_CATS.map(a=>`<option value="${a[0]}" ${extraCatOf(h)===a[0]?"selected":""}>${a[2]} ${a[1]}</option>`).join("")}</select></div>
+  <label>Icon / Emoji Select Karein</label>${emojiPickerHTML(pickIcon,"setIcon")}
   <button class="btn gold" style="width:100%;margin-bottom:10px" onclick="saveExtraHeadEdit('${h.id}')">Save</button>
   <button class="btn danger" style="width:100%" onclick="closeModal();delHead('${h.id}')">🗑 Card Delete Karein</button>`);return}
- editBox("Head Naam Edit",[["Head Naam",h.name]],v=>{const n=v[0].trim();if(!n)return;
-  h.name=n;S.expenses.forEach(e=>{if(e.headId===h.id)e.headName=h.name});save();refreshHeadUI()})}
+ modal(`<div class="row between"><h3>✏️ Card Edit</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
+  <div class="field"><label>Card Naam</label><input id="editHeadName" value="${esc(h.name)}"></div>
+  <label>Icon / Emoji Select Karein</label>${emojiPickerHTML(pickIcon,"setIcon")}
+  <button class="btn gold" style="width:100%;margin-bottom:10px" onclick="saveHeadEdit('${h.id}')">Save</button>`)}
+function saveHeadEdit(id){const h=S.heads.find(x=>x.id===id);if(!h)return;
+ const n=document.getElementById("editHeadName").value.trim();if(!n)return showMsg("Card naam likhein.");
+ h.name=n;h.icon=pickIcon||h.icon||"🏷️";
+ S.expenses.forEach(e=>{if(e.headId===h.id)e.headName=h.name});save();closeModal();refreshHeadUI()}
 function saveExtraHeadEdit(id){const h=S.heads.find(x=>x.id===id);if(!h)return;
  const n=document.getElementById("editExtraHeadName").value.trim();if(!n)return showMsg("Card naam likhein.");
- h.name=n;const catEl=document.getElementById("editExtraHeadCat");
+ h.name=n;h.icon=pickIcon||h.icon||"✨";const catEl=document.getElementById("editExtraHeadCat");
  if(catEl)h.extraCat=catEl.value==="responsibility"?"responsibility":"extraexpenses";
  headExtraCat=h.extraCat;
  S.expenses.forEach(e=>{if(e.headId===h.id)e.headName=h.name});save();closeModal();render()}
 function saveMonthlyCardName(id){const h=S.heads.find(x=>x.id===id);if(!h)return;
  const n=document.getElementById("editMonthlyCardName").value.trim();if(!n)return showMsg("Card naam likhein.");
- h.name=n;S.expenses.forEach(e=>{if(e.headId===h.id)e.headName=h.name});save();closeModal();render()}
+ h.name=n;h.icon=pickIcon||h.icon||"📅";S.expenses.forEach(e=>{if(e.headId===h.id)e.headName=h.name});save();closeModal();render()}
 function closeHeadCard(id){ensureFields();const h=S.heads.find(x=>x.id===id);
  if(!h||h.closed)return;
  if(!askPakka("\""+h.name+"\" card close karein?\n\nCard close ho jayega — phir is card mein Transfer paise nahi jayenge, aur Transfer karte waqt To mein ye card show bhi nahi hoga. Card aur us ki poori history yahan mojood rahegi."))return;
@@ -8409,7 +8509,7 @@ function renderDashboard(){const b=yearBalances(dashYear);
  <div class="dgrid">${box("y","👛","Remaining Balance",remBal,"Members still to pay "+rs(membersDue))}${box("n","📊","Profit",profit,"")}</div>`+navHTML()}
 
 /* ---------- HEAD MODULE ---------- */
-const HEAD_ICONS=["📅","🏗️","🏠","💡","🎒","🚌","🛒","💊","📚","⛽","🏷️","🧱","⚙️"];
+const HEAD_ICONS=["📅","🏗️",...EMOJI_CHOICES.filter(i=>i!=="📅")];
 const headById=id=>{ensureFields();return S.heads.find(h=>h.id===id)};
 const headEstimated=h=>(h.estimates||[]).reduce((a,x)=>a+(+x.amount||0),0);
 const headTransferTotal=h=>(h.transfers||[]).reduce((a,x)=>a+(+x.amount||0),0)
@@ -8755,7 +8855,7 @@ function createHeadForm(scope=headScope||"monthly",cat){ensureFields();if(scope=
  modal(`<div class="row between"><h3>${isCard?"📅 Create Card — "+mName(selMonth):scope==="extra"?extraCatIcon(pendingExtraCat)+" Create Card — "+extraCatLabel(pendingExtraCat):"🏷️ Create Head — "+headScopeLabel(scope)}</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <div class="field"><label>${isCard||scope==="extra"?"Card Name":"Head Name"}</label><input id="newHeadName" value="${isCard?esc(mName(selMonth)+" Card "+cardNo):""}" placeholder="${isCard||scope==="extra"?"Card ka naam likhein":"Maslan Construction"}"></div>
  <div class="field"><label>Date</label><input id="newHeadDate" type="date" value="${defDate}"></div>
- <label>Icon Select Karein</label><div class="iconpick" style="margin-bottom:14px">${HEAD_ICONS.map(i=>`<button type="button" class="${i===pickIcon?"sel":""}" onclick="setIcon('${i}')">${i}</button>`).join("")}</div>
+ <label>Icon / Emoji Select Karein</label>${emojiPickerHTML(pickIcon,"setIcon")}
  <button class="btn gold" style="width:100%" onclick="createHeadModule()">${isCard?"+ Create Card — "+mName(selMonth):scope==="extra"?"+ Create Card":"+ Create Head"}</button>`)}
 function createHeadModule(){ensureFields();const n=document.getElementById("newHeadName").value.trim();
  if(!n)return showMsg(headScope==="monthly"?"Card naam likhein.":"Head naam likhein.");
@@ -8777,7 +8877,7 @@ function createInnerCardForm(parentId){ensureFields();const p=headById(parentId)
  modal(`<div class="row between"><h3>🪪 Create Child Card</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
  <div class="field"><label>Card Name</label><input id="innerCardName" value="${esc(p.name+" Card "+cardNo)}" placeholder="Card ka naam likhein"></div>
  <div class="field"><label>Date</label><input id="innerCardDate" type="date" value="${defDate}"></div>
- <label>Icon Select Karein</label><div class="iconpick" style="margin-bottom:14px">${HEAD_ICONS.map(i=>`<button type="button" class="${i===pickIcon?"sel":""}" onclick="setIcon('${i}')">${i}</button>`).join("")}</div>
+ <label>Icon / Emoji Select Karein</label>${emojiPickerHTML(pickIcon,"setIcon")}
  <button class="btn gold" style="width:100%" onclick="createInnerCard('${parentId}')">+ Create Card</button>`)}
 function createInnerCard(parentId){ensureFields();const p=headById(parentId);if(!p)return;
  const n=document.getElementById("innerCardName").value.trim();
@@ -9863,12 +9963,10 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
  <div class="card"><h3>💾 Backup</h3><p class="muted small">Restore karne par maujooda data replace ho jayega.</p>
  <div class="row"><button class="btn gold" onclick="exportBackup()">⬇ Export Backup</button>
  <label class="btn alt" style="margin:0">⬆ Import Backup<input type="file" accept=".json,application/json" class="hidden" onchange="importBackup(this)"></label></div></div>
- <div class="card"><h3>0️⃣ All Accounts Zero</h3>
- <button class="btn danger" style="width:100%" onclick="clearAllData()">All Accounts Zero Karein</button></div>
- <div class="card"><h3>🔒 Month Close Password</h3>
- <div class="field"><label>Current Password</label><input id="curPw" type="password" inputmode="numeric"></div>
- <div class="field"><label>New Password</label><input id="newPw" type="password" inputmode="numeric"></div>
- <button class="btn" style="width:100%" onclick="changeClosePw()">Password Change Karein</button></div>`+navHTML()}
+ ${role==="admin"?`<div class="card" style="border:1px solid #f0c4bf"><h3 style="color:#b42318">⚠️ Reset All Data</h3>
+ <p class="muted small">Tamam members, cards, amounts, history aur products khatam karke website fresh zero se start hogi. Admin login mehfooz rahega.</p>
+ <button class="btn resetall" style="width:100%" onclick="openResetAllData()">Reset All Data</button></div>`:""}
+`+navHTML()}
 function exportBackup(){ensureFields();
  const clean=window.HouseholdOnline?window.HouseholdOnline.sanitize(S):S;
  const blob=new Blob([JSON.stringify(clean,null,2)],{type:"application/json"});
@@ -9893,9 +9991,6 @@ function importBackup(inp){const f=inp.files[0];if(!f)return;const r=new FileRea
   if(!Array.isArray(d.responsibilityPlans))d.responsibilityPlans=[];S=d;ensureFields();respFormOpen=false;respSelectedId=null;respResetDraft();incEstDraft=null;estSubTab="expenses";invPage=null;selExtraCard=null;selExtraCat=null;headExtraCat=null;selHead=null;save(true);mod="dashboard";render();showMsg("Backup restore ho gaya.")}
   catch(e){showMsg("Ye sahi backup file nahi hai.")}};
  r.readAsText(f)}
-function changeClosePw(){if($("#curPw").value!==(S.closePw||"1234"))return showMsg("Current password galat hai.");
- const n=$("#newPw").value.trim();if(n.length<4)return showMsg("New password kam az kam 4 hindsay/characters rakhein.");
- S.closePw=n;save();showMsg("Month close password change ho gaya.");render()}
 
 /* ---------- SHELL ---------- */
 function navHTML(){
@@ -9972,7 +10067,8 @@ function render(){closeModal();const keepY=window.scrollY||0,toTop=navTop;navTop
    mein band hai aur render() fresh stored data parhta hai. */
 const VIEW_ONLY_BLOCKED=["mergeStoredCredentials","setMemberPassword",
 "shareMemberLogin","copyUserLink","createMgmtYearForm","doCreateMgmtYear",
-"closeDecemberForm","doCloseDecember","recordMonthlyClosing","clearAllData",
+"closeDecemberForm","doCloseDecember","recordMonthlyClosing",
+"openResetAllData","cancelResetAllData","resetAllNext","confirmResetAllData",
 "sendCardApproval",
 "approvalToggleAll","approvalMemberToggle","renderSettings","renderIncome",
 "createMonthForm","createMonth","addPayment","editPayment","savePayment",
@@ -9999,7 +10095,7 @@ const VIEW_ONLY_BLOCKED=["mergeStoredCredentials","setMemberPassword",
 "respConsProductInput","respAddCons","respRemoveCons","respSubmitPlan",
 "respDeletePlan","respDownloadPlan","respField","respConsField",
 "buyAssetForm","doBuyAsset","headWindow","editBox","saveEditBox","addHead",
-"editHead","saveExtraHeadEdit","saveMonthlyCardName","closeHeadCard",
+"editHead","saveHeadEdit","saveExtraHeadEdit","saveMonthlyCardName","closeHeadCard",
 "reopenHeadCard","delHead","expenseForm","setAcc","delExpense",
 "setMgmtTrDest","mgmtTrFromChange","mgmtTrToChange","mgmtTrPickLiab",
 "mgmtTrPickToLiab","mgmtTrHeadChange","mgmtTrPickCard","transferWindow",
@@ -10013,7 +10109,7 @@ const VIEW_ONLY_BLOCKED=["mergeStoredCredentials","setMemberPassword",
 "readAdminPhoto","saveAdminProfile","sendNotification","delNotification",
 "cropFromFile","openPhotoCrop","savePhotoCrop","cropZoomBtn","cropZoomSlider",
 "cropReset","adjustMemberPhoto","adjustAdminPhoto",
-"exportBackup","importBackup","changeClosePw","setIcon"];
+"exportBackup","importBackup","setIcon"];
 function installViewOnlyGuard(){
  VIEW_ONLY_BLOCKED.forEach(name=>{
   const orig=window[name];
@@ -10142,12 +10238,9 @@ function safeToRender(){
 function applyRemoteState(remoteState,version,opts){
  opts=opts||{};
  if(!remoteState||typeof remoteState!=="object")return false;
- const keepClosePw=S&&S.closePw;
  const next=sanitizeState(remoteState);
- if(role==="admin"&&keepClosePw)next.closePw=keepClosePw;
  applyingRemote=true;
  try{S=next;ensureFields();
-  if(role==="admin"&&keepClosePw)S.closePw=keepClosePw;
   localRawSave()}finally{applyingRemote=false}
  setMeta({version:+version||0,dirty:false});
  if(opts.render!==false){
@@ -10250,7 +10343,6 @@ async function pushNow(){
  try{
   const action=profile.role==="admin"?"admin_sync":"member_sync";
   const payload={base_version:+meta().version||0,state:sanitizeState(S)};
-  if(profile.role==="admin")payload.close_pw=S.closePw||"";
   const d=await invoke(action,payload);
   setMeta({version:+d.version||meta().version,dirty:false});
   try{if(channel)channel.send({type:"broadcast",event:"state_changed",
@@ -10279,8 +10371,36 @@ function queuePush(){
  if(!onlineReady()||applyingRemote)return;
  setMeta({dirty:true});
  clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,350)}
+
+let suppressNextLocalSave=false;
+/* Reset All Data: sirf teen password steps, phir Admin-only
+   server reset. */
+async function resetAll(freshState,codes){
+ if(LOCAL_TEST){
+  window.HF_PW_CACHE={};
+  setMeta({dirty:false,credSigs:{}});
+  suppressNextLocalSave=true;
+  return{ok:true,local:true,version:+meta().version||0}}
+ if(!onlineReady()||!profile||profile.role!=="admin")
+  throw new Error("Admin online login ready nahi hai.");
+ if(!navigator.onLine)
+  throw new Error("Internet nahi hai — online reset nahi hua.");
+ if(pushing)
+  throw new Error("Online save abhi chal raha hai — thodi dair baad dobara try karein.");
+ clearTimeout(pushTimer);
+ const d=await invoke("reset_all",{
+  fresh_state:sanitizeState(freshState),
+  current_month:(freshState&&freshState.months&&freshState.months[0]&&freshState.months[0].id)||"",
+  confirmation_codes:Array.isArray(codes)?codes:[]});
+ window.HF_PW_CACHE={};
+ setMeta({version:+d.version||meta().version,dirty:false,credSigs:{}});
+ suppressNextLocalSave=true;
+ try{if(channel)channel.send({type:"broadcast",event:"state_changed",
+  payload:{version:+d.version||0}})}catch(e){}
+ return d}
 window.HouseholdOnline={
- onLocalSave:function(){queuePush()},
+ onLocalSave:function(){if(suppressNextLocalSave){suppressNextLocalSave=false;return}queuePush()},
+ resetAll:resetAll,
  onMemberSave:function(){queuePush()},
  sanitize:sanitizeState,
  isReady:onlineReady,
@@ -10370,7 +10490,6 @@ async function afterAuth(isAdminMode){
   throw new Error("Ye member login nahi hai.");
  const serverVersion=row?(+row.version||0):0;
  if(profile.role==="admin"){
-  if(boot.close_pw)S.closePw=boot.close_pw;
   if(serverVersion===0){
    /* Pehli dafa: is phone ka maujooda data online migrate hoga.
       Kuch dobara dalna nahi parega. */
@@ -10383,7 +10502,6 @@ async function afterAuth(isAdminMode){
    (S.users||[]).forEach(u=>{if(u&&u.pwPlain)localPw[u.id]=u.pwPlain});
    applyRemoteState(row.state,serverVersion,{render:false});
    Object.assign(window.HF_PW_CACHE,localPw);
-   if(boot.close_pw)S.closePw=boot.close_pw;
    /* Is phone par pehle se saved member password hon to woh
       online account mein bhi set ho jayenge, phir local se hat
       jayenge. */
