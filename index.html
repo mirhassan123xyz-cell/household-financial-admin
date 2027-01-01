@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Household Financial Check</title>
+<title>Household Financial</title>
 <meta name="color-scheme" content="light">
-<!-- Build 202701011710 — Online Real-Time Database (check version):
+<!-- Build 202701012113 — Live: Product History/Reports/Compare/Estimate + History & Audit/Reports Center + Online Real-Time Database:
      Supabase alag Household Financial project se Admin/member
      login, online data, approval notification, bell badge,
      card detail, Approve aur message sab phones par real-time
@@ -14,14 +14,18 @@
      browser mein nahi hai. Member password online encrypted
      admin-only storage mein rehta hai, Admin Edit mein show aur
      one-click Share waisa hi hai; backup file mein password
-     nahi jata. Ye abhi check version hai, live deploy nahi. -->
+     nahi jata. Ye live build hai; check-mode band hai. -->
 <script>
 window.HF_ONLINE_CONFIG={
+ checkMode:false, /* live build: online login/database lazmi hai. */
  url:"https://bbphmvcxuquhyztgxfzq.supabase.co",
  publishableKey:"sb_publishable_XkAtQi-mp6cvYukVYzk--g_LxvGt9Mr",
  adminEmail:"mirhassan123xyz@gmail.com",
  memberPasswordSuffix:"::HouseholdFinancial::2027"
 };
+/* Live build mein check-mode hamesha band hai — github.io par
+   online Admin/member login aur database hi chalega. */
+window.HF_CHECK_MODE=false;
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Build 202701011630 — Approval Notification Fix + Card Messages:
@@ -308,6 +312,63 @@ label{display:block;font-weight:800;font-size:.84rem;margin:0 0 5px;color:var(--
 .tabs{display:flex;background:#fff;border:1px solid var(--line);border-radius:18px;padding:5px;gap:5px;margin-bottom:14px;box-shadow:0 8px 20px rgba(8,26,56,.07)}
 .tabs button{flex:1;border:0;background:transparent;padding:12px 4px;border-radius:14px;font-weight:850;color:var(--mute);cursor:pointer;font:inherit;font-size:.9rem}
 .tabs button.sel{background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;box-shadow:0 6px 14px rgba(8,26,56,.3)}
+.prodtop{display:grid;grid-template-columns:repeat(6,minmax(62px,1fr));gap:5px;margin-bottom:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 1px 5px;scrollbar-width:none}.prodtop::-webkit-scrollbar{display:none}
+.prodtop button{min-height:42px;border-radius:13px;font:inherit;font-weight:900;font-size:.76rem;padding:4px 5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;border:1.5px solid #e4c878;background:#fff;color:var(--navy);box-shadow:0 6px 14px rgba(8,26,56,.06)}
+.prodtop button.sel{border:0;background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;box-shadow:0 8px 18px rgba(8,26,56,.28)}
+.prodchips{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 10px;scrollbar-width:none}.prodchips::-webkit-scrollbar{display:none}
+.prodchip{flex:0 0 auto;min-height:42px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:850;font-size:.9rem;color:var(--navy);cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.prodchip.sel{background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;border-color:var(--gold)}
+.prodchip .chk{color:#f3d98f;font-weight:900}
+.prodtop .prodmain{border:0;background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;box-shadow:0 8px 18px rgba(8,26,56,.28)}
+.prodtop .prodmain.off{background:#fff;color:var(--navy);border:1.5px solid var(--line);box-shadow:0 6px 14px rgba(8,26,56,.06)}
+.prodtop .prodadd{background:#fff;color:var(--navy);border:1.5px solid #e4c878;box-shadow:0 6px 14px rgba(8,26,56,.06)}
+.prodtop .prodadd.sel{background:linear-gradient(135deg,#f3d98f,#d9ae4e);border-color:#d9ae4e;color:#2a1e00}
+.prodplus{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f3d98f,#d9ae4e);color:#2a1e00;font-size:1.15rem;flex:none}
+.prodaddpanel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;box-shadow:0 8px 20px rgba(8,26,56,.07)}
+.prodaddpanel button{min-height:58px;border:1.5px solid var(--line);background:#fff;border-radius:16px;font:inherit;font-weight:900;color:var(--navy);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.prodaddpanel button.sel{border-color:#d9ae4e;background:#fff8e6;box-shadow:0 6px 14px rgba(201,162,75,.22)}
+.prodhistbar{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.prodhistbar button{min-height:58px;border-radius:16px;font:inherit;font-weight:900;font-size:1rem;cursor:pointer;border:1.5px solid #e4c878;background:#fff;color:var(--navy);box-shadow:0 6px 14px rgba(8,26,56,.06)}
+.prodhistbar button.sel{border:0;background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;box-shadow:0 8px 18px rgba(8,26,56,.28)}
+.prodmode{display:flex;gap:8px;margin-bottom:12px}.prodmode button{flex:1;padding:11px 4px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:850;color:var(--navy);cursor:pointer}
+.prodmode button.sel{background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;border-color:var(--gold)}
+.prodyear{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;font-weight:900;color:var(--navy);font-size:1.05rem}
+.prodyear button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:900;color:var(--navy);cursor:pointer}
+.produsagewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:16px}
+table.produsage{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+table.produsage th{background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;padding:11px 8px;text-align:center;white-space:nowrap}
+table.produsage th:first-child{text-align:left}
+table.produsage td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;color:var(--navy)}
+table.produsage td:first-child{text-align:left;position:sticky;left:0;background:#fff;min-width:150px}
+table.produsage td.tot{background:#fdf3d8;font-weight:900}
+.card.prodrepform{padding:10px 10px 9px;margin-bottom:10px;border-radius:18px;border-color:#ead9a8;background:linear-gradient(180deg,#fff,#fffaf0);box-shadow:0 6px 16px rgba(8,26,56,.07)}
+.prodrepform .row{gap:8px}.prodrepform .field{margin-bottom:5px;min-width:0}
+.prodrepform label{font-weight:850;color:var(--navy);font-size:11.5px;line-height:1.25;margin:0 0 2px;letter-spacing:.2px}
+.prodrepform input[type=date]{min-height:38px;padding:6px 8px;border-radius:11px;font-size:13px}
+.prodrepform .prodchips{gap:6px;padding:2px 1px 5px}
+.prodrepform .prodchip{min-height:36px;padding:5px 11px;font-size:12.5px;gap:4px}
+.prodrepform .prodmode{gap:6px;margin:4px 0 6px}
+.prodrepform .prodmode button{min-height:36px;padding:6px 4px;font-size:12.5px}
+.prodrepbtn{width:100%;min-height:42px;border:0;border-radius:13px;background:linear-gradient(135deg,#f3d98f,#d9ae4e);color:#2a1e00;font:inherit;font-weight:900;font-size:.95rem;cursor:pointer;margin-top:2px;box-shadow:0 5px 12px rgba(201,162,75,.35)}
+
+.prodtop button.prodestbtn{background:linear-gradient(135deg,#f3d98f,#d9ae4e);border-color:#d9ae4e;color:#2a1e00}
+.prodtop button.prodestbtn.sel{box-shadow:0 7px 16px rgba(201,162,75,.45);outline:2px solid #fff3cf}
+.card.prodcompact{padding:10px;margin-bottom:10px;border-radius:18px;border-color:#ead9a8;background:linear-gradient(180deg,#fff,#fffaf0);box-shadow:0 6px 16px rgba(8,26,56,.07)}
+.prodcompact .prodmode{gap:5px;margin:0 0 8px}.prodcompact .prodmode button{min-height:36px;padding:6px 3px;font-size:12.5px}
+.prodcompact input[type=date],.prodcompact input[type=month],.prodcompact select{min-height:38px;padding:6px 8px;border-radius:11px;font-size:13px}
+.prodcompact .field{margin-bottom:5px;min-width:0}.prodcompact label{font-size:11.5px;margin-bottom:2px}
+.prodcompact .prodchips{gap:6px;padding:2px 1px 6px}.prodcompact .prodchip{min-height:34px;padding:5px 10px;font-size:12.5px;gap:4px}
+.prodcompact .prodchip .tickbox{width:17px;height:17px;border:1.5px solid #b9c4d8;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#f3d98f;flex:none}
+.prodcompact .prodchip.sel .tickbox{border-color:#f3d98f;background:#0d2a57}
+table.produsage.compact{min-width:0;font-size:.86rem}table.produsage.prodesttable{font-size:.78rem}table.produsage.prodesttable th,table.produsage.prodesttable td{padding:7px 4px}table.produsage.compact th{padding:8px 6px}table.produsage.compact td{padding:8px 6px}table.produsage.compact td:first-child{min-width:0}
+.prodcomparebar{height:6px;border-radius:99px;background:#f3ead2;overflow:hidden;margin-top:5px}.prodcomparebar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f3d98f,#c9a24b)}
+.prodrank{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;font-weight:900;font-size:.78rem;margin-right:5px}
+.prodesttotal{display:flex;justify-content:space-between;gap:10px;align-items:center;background:linear-gradient(135deg,#fdf3d8,#f6e3ae);border:1px solid #ead9a8;border-radius:13px;padding:9px 11px;margin-top:8px;color:var(--navy);font-weight:900}
+.proddownload{width:100%;min-height:40px;border:0;border-radius:13px;background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;font:inherit;font-weight:900;cursor:pointer;margin-top:8px;box-shadow:0 6px 14px rgba(8,26,56,.22)}
+.prodempty{padding:12px 6px;text-align:center;color:var(--mute);font-weight:800}
+.prodreperr{background:#fdecec;border:1px solid #f3b8b8;color:#8c1d1d;border-radius:11px;padding:8px 10px;font-weight:800;margin-top:8px;font-size:12.5px}
+.prodplus.cat{background:linear-gradient(140deg,#dbe7fb,#b9cff2);color:#0d2a57}
+.prodplus.unit{background:linear-gradient(140deg,#d8f3e2,#a9dfc0);color:#14663c}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
 .stats.three{grid-template-columns:1fr 1fr 1.15fr}.stats.three .v{font-size:1.05rem}
 .stat{background:#fff;border:1px solid var(--line);border-radius:22px;padding:15px 13px;box-shadow:0 10px 24px rgba(8,26,56,.08);position:relative;overflow:hidden}
@@ -1694,12 +1755,112 @@ button.memhead-block{cursor:pointer}
 }
 @media print{.memreturnbtn,.memtotalbtn{display:none!important}}
 .approvalwrap{margin-bottom:14px}.approvalwrap>.headlistcard{margin-bottom:0}
-.approvalbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.approvalbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.approvalbar.oncard{justify-content:flex-end}.resp-plan-card .approvalbar.oncard{padding:0 14px 14px;margin-top:0}.approvalactions{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.approvalactions .sendapprovalbtn,.approvalactions .btn{padding:7px 11px;font-size:12.5px}
 .sendapprovalbtn{border:1.5px solid #c9a24b;background:linear-gradient(140deg,#12315f,#0a1f42);color:#f6d98a;font-weight:900;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
 .adminapprovedbadge{display:inline-flex;align-items:center;gap:5px;background:#14532d;color:#bbf7d0;border:1.5px solid #22c55e;font-weight:900;border-radius:999px;padding:6px 12px;font-size:12.5px}
 .headkicker .adminapprovedbadge{margin-left:8px;padding:2px 9px;font-size:11px;vertical-align:middle}
 .adminapprovebox{margin-top:14px;border-top:1px solid #e7ddc4;padding-top:12px}
 .approvalsenderror{display:none;background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b;border-radius:12px;padding:10px 12px;font-weight:800;margin:10px 0}
+/* History & Audit / Reports Center ledger — mobile compact, poora table screen width mein */
+.ledballabel{font-size:11px;font-weight:950;color:var(--navy);margin:0 2px 5px}
+.ledbalances{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.ledbalbox{background:#fff;border:1px solid var(--line);border-radius:11px;padding:6px 2px;min-width:0;text-align:center;box-shadow:0 2px 7px rgba(8,26,56,.05)}
+.ledbalbox .l{font-size:8px;font-weight:900;color:var(--mute);text-transform:uppercase;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ledbalbox .v{font-size:11.5px;font-weight:950;color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:2px}
+.ledbalbox.gross{background:linear-gradient(140deg,#12315f,#081a38);border-color:#c9a24b}
+.ledbalbox.gross .l{color:#c7d2e6}.ledbalbox.gross .v{color:#f0d48a}
+.ledcombined{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(140deg,#0d2a57,#081a38);color:#fff;border-radius:13px;padding:8px 11px;margin-bottom:8px}
+.ledcombined span{font-weight:900;font-size:12px}.ledcombined small{color:#c7d2e6;font-weight:700;font-size:10px}
+.ledcombined b{color:#f0d48a;font-size:17px;white-space:nowrap}
+.ledtabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+.ledtabs button{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:8px 4px;font:inherit;font-size:13px;font-weight:950;cursor:pointer}
+.ledtabs button.sel{background:linear-gradient(140deg,#12315f,#081a38);color:#f0d48a;border-color:#c9a24b}
+.ledsummary{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.ledsumbox{background:#fff;border:1px solid var(--line);border-radius:11px;padding:6px 5px;min-width:0;text-align:center}
+.ledsumbox .l{font-size:8.5px;font-weight:850;color:var(--mute);text-transform:uppercase;line-height:1.15;min-height:20px}
+.ledsumbox .v{font-size:12.5px;font-weight:950;color:var(--navy);white-space:nowrap}
+.ledsumbox.pos .v{color:#1d7a3a}.ledsumbox.neg .v{color:var(--red)}
+.ledsumbox.navy{background:linear-gradient(140deg,#12315f,#081a38)}.ledsumbox.navy .l{color:#c7d2e6}.ledsumbox.navy .v{color:#f0d48a}
+.ledcard{padding:9px 6px}
+.ledcard h3{font-size:13.5px;line-height:1.2}
+.ledcard>.row.between{margin-bottom:7px}
+.ledcard .btn.sm{min-height:26px;padding:2px 8px;font-size:11px;flex:none}
+.ledsearch{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;background:#fbfcfe;margin-bottom:6px}
+.ledsearch input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:12.5px;font-weight:750;padding:6px 0;min-height:0;color:var(--navy)}
+.ledfilters{display:flex;gap:5px;overflow-x:auto;padding:1px 1px 7px;scrollbar-width:none}.ledfilters::-webkit-scrollbar{display:none}
+.ledfilters .chip{flex:none;padding:4px 10px;font-size:11px}
+.ledwrap{overflow:hidden;border-radius:11px;border:1px solid var(--line)}
+.ledmonthline{position:sticky;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:6;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e8effc;border:1px solid #c3d4f2;border-radius:10px;padding:6px 10px;margin-bottom:6px;color:var(--navy);box-shadow:0 4px 10px rgba(8,26,56,.10)}
+.ledmonthline .ledmonthname{font-size:13px;font-weight:950;white-space:nowrap}
+.ledmonthline .ledmonthpos{font-size:10px;font-weight:800;color:var(--mute);white-space:nowrap}
+.ledmonthbtn{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:2px 0;text-align:left}
+.ledmonthclear{border:1px solid #c9a24b;background:#fff;color:var(--navy);border-radius:999px;font:inherit;font-size:10px;font-weight:950;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.leddateblock.sel{outline:2px solid #c9a24b;outline-offset:-2px;background:#fff8df}
+.leddateblock.sel .leddatecell{background:linear-gradient(180deg,#f6d98a,#ecd9a4)}
+.lednodate{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff8df;border:1px solid #ecd9a4;border-radius:10px;padding:7px 10px;margin-bottom:6px;color:var(--navy);font-size:12px;font-weight:900}
+.ledcalhead{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.ledcalhead h3{flex:1;margin:0;text-align:center;color:var(--navy);font-size:17px}
+.ledcalnav{width:38px;height:38px;flex:none;border:1px solid #c9a24b;background:linear-gradient(140deg,#12315f,#081a38);color:#f0d48a;border-radius:50%;font:inherit;font-size:18px;font-weight:950;cursor:pointer}
+.ledcalsel{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.ledcalsel select{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:9px;font:inherit;font-weight:900;color:var(--navy);background:#fff}
+.ledcalgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.ledcalwd{text-align:center;font-size:10px;font-weight:950;color:var(--mute);padding:2px 0}
+.ledcalday{position:relative;aspect-ratio:1;border:1px solid #dbe4f5;background:#fff;color:var(--navy);border-radius:11px;font:inherit;font-size:14px;font-weight:950;cursor:pointer;padding:0}
+.ledcalday.entry{background:#14532d;border-color:#14532d;color:#fff}
+.ledcalday.between{background:#dcf2e2;border-color:#bfe6cb;color:#14532d}
+.ledcalday.white{background:#fff}
+.ledcalday.sel{box-shadow:0 0 0 3px #c9a24b inset,0 0 0 2px #f0d48a}
+.ledcalday.today:after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#c9a24b}
+.ledcalday.entry.today:after{background:#f0d48a}
+.ledcalblank{aspect-ratio:1}
+.ledcallegend{display:flex;flex-wrap:wrap;gap:7px 12px;margin:12px 0 4px;font-size:11px;font-weight:850;color:var(--mute)}
+.ledcallegend i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid #dbe4f5}
+.ledcallegend .dark{background:#14532d}.ledcallegend .light{background:#dcf2e2}.ledcallegend .white{background:#fff}
+.ledhead{display:grid;grid-template-columns:46px minmax(0,1.5fr) .72fr .72fr .72fr .78fr .78fr .95fr;gap:2px;align-items:center;width:100%;box-sizing:border-box}
+.ledrow{display:grid;grid-template-columns:minmax(0,1.5fr) .72fr .72fr .72fr .78fr .78fr .95fr;gap:2px;align-items:center;width:100%;box-sizing:border-box}
+.ledhead{background:#0d2a57;color:#fff;font-size:8.5px;font-weight:900;line-height:1.1;padding:6px 4px}
+.ledhead span:nth-child(n+3){text-align:right}
+.leddateblock{display:grid;grid-template-columns:46px minmax(0,1fr);border-top:1px solid var(--line);background:#fff}
+.leddatecell{background:linear-gradient(180deg,#eef4fd,#e2ecfa);border-right:1px dashed #b9cdf0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;color:var(--navy);text-align:center}
+.leddatecell b{font-size:12px;font-weight:950;line-height:1.1;white-space:nowrap}
+.leddatecell small{font-size:8.5px;font-weight:900;background:#fff;border:1px solid #d8c690;border-bottom:2px solid #c9a24b;border-radius:6px;padding:1px 5px;line-height:1.2}
+.leddaterows{min-width:0}
+.leddaterows .leditem:first-child .ledrow{border-top:0}
+.ledrow{text-align:left;font:inherit;color:inherit;cursor:pointer;border:0;border-top:1px solid var(--line);padding:5px 4px;background:#fff}
+.ledrow.payment{background:#eefaf0}.ledrow.transfer{background:#fff8df;margin-left:7px;width:calc(100% - 7px)}
+.ledrow.expenses{background:#fdf0ef;margin-left:14px;width:calc(100% - 14px)}
+.ledrow.audit{background:#f1f4fa;margin-left:7px;width:calc(100% - 7px)}
+.ledbaqi{background:#dbe9fd;border:1px solid #b9cdf0;border-radius:8px;margin:3px 3px 3px 0;padding:5px 7px;font-size:10px;font-weight:850;color:var(--navy);line-height:1.35;overflow-wrap:anywhere}
+.ledbaqi b{font-weight:950}
+.ledmain{display:flex;gap:4px;align-items:center;min-width:0}
+.ledic{display:none;flex:none;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);font-size:9px}
+.ledlab{min-width:0}.ledlab b{display:block;font-size:10.5px;color:var(--navy);overflow-wrap:anywhere;line-height:1.15}
+.ledlab small{display:block;font-size:8px;color:var(--mute);font-weight:700;overflow-wrap:anywhere;line-height:1.15}
+.leddate{font-size:9px;font-weight:800;color:var(--mute);line-height:1.15;overflow-wrap:anywhere}.leddate small{display:block;font-size:8px}
+.ledamt{text-align:right;font-size:9px;font-weight:900;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ledamt.pos{color:#1d7a3a}.ledamt.neg{color:var(--red)}.ledtot{color:var(--navy)}
+.ledgross{text-align:right;font-size:9.5px;font-weight:950;color:var(--navy);background:linear-gradient(90deg,#fdf3d8,#fbeecb);border-radius:7px;padding:4px 3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ledbadge{display:block;font-size:7.5px;font-weight:950;border-radius:999px;padding:0 4px;margin-top:1px;text-align:center}
+.ledbadge.in{background:#d9f2df;color:#1d7a3a}.ledbadge.out{background:#fbdcd8;color:var(--red)}
+.ledbadge.tr{background:#f3dfa4;color:#7a5a00}.ledbadge.au{background:#dbe4f5;color:#12315f}
+.ledmonthtotal{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(90deg,#fdf3d8,#fbeecb);border:1px solid #ecd9a4;border-radius:11px;padding:8px 11px;margin-top:8px;font-weight:950;color:var(--navy);font-size:13px}
+.ledmonthtotal b{font-size:17px;white-space:nowrap}
+@media(min-width:560px){.ledic{display:flex}.ledhead{font-size:11px}.ledlab b{font-size:13px}.ledlab small{font-size:10px}.leddate{font-size:11px}.ledamt{font-size:12px}.ledgross{font-size:12.5px}.ledic{width:26px;height:26px;font-size:13px}.ledrow{padding:8px 8px}.ledsummary{gap:8px}.ledsumbox .v{font-size:16px}.ledsumbox .l{font-size:10px;min-height:0}.ledbalances{gap:7px}.ledbalbox .l{font-size:10px}.ledbalbox .v{font-size:15px}}
+.ledinv{background:#fff;border-top:1px dashed #d8c690;padding:7px 8px 8px;font-size:10.5px;color:var(--navy)}
+.ledinv.transfer{margin-left:7px}.ledinv.expenses{margin-left:14px}.ledinv.audit{margin-left:7px}
+.ledinvhead{display:flex;justify-content:space-between;gap:8px;font-weight:950;margin-bottom:5px}
+.ledinvhead small{color:var(--mute);font-weight:800}
+.ledinvcols,.ledinvrow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) .72fr .78fr;gap:4px;align-items:center}
+.ledinvcols{font-size:8px;font-weight:950;color:#fff;background:#0d2a57;border-radius:6px;padding:4px 5px}
+.ledinvcols span:last-child,.ledinvrow span:last-child{text-align:right}
+.ledinvrow{padding:4px 5px;border-bottom:1px solid var(--line);font-weight:750;overflow-wrap:anywhere}
+.ledinvrow span:last-child{font-weight:950;white-space:nowrap}
+.ledinvfoot{display:flex;justify-content:space-between;gap:8px;font-weight:950;padding:6px 2px 2px}
+.ledinv{display:none}.ledinv.open{display:block}
+.ledtxline{display:grid;grid-template-columns:minmax(0,1fr) .72fr .78fr;gap:4px;align-items:center;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:inherit;cursor:pointer;border:0;border-bottom:1px solid var(--line);background:#fff;padding:5px 5px;font-weight:800}
+.ledtxline span:first-child{overflow-wrap:anywhere}.ledtxline span:last-child{text-align:right;font-weight:950;white-space:nowrap}
+.ledtxdetail{display:none;margin:4px 0 6px}.ledtxdetail.open{display:block}
+@media print{.ledsearch,.ledtabs,.ledcombined,.ledcard .btn,.ledfilters,.ledmonthclear,.lednodate button{display:none!important}.ledwrap{overflow:visible}.ledinv,.ledtxdetail{display:block!important}.ledmonthline{position:static;box-shadow:none}.leddateblock{break-inside:avoid}.ledhead,.leddatecell,.ledbaqi,.ledrow,.ledgross{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <div id="toastBox" role="status"></div>
 <div id="confirmBox"><div class="cbsheet"><h3>⚠️ Pakka karein</h3><p id="confirmMsg"></p>
@@ -1790,6 +1951,7 @@ const save=force=>{if(typeof role!=="undefined"&&role==="user")return false;
       badalte hi merge ho jayega, stale-tab protection waisi hi hai. */
    if(storedRaw&&storedRaw!==lastStoredRaw)
     mergeStoredAll(JSON.parse(storedRaw),true)}catch(e){}}
+ try{auditDiffBeforeSave(force)}catch(e){}
  const raw=JSON.stringify(S);let ok=false,primaryOk=false;
  try{localStorage.setItem("hfm_v1",raw);ok=true;primaryOk=true;lastStoredRaw=raw}catch(e){}
  /* Mirror copy background mein likhi jati hai taake click/save par
@@ -1803,7 +1965,7 @@ const save=force=>{if(typeof role!=="undefined"&&role==="user")return false;
  if(!ok)showMsg("Storage full hai — photo chhoti rakhein aur Settings se Backup download kar lein.");
  if(ok&&window.HouseholdOnline)window.HouseholdOnline.onLocalSave();
  return ok};
-let view="admin",role="admin",mod="dashboard",loginUser=null,userMode=false,userLoginError="",selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,extraTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null,monTrMode="head",monTrTo="bank",headTrTo="cash",headTrLiab=null,headTrAmtVal="",headTrSource=null,parentTransferOpen=false;
+let view="admin",role="admin",mod="dashboard",loginUser=null,userMode=false,userLoginError="",selMonth=null,selMember=null,invTab="product",invAddOpen=false,purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,extraTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null,monTrMode="head",monTrTo="bank",headTrTo="cash",headTrLiab=null,headTrAmtVal="",headTrSource=null,parentTransferOpen=false;
 let selExtraCard=null,extraStrip=null,extraFormOpen=false,extraIncEntries=[],extraIncMethod="cash",extraIncSource="members",extraIncMember=null,extraIncAsset=null,extraIncAmtVal="",extraIncDateVal="";
 let selExtraCat=null,headExtraCat=null,pendingExtraCat=null;
 let approvalRespAccessId=null; /* Approval notification se khula Responsibility card: sirf wohi card check/approve hoga, poora module access nahi milega */
@@ -2637,6 +2799,8 @@ function sendCardMessage(cardType,cardId){
  ensureFields();
  const info=approvalCardInfo(cardType,cardId);
  if(!info.exists)return showMsg("Ye card ab mojood nahi hai.");
+ if(!approvalEligible(cardType,cardId))
+  return showMsg("Approval message sirf Head > Extra ke card par hai.");
  if(!isCardParticipant(cardType,cardId,me,info)){
   render();
   return showMsg("Sirf is card ke approval participants message kar sakte hain.")}
@@ -2651,7 +2815,8 @@ function sendCardMessage(cardType,cardId){
  if(!ok){
   S.cardMessages=S.cardMessages.filter(m=>m.id!==msg.id);
   return showMsg("Message save nahi ho saka. Storage check karke dobara Send karein.")}
- render();scrollToCardThread(cardType,cardId);
+ const reopenThread=approvalThreadOpen&&approvalThreadOpen.cardType===cardType&&approvalThreadOpen.cardId===cardId;
+ render();if(reopenThread)openApprovalThread(cardType,cardId);
  showMsg("✉️ Message bhej diya — baqi participants ko bell 🔔 par notification milega.")}
 function cardAdminApprovedAt(cardType,cardId){
  const c=cardType==="resp"?(S.responsibilityPlans||[]).find(x=>x&&x.id===cardId)
@@ -2661,24 +2826,70 @@ function cardAdminApprovedAt(cardType,cardId){
  return at>removed?at:0}
 function headAdminApproved(h){
  return !!h&&(+h.adminApprovedAt||0)>(+h.adminApprovedRemovedAt||0)}
-function adminApprovedBadgeHTML(cardType,cardId){
+/* Approval sirf Head > Extra ke cards par hai. Head Monthly,
+   Monthly Management, All Finance, tamam modules aur Extra
+   module par approval button/badge/detail nahi aayega. Card ki
+   apni detail/design bilkul waisi hi rehti hai; approval ka
+   chhota option sirf card par/header row mein hota hai, card ke
+   upar/neeche/surrounding mein koi extra detail panel nahi. */
+function approvalEligible(cardType,cardId){
+ if(cardType==="resp")
+  return (S.responsibilityPlans||[]).some(x=>x&&x.id===cardId);
+ const h=(S.heads||[]).find(x=>x&&x.id===cardId);
+ return !!h&&h.scope==="extra"}
+function approvalContextOK(cardType,cardId,context){
+ if(!approvalEligible(cardType,cardId))return false;
+ if(context==="head")return true;
+ if(context)return false;
+ return mod==="expenses"&&headScope==="extra"}
+function adminApprovedBadgeHTML(cardType,cardId,context){
+ if(!approvalContextOK(cardType,cardId,context))return"";
  const at=cardAdminApprovedAt(cardType,cardId);
  return at?`<span class="adminapprovedbadge">✓ Approved</span>`:""}
 function memberEstimateAllowed(h){
- return role==="user"&&!!h&&!headAdminApproved(h)&&!h.closed
+ /* Approved lock sirf Head > Extra (scope extra) par hai;
+    baqi jagah member Estimate pehle ki tarah kar sakta hai. */
+ return role==="user"&&!!h
+  &&!(h.scope==="extra"&&headAdminApproved(h))&&!h.closed
   &&!(h.monthId&&isClosedMonth(h.monthId))}
 function estimateLockMsg(h){
- return headAdminApproved(h)
-  ?"Ye card Admin se Approved hai — ab member is ki Estimate change nahi kar sakta, sirf card dekh sakta hai. Admin Approved hataye to Estimate dobara ho sakegi."
+ return h&&h.scope==="extra"&&headAdminApproved(h)
+  ?"Ye Head > Extra card Admin se Approved hai — ab member is ki Estimate change nahi kar sakta, sirf card dekh sakta hai. Admin Approved hataye to Estimate dobara ho sakegi."
   :"Member sirf card ki Estimate bana/update kar sakta hai — Expenses/Transfer/Edit nahi hoga."}
-function sendApprovalBtnHTML(cardType,cardId){
+function sendApprovalBtnHTML(cardType,cardId,context,insideCard){
  if(role!=="admin"&&role!=="user")return"";
+ if(!approvalContextOK(cardType,cardId,context))return"";
+ if(insideCard)
+  return `<span class="sendapprovalbtn" role="button" tabindex="0" onclick="event.stopPropagation();openApprovalSend('${cardType}','${esc(cardId)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openApprovalSend('${cardType}','${esc(cardId)}')}">✅ Send for Approval</span>`;
  return `<button type="button" class="sendapprovalbtn" onclick="event.stopPropagation();openApprovalSend('${cardType}','${esc(cardId)}')">✅ Send for Approval</button>`}
-function approvalBarHTML(cardType,cardId){
- const badge=adminApprovedBadgeHTML(cardType,cardId),btn=sendApprovalBtnHTML(cardType,cardId);
- return (badge||btn)?`<div class="approvalbar">${badge}${btn}</div>`:""}
+function approvalBarHTML(cardType,cardId,context,insideCard){
+ const badge=adminApprovedBadgeHTML(cardType,cardId,context),
+  btn=sendApprovalBtnHTML(cardType,cardId,context,insideCard);
+ return (badge||btn)?`<div class="approvalbar oncard">${badge}${btn}</div>`:""}
+function approvalActionsHTML(cardType,cardId,context){
+ if(!approvalContextOK(cardType,cardId,context))return"";
+ const approved=!!cardAdminApprovedAt(cardType,cardId);
+ const adminBtn=role!=="admin"?"":approved
+  ?`<button type="button" class="btn alt sm" onclick="setAdminCardApproved('${cardType}','${esc(cardId)}',false)">Approved Hatayein</button>`
+  :`<button type="button" class="btn gold sm" onclick="setAdminCardApproved('${cardType}','${esc(cardId)}',true)">✓ Approved Karein</button>`;
+ const msgBtn=isCardParticipant(cardType,cardId,currentParticipantId())
+  ?`<button type="button" class="btn alt sm" onclick="openApprovalThread('${cardType}','${esc(cardId)}')">💬 Message</button>`:"";
+ return `<span class="approvalactions">${sendApprovalBtnHTML(cardType,cardId,context)}${adminBtn}${msgBtn}</span>`}
+let approvalThreadOpen=null;
+function openApprovalThread(cardType,cardId){
+ if(!approvalEligible(cardType,cardId))
+  return showMsg("Approval sirf Head > Extra ke card par hai.");
+ const info=approvalCardInfo(cardType,cardId);
+ if(!info.exists)return showMsg("Ye card ab mojood nahi hai.");
+ if(!isCardParticipant(cardType,cardId,currentParticipantId(),info))
+  return showMsg("Sirf is card ke approval participants message kar sakte hain.");
+ approvalThreadOpen={cardType,cardId};
+ modal(`<div class="row between"><h3>💬 ${esc(info.name)}</h3><button class="btn alt sm" onclick="approvalThreadOpen=null;closeModal()">✕ Band</button></div>${cardThreadHTML(cardType,cardId,info)}`);
+ markVisibleThreadRead()}
 function setAdminCardApproved(cardType,cardId,on){
  if(role!=="admin")return showMsg("Sirf Admin card ko Approved kar sakta hai.");
+ if(!approvalEligible(cardType,cardId))
+  return showMsg("Approved sirf Head > Extra ke card par hota hai.");
  ensureFields();
  const c=cardType==="resp"?(S.responsibilityPlans||[]).find(x=>x&&x.id===cardId)
   :(S.heads||[]).find(x=>x&&x.id===cardId);
@@ -2701,59 +2912,7 @@ function setAdminCardApproved(cardType,cardId,on){
  render();
  showMsg(on?"✅ Card Approved ho gaya — card ke upar Approved badge lag gaya hai."
   :"Admin Approved hata diya gaya hai.")}
-function approvalPanelHTML(cardType,cardId){
- const info=approvalCardInfo(cardType,cardId);
- if(!info.exists)return"";
- const list=approvalForCard(cardType,cardId);
- const approved=list.filter(r=>r.status==="approved");
- const pending=list.filter(r=>r.status!=="approved");
- if(role==="user"){
-  const rec=approvalForMember(cardType,cardId,loginUser);
-  const isCreator=info.creatorType==="member"&&info.creatorId===loginUser;
-  const me=userById(loginUser);
-  const isApproved=!!(rec&&rec.status==="approved");
-  /* Creator ke card par naye member/Admin ko request na gayi ho
-     (maslan member baad mein bana ho) to Creator yahin se sab
-     baqi members + Admin ko bhej sakta hai — duplicate nahi. */
-  let missing=0;
-  if(isCreator){
-   const have=new Set(list.map(r=>r.recipientType+"|"+r.memberId));
-   missing=S.users.filter(u=>u.id!==loginUser&&!have.has("member|"+u.id)).length
-    +(have.has("admin|__admin")?0:1)}
-  return `<div class="card approvalcard">
-  <div class="approvalhead"><h3>✅ Card Approval</h3><span class="rowbtns">${adminApprovedBadgeHTML(cardType,cardId)}${isCreator?'<span class="badge">👤 Creator</span>':approvalStatusBadge(rec)}</span></div>
-  <p style="margin:10px 0 4px">${isCreator
-   ?`<b>@${esc(me?me.name:approvalCreatorName(info,rec))}</b>, aap ne ye card banaya hai. Approved/Pending neeche nazar aa raha hai.`
-   :rec?`<b>@${esc(me?me.name:approvalMemberName(rec))}</b>, ye card Admin approval ke liye hai — Approve sirf Admin karega.`
-   :`Ye card approval ke liye Admin ko bheja ja sakta hai — Approve sirf Admin karega.`}</p>
-  ${approvalDetailHTML(info,rec||list[0])}
-  ${(isCreator||info.creatorType==="member")?approvalListHTML(cardType,cardId,info):""}
-  ${cardAdminApprovedAt(cardType,cardId)
-   ?'<button type="button" class="btn approvebig" disabled>✓ Approved (Admin)</button>'
-   :`<p class="muted small" style="margin:12px 0 0">⏳ Admin approval Pending hai — Approve sirf Admin karega.</p>
-     <button type="button" class="btn gold approvalsend" onclick="openApprovalSend('${cardType}','${esc(cardId)}')">✅ Send for Approval (Admin ko)</button>`}
-  ${cardThreadHTML(cardType,cardId,info)}
-  </div>`;
- }
- if(role!=="admin")return"";
- const recAdmin=approvalForMember(cardType,cardId,"__admin");
- return `<div class="card approvalcard">
- <div class="approvalhead"><h3>✅ Card Approval</h3>
- <span class="rowbtns">${adminApprovedBadgeHTML(cardType,cardId)}<span class="badge ${list.length&&!pending.length?"g":"y"}">${approved.length} Approved • ${pending.length} Pending</span></span></div>
- ${recAdmin?`<p style="margin:10px 0 4px"><b>@${esc(approvalMemberName(recAdmin))}</b>, ${esc(approvalSenderName(recAdmin))} ne aap ko is card ki approval ke liye bheja hai.</p>`:""}
- ${approvalDetailHTML(info,recAdmin||list[0])}
- <button type="button" class="btn gold approvalsend" onclick="openApprovalSend('${cardType}','${esc(cardId)}')">✅ Approval ke liye bhejein</button>
- ${list.length||info.creatorType?approvalListHTML(cardType,cardId,info)
- :'<p class="muted small" style="margin:12px 0 0">Abhi kisi member ko approval ke liye nahi bheja.</p>'}
- ${recAdmin?(recAdmin.status==="approved"
-  ?'<button type="button" class="btn approvebig" disabled>✓ Approved</button>'
-  :`<button type="button" class="btn approvebig" onclick="approveCardApproval('${esc(recAdmin.id)}')">✓ Approve</button>`):""}
- <div class="adminapprovebox">${cardAdminApprovedAt(cardType,cardId)
-  ?`<div class="row between"><span class="adminapprovedbadge">✓ Approved</span><span class="small muted">${approvalDate(cardAdminApprovedAt(cardType,cardId))}</span></div>
-    <button type="button" class="btn alt sm" style="margin-top:9px" onclick="setAdminCardApproved('${cardType}','${esc(cardId)}',false)">Approved Hatayein</button>`
-  :`<button type="button" class="btn gold" style="width:100%" onclick="setAdminCardApproved('${cardType}','${esc(cardId)}',true)">✓ Approved Karein (Admin)</button>`}</div>
- ${cardThreadHTML(cardType,cardId,info)}
- </div>`}
+function approvalPanelHTML(){return""}
 function openApprovalSend(cardType,cardId){
  if(role!=="admin"&&role!=="user")
   return showMsg("Login karke approval bhejein.");
@@ -2763,11 +2922,13 @@ function openApprovalSend(cardType,cardId){
  ensureFields();
  const info=approvalCardInfo(cardType,cardId);
  if(!info.exists)return showMsg("Ye card ab mojood nahi hai.");
+ if(!approvalEligible(cardType,cardId))
+  return showMsg("Send for Approval sirf Head > Extra ke card par hai.");
  const adminRec=approvalForMember(cardType,cardId,"__admin");
  const already=!!adminRec&&adminRec.status!=="approved";
  const approved=!!cardAdminApprovedAt(cardType,cardId);
  modal(`<div class="row between"><h3>✅ Send for Approval</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
- <p style="margin:0 0 6px"><b>${esc(info.icon)} ${esc(info.name)}</b> ${adminApprovedBadgeHTML(cardType,cardId)}</p>
+ <p style="margin:0 0 6px"><b>${esc(info.icon)} ${esc(info.name)}</b> ${adminApprovedBadgeHTML(cardType,cardId,"head")}</p>
  <p class="muted small" style="margin:0 0 12px">${esc(info.where)}<br>Approval request Admin ko jayegi — Approve sirf Admin karega. Admin Approved dabaye to card ke upar Approved badge lagega aur bhejne wale ko notification milegi.</p>
  <div id="approvalSendError" class="approvalsenderror" role="alert"></div>
  ${approved?'<div class="empty">Ye card Admin pehle hi Approved kar chuka hai.</div>'
@@ -2784,6 +2945,8 @@ function sendApprovalToAdmin(cardType,cardId){
  ensureFields();
  const info=approvalCardInfo(cardType,cardId);
  if(!info.exists)return approvalSendError("Ye card ab mojood nahi hai.");
+ if(!approvalEligible(cardType,cardId))
+  return approvalSendError("Send for Approval sirf Head > Extra ke card par hai.");
  if(cardAdminApprovedAt(cardType,cardId)){
   closeModal();render();
   return showMsg("Ye card Admin pehle hi Approved kar chuka hai.")}
@@ -2834,6 +2997,7 @@ function approvalSendError(msg){
  if(el){el.textContent=msg;el.style.display="block"}
  showMsg(msg)}
 function sendCardApproval(cardType,cardId){
+ if(!approvalEligible(cardType,cardId))return showMsg("Approval sirf Head > Extra ke card par hai.");
  try{
  if(role!=="admin")return approvalSendError("Sirf Admin approval ke liye bhej sakta hai.");
  ensureFields();
@@ -2897,7 +3061,7 @@ function sendCardApproval(cardType,cardId){
    +" — dobara try karein.")}}
 function approvalNotificationsFor(memberId){
  return approvalRecords()
-  .filter(r=>r.memberId===memberId)
+  .filter(r=>r.memberId===memberId&&approvalEligible(r.cardType,r.cardId))
   .map(rec=>{
    const info=approvalCardInfo(rec.cardType,rec.cardId,rec);
    if(!info.exists)return null;
@@ -2921,7 +3085,7 @@ function messageNotificationsFor(participantId){
  ensureFields();
  const partCache=new Map();
  return S.cardMessages
-  .filter(m=>m.senderId!==participantId)
+  .filter(m=>m.senderId!==participantId&&approvalEligible(m.cardType,m.cardId))
   .map(m=>{
    const key=m.cardType+"|"+m.cardId;
    if(!partCache.has(key))
@@ -2973,10 +3137,7 @@ function openCardFromNotification(cardType,cardId,scrollThread){
   approvalRespAccessId=null;
   openHead(cardId);
  }
- if(scrollThread)scrollToCardThread(cardType,cardId);
- else setTimeout(()=>{
-  const el=document.querySelector(".approvalcard");
-  if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},80)}
+ if(scrollThread)setTimeout(()=>openApprovalThread(cardType,cardId),80)}
 function openApprovalNotification(approvalId){
  const recipientId=currentParticipantId();
  if(!recipientId)return;
@@ -2985,6 +3146,8 @@ function openApprovalNotification(approvalId){
  if(!rec)return showMsg("Ye approval request ab mojood nahi hai.");
  const info=approvalCardInfo(rec.cardType,rec.cardId,rec);
  if(!info.exists)return showMsg("Ye card ab mojood nahi hai.");
+ if(!approvalEligible(rec.cardType,rec.cardId))
+  return showMsg("Approval sirf Head > Extra ke card par hai.");
  /* Notification se card khulna = parh liya: is card ki approval
     aur messages ka unread badge kam ho jata hai, Pending status
     card par waisa hi rehta hai jab tak Approve na ho. */
@@ -3001,6 +3164,8 @@ function openMessageNotification(messageId){
   return showMsg("Ye message notification ab mojood nahi hai.");
  const info=approvalCardInfo(msg.cardType,msg.cardId);
  if(!info.exists)return showMsg("Ye card ab mojood nahi hai.");
+ if(!approvalEligible(msg.cardType,msg.cardId))
+  return showMsg("Approval sirf Head > Extra ke card par hai.");
  if(markCardThreadRead(msg.cardType,msg.cardId,recipientId))
   persistNotificationState();
  openCardFromNotification(msg.cardType,msg.cardId,true)}
@@ -3029,6 +3194,9 @@ function approveCardApproval(approvalId){
  if(!info.exists){
   render();
   return showMsg("Ye card ab mojood nahi hai, is liye Approve nahi ho sakta.")}
+ if(!approvalEligible(rec.cardType,rec.cardId)){
+  render();
+  return showMsg("Approve sirf Head > Extra ke card par hota hai.")}
  if(rec.status==="approved"){
   render();
   return showMsg("Ye card aap pehle hi Approve kar chuke hain.")}
@@ -3061,7 +3229,7 @@ function unreadCount(){
  const me=currentParticipantId();
  if(!me)return 0;
  const approvals=approvalRecords().filter(r=>
-  r.memberId===me&&!r.readAt
+  r.memberId===me&&!r.readAt&&approvalEligible(r.cardType,r.cardId)
   &&approvalCardInfo(r.cardType,r.cardId,r).exists).length;
  const messages=messageNotificationsFor(me)
   .filter(n=>n.unread).length;
@@ -3140,7 +3308,7 @@ function openMemberHeadCardForm(presetScope,presetParentId){
  const loc=memberCardLocations(presetScope,presetParentId);
  memberCardIcon=presetScope==="monthly"||presetParentId?"📅":"🏷️";
  modal(`<div class="row between"><h3>🏷️ Naya Head Card Banayein</h3><button class="btn alt sm" onclick="closeModal()">✕ Band</button></div>
- <p class="membercardnote">Card banne par approval request sab baqi members aur Admin ko jayegi. Aap is card ke <b>Creator</b> show honge.</p>
+ <p class="membercardnote">Sirf <b>Head &gt; Extra</b> card par approval request Admin ko jayegi; baqi cards par approval nahi hoga. Aap is card ke <b>Creator</b> show honge.</p>
  <div class="field"><label data-member-card-field="1">Card Name</label>
  <input id="memberCardName" data-member-card-field="1" placeholder="Card ka naam likhein" maxlength="120"></div>
  <div class="field"><label data-member-card-field="1">Card Kahan Banega — Head / Module / Category</label>
@@ -3156,7 +3324,7 @@ function openMemberHeadCardForm(presetScope,presetParentId){
  <input id="memberCardDate" data-member-card-field="1" type="date" value="${today()}"></div></div>
  <label data-member-card-field="1">Icon Select Karein</label>
  <div class="iconpick" style="margin-bottom:14px">${HEAD_ICONS.map(i=>`<button type="button" class="${i===memberCardIcon?"sel":""}" onclick="setMemberCardIcon('${i}')">${i}</button>`).join("")}</div>
- <button class="btn gold" style="width:100%;margin-bottom:9px;white-space:normal" onclick="submitMemberHeadCard()">✓ Card Banayein aur Approval Bhejein</button>
+ <button class="btn gold" style="width:100%;margin-bottom:9px;white-space:normal" onclick="submitMemberHeadCard()">✓ Card Banayein</button>
  <button class="btn alt" style="width:100%" onclick="closeModal()">Cancel</button>`);
  const nameEl=document.getElementById("memberCardName");
  if(nameEl)nameEl.focus({preventScroll:true})}
@@ -3181,6 +3349,7 @@ function persistMemberApprovalData(){
    &&Array.isArray(check.notifications));
  }catch(e){return false}}
 function addMemberApprovalRequests(h,me,now){
+ if(!h||h.scope!=="extra")return[];
  const info=approvalCardInfo("head",h.id);
  const existing=new Set(approvalForCard("head",h.id)
   .map(r=>r.recipientType+"|"+r.memberId));
@@ -3252,15 +3421,20 @@ function submitMemberHeadCard(){
  if(!persistMemberApprovalData()){
   reloadStoredData();closeModal();render();
   return showMsg("Card save nahi ho saka. Storage check karke dobara card banayein.")}
- closeModal();openHead(h.id);
- showMsg("✓ Card ban gaya aur approval request sab baqi members aur Admin ko bhej di gayi"
-  +(sent.length?": "+sent.join(", "):"")
-  +". Aap Creator hain — Approved/Pending is card par nazar aayega.")}
+ closeModal();mod="expenses";headScope=h.scope;selHead=null;
+ headExtraCat=h.scope==="extra"?h.extraCat:null;
+ if(h.monthId){selMonth=h.monthId;purMonth=h.monthId}
+ navTop=true;render();
+ showMsg(h.scope==="extra"
+  ?"✓ Head > Extra card ban gaya aur approval request Admin ko bhej di gayi"+(sent.length?": "+sent.join(", "):"")+"."
+  :"✓ Card ban gaya.")}
 function sendMemberCardApproval(cardId){
  if(role!=="user"||!loginUser)
   return showMsg("Sirf card banane wala member approval bhej sakta hai.");
  reloadStoredData();ensureFields();
  const me=userById(loginUser),h=headById(cardId);
+ if(h&&h.scope!=="extra"){render();
+  return showMsg("Send for Approval sirf Head > Extra ke card par hai.")}
  if(!me||!h||h.createdByType!=="member"||h.createdById!==loginUser){
   render();
   return showMsg("Sirf apne banaye hue card ki approval bhej sakte hain.")}
@@ -3354,13 +3528,13 @@ function openMyProfile(){if(!role)return;const pr=currentProfile();
 function headCreateBtn(create){if(!create||(role==="user"&&!create[2]))return"";
  return `<button type="button" class="headcreate" aria-label="${esc(create[1])}" title="${esc(create[1])}" onclick="${create[0]}"><span class="hcplus">+</span><span class="hclabel">Create</span></button>`}
 function head(title,sub,icon,kicker,create){if(role==="user"&&!(create&&create[2]))create=null;const pr=currentProfile(),un=unreadCount();
- const icons={"Dashboard":"🏠","Members":"👥","Monthly":"🎛️","Inventory":"📦","Head":"🏷️","Monthly Management":"🗓️","All Finance":"🏆","Extra":"✨","Savings":"🐷","Reports Center":"📊","History & Audit":"📋","Settings & Backup":"⚙️","Purchasing":"🛒","Income / Contributions":"👛","My Profile":"👤"};
+ const icons={"Dashboard":"🏠","Members":"👥","Monthly":"🎛️","Product":"📦","Head":"🏷️","Monthly Management":"🗓️","All Finance":"🏆","Extra":"✨","Savings":"🐷","Reports Center":"📊","History & Audit":"📋","Settings & Backup":"⚙️","Purchasing":"🛒","Income / Contributions":"👛","My Profile":"👤"};
  const ic=icon&&icon!==true?icon:(icons[title]||"🏷️");
  const kick=kicker||"Household Financial";
  const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
  :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
  return `<header class="topbar${create?" hascreate":""}"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(ic)}</div><div class="headtitle"><div class="headkicker">${esc(kick)}</div><h1>${esc(title)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div></header>`+headCreateBtn(create)}
-const MODULES=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["manage","🎛️","Monthly"],["inventory","📦","Inventory"],["expenses","🏷️","Head"],["finance","🗓️","Monthly Management"],["yearly","🏆","All Finance"],["extra","✨","Extra"],["savings","🐷","Savings"],["reports","📊","Reports Center"],["history","📋","History & Audit"],["settings","⚙️","Settings & Backup"]];
+const MODULES=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["manage","🎛️","Monthly"],["inventory","📦","Product"],["expenses","🏷️","Head"],["finance","🗓️","Monthly Management"],["yearly","🏆","All Finance"],["extra","✨","Extra"],["savings","🐷","Savings"],["reports","📊","Reports Center"],["history","📋","History & Audit"],["settings","⚙️","Settings & Backup"]];
 /* Module Access (Mir Hassan ka rule): har member ko Dashboard,
    Members aur Head access permanent hai — Admin in teen ko band
    nahi kar sakta. Baqi modules Admin member Create/Edit ke
@@ -3372,7 +3546,7 @@ const MODULES=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["man
    Purchasing ho to Monthly mein sirf Purchasing khulta hai,
    sirf Responsibility ho to Extra mein sirf Responsibility. */
 const PERMANENT_MODULES=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["expenses","🏷️","Head"]];
-const OPTIONAL_MODULES=[["manage","🎛️","Monthly"],["purchasing","🛒","Purchasing"],["inventory","📦","Inventory"],["finance","🗓️","Monthly Management"],["yearly","🏆","All Finance"],["extra","✨","Extra"],["responsibility","🤝","Responsibility"],["savings","🐷","Savings"],["reports","📊","Reports Center"],["history","📋","History & Audit"]];
+const OPTIONAL_MODULES=[["manage","🎛️","Monthly"],["purchasing","🛒","Purchasing"],["inventory","📦","Product"],["finance","🗓️","Monthly Management"],["yearly","🏆","All Finance"],["extra","✨","Extra"],["responsibility","🤝","Responsibility"],["savings","🐷","Savings"],["reports","📊","Reports Center"],["history","📋","History & Audit"]];
 function memberAccess(u){const opt=u&&Array.isArray(u.moduleAccess)?u.moduleAccess:[];
  return["dashboard","users","expenses",...opt]}
 function currentAccess(){if(role!=="user")return MODULES.map(m=>m[0]);
@@ -3394,6 +3568,7 @@ function goMod(m){
  let respOnly=false;
  if(m==="responsibility"){respOnly=true;m="extra"}
  if(m==="expenses"){headScope=null;selHead=null;headExtraCat=null;respSelectedId=null}
+ if(m==="inventory"){invTab="product";invAddOpen=false}
  if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;
  if(m==="extra"){extraTrOpen=false;selExtraCard=null;extraStrip=null;extraFormOpen=false;respSelectedId=null;
   selExtraCat=(respOnly||(role==="user"&&!currentAccess().includes("extra")))?"responsibility":null}memDetail=null;memReturn=null;invPage=null;mod=m;toggleDrawer(false);navTop=true;render()}
@@ -3606,7 +3781,7 @@ function logout(){userSessionClear();loginUser=null;closeModal();
    kar dikhata hai, is liye direct function/route se bhi data
    change nahi hota. Estimate/Expenses full-screen page sirf
    dekhne ke liye khulta hai, andar Add/Submit/Edit band hain. */
-const VIEW_ONLY_ALLOW=/^(goMod|toggleDrawer|logout|closeModal|openMyProfile|openNotifications|openApprovalNotification|openMessageNotification|openApprovalSend|sendApprovalToAdmin|markGenericNotifRead|markAllNotifRead|sendCardMessage|openMemberHeadCardForm|submitMemberHeadCard|sendMemberCardApproval|setMemberCardIcon|dashSetMonth|openHead|openHeadScope|goHeadScope|backToHeadScopes|backToHeads|backToParentCard|openHeadExtraCat|backToHeadExtraCats|openExtraCat|backToExtraCats|openExtraCard|backToExtraCards|openRespPlan|backToRespPlans|memRespToggle|memOpenRespPlan|memOpenExtraCard|memOpenExtraIncome|memOpenMonthly|memSource|memBackFromSource|memOpenDetail|memCloseDetail|memGoSection|memBackCombine|memInvToggle|memPayInvToggle|memHistScroll|memSetMonth|memSlide|memSetYear|togglePayHist|toggleHistShow|openMonthCard|backToMonths|monStripSet|extraStripSet|headTabSet|headPanelToggle|parentTransferToggle|estSubSet|openInvPage|closeInvPage|posPick|posQty|posAdd|posSubmit|posDel|posEdit|savePosEdit|addEstRow|submitEstimate|updateIncomeEstimate|incEstMemberChange|estSetCat|estSetProd|hexpSetCat|hexpSetProd|purSetCat|purSetProd|posSetCat|posSetProd|posSearchGo|posToggle|monthReport|allTransactionsWindow|mgmtTrToggle|setYearExpMode|setFinExpMode)\s*\(|^(invTab|purTab|purPanel|repTab|repYear|repMonth|repMember|repCat|histMonth|histInv|liabScopeTab|finYear|finCloseOpen|yearCloseOpen|selCat|selProd|selLiab|selUser|selHead|memTab|openProfileMonth|openMemRcpt)\s*=|^event\.stopPropagation\(\);?\s*(dashSetMonth|memSetMonth|openRespPlan)\(|classList\.toggle/;
+const VIEW_ONLY_ALLOW=/^(goMod|toggleDrawer|logout|closeModal|openMyProfile|openNotifications|openApprovalNotification|openMessageNotification|openApprovalSend|sendApprovalToAdmin|openApprovalThread|markGenericNotifRead|markAllNotifRead|sendCardMessage|openMemberHeadCardForm|submitMemberHeadCard|sendMemberCardApproval|setMemberCardIcon|dashSetMonth|openHead|openHeadScope|goHeadScope|backToHeadScopes|backToHeads|backToParentCard|openHeadExtraCat|backToHeadExtraCats|openExtraCat|backToExtraCats|openExtraCard|backToExtraCards|openRespPlan|backToRespPlans|memRespToggle|memOpenRespPlan|memOpenExtraCard|memOpenExtraIncome|memOpenMonthly|memSource|memBackFromSource|memOpenDetail|memCloseDetail|memGoSection|memBackCombine|memInvToggle|memPayInvToggle|memHistScroll|memSetMonth|memSlide|memSetYear|togglePayHist|toggleHistShow|openMonthCard|backToMonths|monStripSet|extraStripSet|headTabSet|headPanelToggle|parentTransferToggle|estSubSet|openInvPage|closeInvPage|posPick|posQty|posAdd|posSubmit|posDel|posEdit|savePosEdit|addEstRow|submitEstimate|updateIncomeEstimate|incEstMemberChange|estSetCat|estSetProd|hexpSetCat|hexpSetProd|purSetCat|purSetProd|posSetCat|posSetProd|posSearchGo|posToggle|monthReport|allTransactionsWindow|ledgerTab|ledgerSearch|ledgerFilter|ledgerMore|ledgerToggle|ledgerTxToggle|ledgerCalOpen|ledgerCalNav|ledgerCalSet|ledgerCalSelect|ledgerCalClear|prodShow|prodAddToggle|prodAddShow|prodPanelToggle|prodHistModeSet|prodHistYearSet|prodHistMonthSet|prodHistField|prodCompareModeSet|prodEstModeSet|prodEstField|prodEstCatAllSet|prodEstCatToggle|prodEstProdAllSet|prodEstProdToggle|prodEstGenerate|prodRepPreset|prodRepGenerate|prodRepField|prodRepCatSet|prodRepAllSet|prodRepProdToggle|mgmtTrToggle|setYearExpMode|setFinExpMode)\s*\(|^(invTab|purTab|purPanel|repTab|repYear|repMonth|repMember|repCat|histMonth|histInv|liabScopeTab|finYear|finCloseOpen|yearCloseOpen|selCat|selProd|selLiab|selUser|selHead|memTab|openProfileMonth|openMemRcpt)\s*=|^event\.stopPropagation\(\);?\s*(dashSetMonth|memSetMonth|openRespPlan|openApprovalSend|openApprovalThread)\(|classList\.toggle/;
 function viewOnlyAllowed(oc){oc=String(oc||"").trim();
  return VIEW_ONLY_ALLOW.test(oc)}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
@@ -3652,7 +3827,7 @@ function applyViewOnly(root){if(role!=="user")return;root=root||document;
   if(!/^(dashSlide|memSlide)\(/.test(oc.trim()))el.removeAttribute("onpointerdown")});
  if(root===document){const app=$("#app");if(app&&!$("#viewOnlyBar")){const u=userById(loginUser);
   const bar=document.createElement("div");bar.id="viewOnlyBar";bar.className="viewonlybar";
-  bar.innerHTML=`<span>👁️</span><div class="grow">Member — ${esc(u?u.name:"User")}<div class="small" style="color:#d8e2f2">Dekh sakte hain, naya Head card bana sakte hain, card ki Estimate bana/update kar sakte hain (Approved card par Estimate bhi band), Send for Approval Admin ko bhej sakte hain aur message kar sakte hain — Approve sirf Admin karega, Expenses/Transfer/Edit/Delete nahi hoga</div></div><button class="btn alt sm" onclick="logout()">Logout</button>`;
+  bar.innerHTML=`<span>👁️</span><div class="grow">Member — ${esc(u?u.name:"User")}<div class="small" style="color:#d8e2f2">Dekh sakte hain, naya Head card bana sakte hain, card ki Estimate bana/update kar sakte hain (Head > Extra Approved card par Estimate band), Head > Extra card par Send for Approval Admin ko bhej sakte hain aur message kar sakte hain — Approve sirf Admin karega, Expenses/Transfer/Edit/Delete nahi hoga</div></div><button class="btn alt sm" onclick="logout()">Logout</button>`;
   const title=app.querySelector("header.topbar");
   const createBtn=app.querySelector(".headcreate");
   const after=createBtn||title;
@@ -3751,16 +3926,217 @@ function closeMonth(){if(!selMonth||isClosedMonth(selMonth))return showMsg("Ye m
  monthObj(selMonth).closed=true;recordMonthlyClosing(selMonth);save();closeModal();render()}
 
 /* ---------- INVENTORY ---------- */
+let prodPanel="",prodHistMode="monthly",prodHistYear=new Date().getFullYear(),prodHistMonth="",prodHistFrom="",prodHistTo="",prodCompareMode="used",prodEstMode="monthly",prodEstFrom="",prodEstTo="",prodEstCatAll=true,prodEstCatSel=[],prodEstProdAll=true,prodEstProdSel=[],prodEstResult=null,prodEstError="",prodRepFrom="",prodRepTo="",prodRepCat="all",prodRepAll=true,prodRepSel=[],prodRepDuration="6month",prodRepResult=null,prodRepError="";
+function prodShow(){invTab="product";invAddOpen=false;prodPanel="";render()}
+function prodAddToggle(){invAddOpen=!invAddOpen;if(invAddOpen)prodPanel="";render()}
+function prodAddShow(t){invTab=t;invAddOpen=true;prodPanel="";render()}
+function prodPanelToggle(t){invTab="product";invAddOpen=false;prodPanel=prodPanel===t?"":t;if(prodPanel==="reports"&&!prodRepFrom)prodRepPreset(prodRepDuration,true);render()}
+function prodHistModeSet(m){prodHistMode=m;render()}
+function prodHistYearSet(y){prodHistYear=+y;render()}
+function prodHistMonthSet(v){prodHistMonth=v||"";render()}
+function prodHistField(k,v){if(k==="from")prodHistFrom=v;else if(k==="to")prodHistTo=v;render()}
+function prodCompareModeSet(m){prodCompareMode=m;render()}
+function prodEstModeSet(m){prodEstMode=m;prodEstError="";render()}
+function prodEstField(k,v){if(k==="from")prodEstFrom=v;else if(k==="to")prodEstTo=v}
+function prodEstCatAllSet(){prodEstCatAll=true;prodEstCatSel=[];prodEstProdAll=true;prodEstProdSel=[];render()}
+function prodEstCatToggle(key){if(prodEstCatAll){prodEstCatAll=false;prodEstCatSel=[key]}else if(prodEstCatSel.includes(key)){prodEstCatSel=prodEstCatSel.filter(k=>k!==key);if(!prodEstCatSel.length)prodEstCatAll=true}else prodEstCatSel.push(key);prodEstProdAll=true;prodEstProdSel=[];render()}
+function prodEstProdAllSet(){prodEstProdAll=true;prodEstProdSel=[];render()}
+function prodEstProdToggle(key){if(prodEstProdAll){prodEstProdAll=false;prodEstProdSel=[key]}else if(prodEstProdSel.includes(key)){prodEstProdSel=prodEstProdSel.filter(k=>k!==key);if(!prodEstProdSel.length)prodEstProdAll=true}else prodEstProdSel.push(key);render()}
+const prodQtyFmt=q=>{const n=Math.round((+q||0)*1000)/1000;return Number.isInteger(n)?String(n):String(n)};
+/* Product usage sirf asal Purchasing / card Expenses quantity se.
+   Estimate aur Responsibility Expected Price usage nahi. Purana
+   record jis mein date ya quantity na ho, wo invent nahi hota —
+   usage mein shamil nahi hota. Product delete/rename ho jaye to
+   record ka naam/unit/icon snapshot history mein rehta hai. */
+function prodUsageRecords(){
+ const out=[];
+ (S.purchases||[]).forEach(p=>(p.items||[]).forEach(i=>{
+  const date=i.date||p.date||"",qty=+i.qty;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(qty>0)||!i.name)return;
+  const price=+i.price,amount=(i.amount!==undefined&&i.amount!==null&&i.amount!==""&&isFinite(+i.amount))?+i.amount:(isFinite(price)?qty*price:0);
+  out.push({productId:i.productId||"",name:i.name,icon:i.icon||"🍞",unit:i.unit||"",catId:i.catId||"",catName:i.catName||"",date,qty,price:isFinite(price)?price:null,amount})}));
+ (S.heads||[]).forEach(h=>(h.headExpenses||[]).forEach(x=>{
+  if(!x.productId)return;
+  const date=x.date||x.invoiceDate||"",qty=+x.qty;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(qty>0))return;
+  const price=+(x.unitPrice!==undefined?x.unitPrice:x.price),amount=(x.amount!==undefined&&x.amount!==null&&x.amount!==""&&isFinite(+x.amount))?+x.amount:(isFinite(price)?qty*price:0);
+  out.push({productId:x.productId,name:x.subheadName||x.name||"Product",icon:x.icon||"🍞",unit:x.unitName||x.unit||"",catId:x.catId||"",catName:x.catName||"",date,qty,price:isFinite(price)?price:null,amount})}));
+ return out}
+function prodUsageRows(){
+ const map=new Map();
+ const ensure=(productId,name,icon,unit,catId,catName,price)=>{
+  const key=(productId||("name:"+name))+"|"+unit;
+  if(!map.has(key))map.set(key,{key,productId:productId||"",name,icon:icon||"🍞",unit,catId:catId||"",catName:catName||"",price:(price!==undefined&&price!==null&&isFinite(+price))?+price:null,records:[]});
+  const row=map.get(key);if(!row.catId&&catId){row.catId=catId;row.catName=catName||""}
+  if(!row.catName&&catName)row.catName=catName;
+  if(row.price===null&&price!==undefined&&price!==null&&isFinite(+price))row.price=+price;
+  return row};
+ (S.products||[]).forEach(p=>ensure(p.id,p.name,p.icon,p.unit,p.catId,(S.categories.find(c=>c.id===p.catId)||{}).name||"",p.price));
+ prodUsageRecords().forEach(r=>{
+  const cur=r.productId?(S.products||[]).find(p=>p.id===r.productId):null;
+  const row=ensure(r.productId,cur?cur.name:r.name,cur?cur.icon:r.icon,r.unit,cur?cur.catId:r.catId,cur?((S.categories.find(c=>c.id===cur.catId)||{}).name||""):r.catName,cur?cur.price:r.price);
+  row.records.push(r)});
+ return [...map.values()]}
+function prodUsageSum(row,from,to){return row.records.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)).reduce((a,r)=>a+r.qty,0)}
+function prodAmountSum(row,from,to){return row.records.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)).reduce((a,r)=>a+(+r.amount||0),0)}
+function prodISODate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function prodMonthRange(ym){const m=/^(\d{4})-(\d{2})$/.exec(ym||"");if(!m)return null;const y=+m[1],mo=+m[2]-1;return{from:prodISODate(new Date(y,mo,1)),to:prodISODate(new Date(y,mo+1,0))}}
+function prodCatKey(r){return r.catId||(r.catName?("name:"+r.catName):"")}
+function prodCategories(rows){const cats=[...(S.categories||[]).map(c=>({key:c.id,name:c.name}))];(rows||[]).forEach(r=>{const k=prodCatKey(r);if(k&&!cats.find(c=>c.key===k))cats.push({key:k,name:r.catName||"Category"})});return cats}
+function prodHistHTML(){
+ const rows=prodUsageRows(),now=new Date();
+ if(!prodHistMonth)prodHistMonth=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+ if(!prodHistFrom||!prodHistTo){const r=prodMonthRange(prodHistMonth);prodHistFrom=r.from;prodHistTo=r.to}
+ const modes=[["monthly","Monthly"],["yearly","Yearly"],["all","All"],["fromto","From-To"]];
+ const mode=`<div class="prodmode">${modes.map(m=>`<button class="${prodHistMode===m[0]?"sel":""}" onclick="prodHistModeSet('${m[0]}')">${m[1]}</button>`).join("")}</div>`;
+ let from="",to="",control="",error="";
+ if(prodHistMode==="monthly"){const r=prodMonthRange(prodHistMonth);if(r){from=r.from;to=r.to}
+  control=`<div class="field"><input type="month" aria-label="Month select" value="${esc(prodHistMonth)}" onchange="prodHistMonthSet(this.value)"></div>`}
+ else if(prodHistMode==="yearly"){from=prodHistYear+"-01-01";to=prodHistYear+"-12-31";
+  const years=[...new Set([now.getFullYear(),prodHistYear,...rows.flatMap(r=>r.records.map(x=>+x.date.slice(0,4)))])].sort((a,b)=>b-a);
+  control=`<div class="field"><select aria-label="Year select" onchange="prodHistYearSet(this.value)">${years.map(y=>`<option value="${y}" ${y===prodHistYear?"selected":""}>📅 ${y}</option>`).join("")}</select></div>`}
+ else if(prodHistMode==="fromto"){from=prodHistFrom;to=prodHistTo;
+  if(!from||!to)error="From Date aur To Date dono select karein.";
+  else if(from>to)error="From Date, To Date se pehle ya barabar honi chahiye.";
+  control=`<div class="row"><div class="field grow"><label>From Date</label><input type="date" value="${esc(prodHistFrom)}" onchange="prodHistField('from',this.value)"></div><div class="field grow"><label>To Date</label><input type="date" value="${esc(prodHistTo)}" onchange="prodHistField('to',this.value)"></div></div>`}
+ const vals=rows.map(r=>({r,usage:error?0:prodUsageSum(r,from,to)}));
+ const body=error?`<tr><td colspan="3"><div class="prodempty">${esc(error)}</div></td></tr>`
+  :vals.length?vals.map(x=>`<tr><td><b>${esc(x.r.icon)} ${esc(x.r.name)}</b></td><td><b>${x.usage?prodQtyFmt(x.usage):"—"}</b></td><td>${esc(x.r.unit)}</td></tr>`).join("")
+  :`<tr><td colspan="3"><div class="prodempty">Koi product nahi.</div></td></tr>`;
+ return `<div class="card prodcompact">${mode}${control}<div class="produsagewrap"><table class="produsage compact"><tr><th>Product</th><th>Usage</th><th>Unit</th></tr>${body}</table></div></div>`}
+function prodRepPreset(d,silent){
+ prodRepDuration=d;
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+ const iso=(yy,mm,dd)=>yy+"-"+String(mm+1).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
+ const last=(yy,mm)=>new Date(yy,mm+1,0).getDate();
+ if(d==="monthly"){prodRepFrom=iso(y,m,1);prodRepTo=iso(y,m,last(y,m))}
+ else if(d==="yearly"){prodRepFrom=iso(y,0,1);prodRepTo=iso(y,11,31)}
+ else{const s=new Date(y,m-5,1);prodRepFrom=iso(s.getFullYear(),s.getMonth(),1);prodRepTo=iso(y,m,last(y,m))}
+ if(!silent)render()}
+function prodRepField(k,v){if(k==="from")prodRepFrom=v;else if(k==="to")prodRepTo=v}
+function prodRepCatSet(id){prodRepCat=id;prodRepAll=true;prodRepSel=[];prodRepResult=null;prodRepError="";render()}
+function prodRepAllSet(){prodRepAll=true;prodRepSel=[];render()}
+function prodRepProdToggle(key){
+ if(prodRepAll){prodRepAll=false;prodRepSel=[key]}
+ else if(prodRepSel.includes(key)){prodRepSel=prodRepSel.filter(k=>k!==key);if(!prodRepSel.length)prodRepAll=true}
+ else prodRepSel.push(key);
+ render()}
+function prodRepGenerate(){
+ const f=document.getElementById("prodRepFrom"),t=document.getElementById("prodRepTo");
+ if(f)prodRepFrom=f.value;if(t)prodRepTo=t.value;
+ if(!prodRepFrom||!prodRepTo){prodRepError="From Date aur To Date dono select karein.";prodRepResult=null;return render()}
+ if(prodRepFrom>prodRepTo){prodRepError="From Date, To Date se pehle ya barabar honi chahiye.";prodRepResult=null;return render()}
+ prodRepError="";
+ const rows=prodUsageRows().filter(r=>(prodRepCat==="all"||r.catId===prodRepCat)&&(prodRepAll||prodRepSel.includes(r.key)))
+  .map(r=>({name:r.name,icon:r.icon,unit:r.unit,usage:prodUsageSum(r,prodRepFrom,prodRepTo)}));
+ prodRepResult={from:prodRepFrom,to:prodRepTo,cat:prodRepCat==="all"?"All Categories":((S.categories.find(c=>c.id===prodRepCat)||{}).name||(rows[0]&&rows[0].catName)||""),rows};
+ render()}
+function prodRepPrint(){
+ if(!prodRepResult)return;
+ const r=prodRepResult;
+ const body=`<p class="muted small">${esc(r.cat||"")} • ${esc(r.from)} se ${esc(r.to)} tak</p><div class="produsagewrap"><table class="produsage" style="min-width:0"><tr><th>Product</th><th>Usage</th><th>Unit</th></tr>${r.rows.map(x=>`<tr><td><b>${esc(x.icon)} ${esc(x.name)}</b></td><td>${prodQtyFmt(x.usage)}</td><td>${esc(x.unit)}</td></tr>`).join("")}</table></div>`;
+ printReport("Product Usage Report",body)}
+function prodReportsHTML(){
+ if(!prodRepFrom)prodRepPreset(prodRepDuration,true);
+ const allRows=prodUsageRows();
+ const cats=[...(S.categories||[]).map(c=>({id:c.id,name:c.name}))];
+ allRows.forEach(r=>{if(r.catId&&!cats.find(c=>c.id===r.catId))cats.push({id:r.catId,name:r.catName||"Category"})});
+ if(prodRepCat!=="all"&&!cats.find(c=>c.id===prodRepCat))prodRepCat="all";
+ const rows=allRows.filter(r=>prodRepCat==="all"||r.catId===prodRepCat);
+ const catChips=`<div class="prodchips"><button type="button" class="prodchip${prodRepCat==="all"?" sel":""}" onclick="prodRepCatSet('all')">All Categories</button>${cats.map(c=>`<button type="button" class="prodchip${prodRepCat===c.id?" sel":""}" data-cid="${esc(c.id)}" onclick="prodRepCatSet(this.dataset.cid)">${esc(c.name)}</button>`).join("")}</div>`;
+ const prodChips=`<div class="prodchips"><button type="button" class="prodchip${prodRepAll?" sel":""}" onclick="prodRepAllSet()">All Products</button>${rows.map(r=>{const on=!prodRepAll&&prodRepSel.includes(r.key);return `<button type="button" class="prodchip${on?" sel":""}" data-key="${esc(r.key)}" onclick="prodRepProdToggle(this.dataset.key)">${on?'<span class="chk">✓</span>':""}${esc(r.name)}</button>`}).join("")}</div>`;
+ const dur=[["monthly","Monthly"],["6month","6 Month"],["yearly","Yearly"]];
+ let result="";
+ if(prodRepError)result=`<div class="prodreperr">${esc(prodRepError)}</div>`;
+ else if(prodRepResult){
+  const any=prodRepResult.rows.some(r=>r.usage>0);
+  result=any?`<div class="card" style="margin-top:8px;padding:10px"><div class="produsagewrap"><table class="produsage" style="min-width:0"><tr><th>Product</th><th>Usage</th><th>Unit</th></tr>${prodRepResult.rows.map(r=>`<tr><td><b>${esc(r.icon)} ${esc(r.name)}</b></td><td>${prodQtyFmt(r.usage)}</td><td>${esc(r.unit)}</td></tr>`).join("")}</table></div>${role==="user"?"":`<button class="btn alt sm" style="margin-top:8px" onclick="prodRepPrint()">🖨 Print / PDF</button>`}</div>`
+   :`<div class="card" style="margin-top:8px;padding:10px"><div class="empty" style="padding:10px 6px">Is duration mein koi usage nahi hai.</div></div>`;
+ }
+ return `<div class="card prodrepform">
+ <div class="row"><div class="field grow"><label>From Date</label><input id="prodRepFrom" type="date" value="${esc(prodRepFrom)}" onchange="prodRepField('from',this.value)"></div>
+ <div class="field grow"><label>To Date</label><input id="prodRepTo" type="date" value="${esc(prodRepTo)}" onchange="prodRepField('to',this.value)"></div></div>
+ <label>Category</label>${catChips}
+ <label>Product</label>${prodChips}
+ <label>Duration</label><div class="prodmode">${dur.map(d=>`<button class="${prodRepDuration===d[0]?"sel":""}" onclick="prodRepPreset('${d[0]}')">${d[1]}</button>`).join("")}</div>
+ <button class="prodrepbtn" onclick="prodRepGenerate()">📊 Report Banayein</button>${result}</div>`}
+function prodCompareHTML(){
+ const rows=prodUsageRows().map(r=>({r,usage:prodUsageSum(r,"",""),amount:prodAmountSum(r,"","")})).filter(x=>x.usage>0);
+ rows.sort((a,b)=>prodCompareMode==="expensive"?(b.amount-a.amount||b.usage-a.usage):(b.usage-a.usage||b.amount-a.amount));
+ const max=rows.length?Math.max(...rows.map(x=>prodCompareMode==="expensive"?x.amount:x.usage)):0;
+ const body=rows.length?rows.map((x,i)=>{const metric=prodCompareMode==="expensive"?x.amount:x.usage,pct=max>0?Math.max(3,Math.round(metric/max*100)):0;
+  return `<tr><td><span class="prodrank">${i+1}</span><b>${esc(x.r.icon)} ${esc(x.r.name)}</b><div class="prodcomparebar"><i style="width:${pct}%"></i></div></td><td><b>${prodQtyFmt(x.usage)} ${esc(x.r.unit)}</b></td><td><b>${rs(x.amount)}</b></td></tr>`}).join("")
+  :`<tr><td colspan="3"><div class="prodempty">Abhi koi usage nahi hai.</div></td></tr>`;
+ return `<div class="card prodcompact"><div class="prodmode"><button class="${prodCompareMode==="used"?"sel":""}" onclick="prodCompareModeSet('used')">Most Used</button><button class="${prodCompareMode==="expensive"?"sel":""}" onclick="prodCompareModeSet('expensive')">Most Expensive</button></div>
+ <div class="produsagewrap"><table class="produsage compact"><tr><th># Product</th><th>Usage</th><th>Amount</th></tr>${body}</table></div></div>`}
+function prodEstRange(){
+ if(prodEstMode==="monthly"){const now=new Date();return prodMonthRange(now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"))}
+ const f=document.getElementById("prodEstFrom"),t=document.getElementById("prodEstTo");
+ if(f)prodEstFrom=f.value;if(t)prodEstTo=t.value;
+ return{from:prodEstFrom,to:prodEstTo}}
+function prodEstGenerate(){
+ const range=prodEstRange();
+ if(!range||!range.from||!range.to){prodEstError="From Date aur To Date dono select karein.";prodEstResult=null;return render()}
+ if(range.from>range.to){prodEstError="From Date, To Date se pehle ya barabar honi chahiye.";prodEstResult=null;return render()}
+ prodEstError="";
+ const rows=prodUsageRows()
+  .filter(r=>(prodEstCatAll||prodEstCatSel.includes(prodCatKey(r)))&&(prodEstProdAll||prodEstProdSel.includes(r.key)))
+  .map(r=>{const qty=prodUsageSum(r,range.from,range.to),price=(r.price!==null&&isFinite(+r.price)&&+r.price>0)?+r.price:null;
+   return{name:r.name,icon:r.icon,unit:r.unit,qty,price,amount:price===null?0:qty*price}})
+  .filter(r=>r.qty>0);
+ const missing=rows.filter(r=>r.price===null).map(r=>r.name);
+ prodEstResult={mode:prodEstMode,from:range.from,to:range.to,rows,total:rows.reduce((a,r)=>a+r.amount,0),missing};
+ render()}
+function prodEstReportHTML(){
+ if(!prodEstResult)return "";
+ const r=prodEstResult,label=r.mode==="monthly"?"Monthly Consumption":"From-To";
+ const rows=r.rows.map(x=>`<tr><td>${esc(x.icon)} ${esc(x.name)}</td><td>${prodQtyFmt(x.qty)} ${esc(x.unit)}</td><td>${x.price===null?"Price nahi hai":rs(x.price)}</td><td>${rs(x.amount)}</td></tr>`).join("");
+ return `<p>${esc(label)} • ${esc(r.from)} se ${esc(r.to)} tak</p><table><tr><th>Product</th><th>Consumption Qty</th><th>Unit Price</th><th>Amount</th></tr>${rows}</table><p><b>Total Estimate: ${rs(r.total)}</b></p>${r.missing.length?`<p>Price nahi hai: ${esc(r.missing.join(", "))}. In products ki amount total mein shamil nahi.</p>`:""}`}
+function prodEstDownload(){
+ if(!prodEstResult||!prodEstResult.rows.length)return;
+ const html=`<!doctype html><html><head><meta charset="utf-8"><title>Product Estimate Report</title><style>body{font-family:Arial,sans-serif;color:#081a38;padding:20px}table{border-collapse:collapse;width:100%}th{background:#081a38;color:#fff}th,td{border:1px solid #dbe1ee;padding:9px;text-align:left}</style></head><body><h2>Product Estimate Report</h2>${prodEstReportHTML()}</body></html>`;
+ try{
+  const url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="Product-Estimate-Report.html";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(e){printReport("Product Estimate Report",prodEstReportHTML())}}
+function prodEstimateHTML(){
+ const now=new Date();
+ if(!prodEstFrom||!prodEstTo){const r=prodMonthRange(now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"));prodEstFrom=r.from;prodEstTo=r.to}
+ const allRows=prodUsageRows(),cats=prodCategories(allRows);
+ const rows=allRows.filter(r=>prodEstCatAll||prodEstCatSel.includes(prodCatKey(r)));
+ const tick=on=>`<span class="tickbox">${on?"✓":""}</span>`;
+ const catChips=`<div class="prodchips"><button type="button" class="prodchip${prodEstCatAll?" sel":""}" onclick="prodEstCatAllSet()">${tick(prodEstCatAll)}All Categories</button>${cats.map(c=>{const on=!prodEstCatAll&&prodEstCatSel.includes(c.key);return `<button type="button" class="prodchip${on?" sel":""}" data-key="${esc(c.key)}" onclick="prodEstCatToggle(this.dataset.key)">${tick(on)}${esc(c.name)}</button>`}).join("")}</div>`;
+ const prodChips=`<div class="prodchips"><button type="button" class="prodchip${prodEstProdAll?" sel":""}" onclick="prodEstProdAllSet()">${tick(prodEstProdAll)}All Products</button>${rows.map(r=>{const on=!prodEstProdAll&&prodEstProdSel.includes(r.key);return `<button type="button" class="prodchip${on?" sel":""}" data-key="${esc(r.key)}" onclick="prodEstProdToggle(this.dataset.key)">${tick(on)}${esc(r.name)}</button>`}).join("")}</div>`;
+ let result="";
+ if(prodEstError)result=`<div class="prodreperr">${esc(prodEstError)}</div>`;
+ else if(prodEstResult){
+  if(!prodEstResult.rows.length)result=`<div class="prodempty">Is duration mein koi usage nahi hai.</div>`;
+  else result=`<div class="produsagewrap" style="margin-top:8px"><table class="produsage compact prodesttable"><tr><th>Product</th><th>Consumption Qty</th><th>Unit Price</th><th>Amount</th></tr>${prodEstResult.rows.map(x=>`<tr><td><b>${esc(x.icon)} ${esc(x.name)}</b></td><td><b>${prodQtyFmt(x.qty)} ${esc(x.unit)}</b></td><td>${x.price===null?"Price nahi hai":rs(x.price)}</td><td><b>${rs(x.amount)}</b></td></tr>`).join("")}</table></div>
+  ${prodEstResult.missing.length?`<div class="prodreperr">Price nahi hai: ${esc(prodEstResult.missing.join(", "))}. In products ki amount total mein shamil nahi.</div>`:""}
+  <div class="prodesttotal"><span>🧮 Total Estimate</span><span>${rs(prodEstResult.total)}</span></div>
+  ${role==="user"?"":`<button class="proddownload" onclick="prodEstDownload()">⬇ Download Report</button>`}`;
+ }
+ return `<div class="card prodcompact">
+ <div class="prodmode"><button class="${prodEstMode==="monthly"?"sel":""}" onclick="prodEstModeSet('monthly')">Monthly Consumption</button><button class="${prodEstMode==="fromto"?"sel":""}" onclick="prodEstModeSet('fromto')">From-To</button></div>
+ ${prodEstMode==="fromto"?`<div class="row"><div class="field grow"><label>From Date</label><input id="prodEstFrom" type="date" value="${esc(prodEstFrom)}" onchange="prodEstField('from',this.value)"></div><div class="field grow"><label>To Date</label><input id="prodEstTo" type="date" value="${esc(prodEstTo)}" onchange="prodEstField('to',this.value)"></div></div>`:""}
+ ${catChips}${prodChips}
+ <button class="prodrepbtn" onclick="prodEstGenerate()">🧮 Estimate Banayein</button>${result}</div>`}
 function renderInventory(){
  let body="";
- if(invTab==="category")body=`<div class="card">${S.categories.length?S.categories.map(c=>`<div class="listrow"><div class="ico">${c.icon}</div><div class="grow"><b>${esc(c.name)}</b></div>
+ if(invTab==="category")body=`<div class="card">${S.categories.length?S.categories.map(c=>`<div class="listrow"><div class="ico">${esc(c.icon||"🛒")}</div><div class="grow"><b>${esc(c.name)}</b></div>
  <button class="btn alt sm" onclick="catForm('${c.id}')">✏️</button><button class="btn danger sm" onclick="delCat('${c.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi category nahi.</div>'}</div>`;
- else if(invTab==="product")body=`<div class="card">${S.products.length?S.products.map(p=>`<div class="listrow"><div class="ico">${p.icon}</div>
+ else if(invTab==="unit")body=`<div class="card">${S.units.length?S.units.map(u=>`<div class="listrow"><div class="ico">⚖️</div><div class="grow"><b>${esc(u.name)}</b></div>
+ <button class="btn alt sm" onclick="unitForm('${u.id}')">✏️</button><button class="btn danger sm" onclick="delUnit('${u.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi unit nahi.</div>'}</div>`;
+ else body=`<div class="card">${S.products.length?S.products.map(p=>`<div class="listrow"><div class="ico">${esc(p.icon||"🍞")}</div>
  <div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(p.unit)} • ${esc((S.categories.find(c=>c.id===p.catId)||{}).name||"")}</div></div>
  <span class="amt">${rs(p.price)}</span><button class="btn alt sm" onclick="prodForm('${p.id}')">✏️</button><button class="btn danger sm" onclick="delProd('${p.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi product nahi.</div>'}</div>`;
- else body=`<div class="card">${S.units.length?S.units.map(u=>`<div class="listrow"><div class="ico">⚖️</div><div class="grow"><b>${esc(u.name)}</b></div>
- <button class="btn alt sm" onclick="unitForm('${u.id}')">✏️</button><button class="btn danger sm" onclick="delUnit('${u.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi unit nahi.</div>'}</div>`;
- $("#app").innerHTML=head("Inventory — "+(invTab==="category"?"Category":invTab==="product"?"Product":"Unit"),"","📦","Inventory Module",[invTab==="category"?"catForm()":invTab==="product"?"prodForm()":"unitForm()","Create "+(invTab==="category"?"Category":invTab==="product"?"Product":"Unit")])+`<div class="tabs">${["category","product","unit"].map(t=>`<button class="${invTab===t?"sel":""}" onclick="invTab='${t}';render()">${t==="category"?"Category":t==="product"?"Product":"Unit"}</button>`).join("")}</div>`+body+navHTML()}
+ const create=invTab==="category"?["catForm()","Create Category"]:invTab==="unit"?["unitForm()","Create Unit"]:["prodForm()","Create Product"];
+ $("#app").innerHTML=head("Product","","📦","Product Module",create)
+ +`<div class="prodtop"><button class="${invTab==="product"&&!prodPanel?"sel":""}" onclick="prodShow()">Product</button><button class="${invAddOpen?"sel":""}" onclick="prodAddToggle()">Add</button><button class="${prodPanel==="history"?"sel":""}" onclick="prodPanelToggle('history')">History</button><button class="${prodPanel==="reports"?"sel":""}" onclick="prodPanelToggle('reports')">Reports</button><button class="${prodPanel==="compare"?"sel":""}" onclick="prodPanelToggle('compare')">Compare</button><button class="prodestbtn ${prodPanel==="estimate"?"sel":""}" onclick="prodPanelToggle('estimate')">Estimate</button></div>`
+ +(invAddOpen?`<div class="prodaddpanel"><button class="${invTab==="category"?"sel":""}" onclick="prodAddShow('category')"><span class="prodplus cat">+</span>Category</button><button class="${invTab==="unit"?"sel":""}" onclick="prodAddShow('unit')"><span class="prodplus unit">+</span>Unit</button></div>`:"")
+ +(invTab==="product"&&prodPanel==="history"?prodHistHTML():invTab==="product"&&prodPanel==="reports"?prodReportsHTML():invTab==="product"&&prodPanel==="compare"?prodCompareHTML():invTab==="product"&&prodPanel==="estimate"?prodEstimateHTML():body)
+ +navHTML()}
 function catForm(id){const c=id?S.categories.find(x=>x.id===id):null;pickIcon=c?c.icon:"🛒";
  modal(`<h3>${c?"Edit":"Add"} Category</h3><div class="field"><label>Category Name</label><input id="cName" value="${esc(c?c.name:"")}"></div>
  <label>Icon Select</label>${iconPick(pickIcon,"setIcon")}
@@ -3813,7 +4189,7 @@ function renderPurchasing(){
    <div class="small muted">${esc(i.unit)} • ${rs(i.price)} × ${i.qty}</div></div><span class="amt">${rs(i.price*i.qty)}</span>
    <button class="btn danger sm" onclick="cart.splice(${x},1);render()">🗑</button></div>`).join(""):'<div class="empty">List khali hai.</div>'}
   <div class="totalbar"><span>Grand Total</span><span>${rs(cart.reduce((a,i)=>a+i.price*i.qty,0))}</span></div>
-  <button class="btn" style="width:100%;margin-top:10px" ${cart.length&&purMonth?"":"disabled"} onclick="savePurchase()">💾 Purchasing Save Karein (Inventory)</button></div>`;
+  <button class="btn" style="width:100%;margin-top:10px" ${cart.length&&purMonth?"":"disabled"} onclick="savePurchase()">💾 Purchasing Save Karein</button></div>`;
  }else{
   const months=S.months.slice().sort((a,b)=>a.id<b.id?1:-1);
   body=`<div class="card"><div class="histheadrow"><h3>History — Months</h3>${histToggleBtn("purmonths",true)}</div>${histHidden["purmonths"]?"":months.length?months.map(m=>`
@@ -3855,7 +4231,7 @@ function savePurchase(){const mid=selMonth||purMonth;if(!mid||!cart.length)retur
  if(hc)showMsg("Purchasing \""+hc.name+"\" card ke Expenses mein add ho gayi — card par Expenses Amount "+rs(headExpensesTotal(hc))+" aur Remaining "+rs(headRemaining(hc))+" show ho raha hai.")}
 function delPurchase(id){const inv=S.purchases.find(x=>x.id===id);if(!inv)return;
  if(isClosedMonth(inv.month))return showMsg("Ye month close hai — purchasing delete nahi ho sakti.");
- if(!askPakka("Ye purchasing inventory delete karein? Amount Monthly mein wapas aa jayega."))return;
+ if(!askPakka("Ye purchasing record delete karein? Amount Monthly mein wapas aa jayega."))return;
  S.purchases=S.purchases.filter(x=>x.id!==id);if(histInv===id)histInv=null;save();render()}
 function delTransfer(id){if(!askPakka("Ye transfer delete karein? Amount wapas pehle account mein chala jayega."))return;
  ensureFields();S.liabilities.forEach(l=>{if(Array.isArray(l.borrowTranches))
@@ -5234,7 +5610,7 @@ function updTrPreview(){captureTr();
  const avail=fromLiab?(selLiab?liabAvail(selLiab):null):(b[trFrom]||0);
  if(monTrMode==="account"&&trFrom===monTrTo){pv.style.display="block";
   pv.textContent="⚠️ From aur To alag account select karein — ek hi account mein transfer nahi hota."}
- else if(monTrMode==="head"&&selCard&&amt>headEstBalance(selCard)){pv.style.display="block";
+ else if(monTrMode==="head"&&selCard&&selCard.scope==="extra"&&amt>headEstBalance(selCard)){pv.style.display="block";
   pv.textContent="⚠️ \""+selCard.name+"\" ka baqi Estimate Balance sirf "+rs(headEstBalance(selCard))+" hai (Estimate "+rs(headEstimated(selCard))+" − pehle Transfer "+rs(headTransferTotal(selCard))+") — is se zyada transfer nahi hoga."}
  else if(toLiab&&amt>liabRemaining(toLiab)){pv.style.display="block";
   pv.textContent="⚠️ Remaining Amount sirf "+rs(liabRemaining(toLiab))+" hai — is se zyada qarz wapas nahi ho sakta."}
@@ -5298,7 +5674,7 @@ function execMonTransfer(p){ensureFields();
  if(headTransferBlocked(head))return{err:headClosedMsg(head)};
  const amt=amt0;
  if(!(amt>0))return{err:"Amount likhein."};
- if(amt>headEstBalance(head))return{err:estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),amt)};
+ if(head.scope==="extra"&&amt>headEstBalance(head))return{err:estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),amt)};
  const date=today().slice(0,7)===month?today():month+"-01",transferId=uid(),expId=uid();
  let liab=null;
  if(p.from==="liabilities"){liab=p.liabId?liabById(p.liabId):null;
@@ -5607,7 +5983,7 @@ function posSearch(kind,val){posState[kind].q=val;
 function posSearchGo(kind){const q=String(posState[kind].q||"").trim().toLowerCase();
  if(!q){const inp=document.getElementById(kind+"Search");if(inp)inp.focus();return}
  const hit=S.products.find(p=>p.name.toLowerCase().includes(q));
- if(!hit)return showMsg("Product nahi mila — naam theek likhein ya Inventory module se product add karein.");
+ if(!hit)return showMsg("Product nahi mila — naam theek likhein ya Product module se product add karein.");
  posPick(kind,hit.catId,hit.id)}
 /* Search se product select: categories aur products ki lines waisi
    hi rehti hain, selected product gold check ke saath highlight
@@ -5802,18 +6178,6 @@ function managePurchasingBody(closed,cardId,histOnly){
  </div>`+(purPanel?panel:"")+hist}
 function editCart(x){posEdit("pur",x)}
 function saveCart(x){savePosEdit("pur",x)}
-function manageInventoryBody(){
- let body="";
- if(invTab==="category")body=`<div class="card">${S.categories.length?S.categories.map(c=>`<div class="listrow"><div class="ico">${c.icon}</div><div class="grow"><b>${esc(c.name)}</b></div>
- <button class="btn alt sm" onclick="catForm('${c.id}')">✏️</button><button class="btn danger sm" onclick="delCat('${c.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi category nahi.</div>'}</div>`;
- else if(invTab==="product")body=`<div class="card">${S.products.length?S.products.map(p=>`<div class="listrow"><div class="ico">${p.icon}</div>
- <div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(p.unit)} • ${esc((S.categories.find(c=>c.id===p.catId)||{}).name||"")}</div></div>
- <span class="amt">${rs(p.price)}</span><button class="btn alt sm" onclick="prodForm('${p.id}')">✏️</button><button class="btn danger sm" onclick="delProd('${p.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi product nahi.</div>'}</div>`;
- else body=`<div class="card">${S.units.length?S.units.map(u=>`<div class="listrow"><div class="ico">⚖️</div><div class="grow"><b>${esc(u.name)}</b></div>
- <button class="btn alt sm" onclick="unitForm('${u.id}')">✏️</button><button class="btn danger sm" onclick="delUnit('${u.id}')">🗑</button></div>`).join(""):'<div class="empty">Koi unit nahi.</div>'}</div>`;
- return `<div class="tabs">${["category","product","unit"].map(t=>`<button class="${invTab===t?"sel":""}" onclick="invTab='${t}';render()">${t==="category"?"Category":t==="product"?"Product":"Unit"}</button>`).join("")}</div>`+body}
-
-
 /* ---------- CARD ESTIMATE (Inventory se Category / Product / Amount) ---------- */
 let estCart=[],estCurrent=null;
 function estDefaults(catId,prodId,prev){
@@ -6104,7 +6468,7 @@ function doManageExpense(){ensureFields();
   source=document.getElementById("mgSource").value,note=document.getElementById("mgNote").value.trim();
  if(!(amt>0))return showMsg("Transfer amount likhein.");
  if(date.slice(0,7)!==selMonth)return showMsg("Date isi month ("+mName(selMonth)+") ki select karein.");
- if(amt>headEstBalance(head))return showMsg(estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),amt));
+ if(head.scope==="extra"&&amt>headEstBalance(head))return showMsg(estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),amt));
  const transferId=uid(),expId=uid();let liab=null;
  if(source==="liabilities"){liab=liabById((document.getElementById("mgLiab")||{}).value);
   if(!liab||liabEffScope(liab)!=="manage"||liab.monthId!==selMonth)return showMsg("Is month ki liability select karein — Available Amount sirf usi module mein utilize hota hai jahan liability bani thi.");
@@ -6413,48 +6777,6 @@ function repData(){const mid=repMonth;const inc=incomeOf(mid),exp=purchPoolTotal
  const byCat={};purchOf(mid).forEach(p=>p.items.forEach(i=>{const k=i.catName||"Other";(byCat[k]=byCat[k]||[]).push(i)}));
  expOfMonth(mid).forEach(e=>{const k="Head: "+e.headName;(byCat[k]=byCat[k]||[]).push({name:e.note||e.headName,icon:"🧾",unit:"",price:e.amount,qty:1})});
  return{inc,exp,profit:inc-exp,byCat}}
-function renderReports(){
- const years=[...new Set([new Date().getFullYear(),...S.months.map(m=>+m.id.slice(0,4))])].sort().reverse();
- const months=S.months.filter(m=>+m.id.slice(0,4)===repYear).sort((a,b)=>a.id<b.id?-1:1);
- if(!repMonth||!months.find(m=>m.id===repMonth))repMonth=(months[months.length-1]||{}).id||null;
- let body='<div class="empty card">Is year mein koi month nahi.</div>';
- if(repMonth){const d=repData();
-  let tab="";
-  if(repTab==="income"){const groups={};paysOf(repMonth).forEach(p=>{const k=p.userId||p.assetId||payName(p);
-    (groups[k]=groups[k]||{key:k,name:payName(p),user:userById(p.userId),amt:0,items:[]});groups[k].amt+=p.amount;groups[k].items.push(p)});
-   const rows=Object.values(groups).filter(r=>r.amt>0);
-   tab=rows.length?rows.map(r=>`<div class="listrow" style="cursor:pointer" onclick="repMember=repMember==='${r.key}'?null:'${r.key}';render()">
-   ${r.user?avatar(r.user,40):'<div class="ico">🏪</div>'}<div class="grow"><b>${esc(r.name)}</b></div><span class="amt pos">${rs(r.amt)}</span><span>▾</span></div>
-   ${repMember===r.key?r.items.slice().sort((a,b)=>a.date<b.date?-1:1).map(p=>`<div class="listrow" style="margin-left:14px"><div class="grow muted">${p.date} • ${METHOD[p.method||"cash"]}</div><span class="amt">${rs(p.amount)}</span></div>`).join(""):""}`).join("")
-   :'<div class="empty">Income nahi.</div>'}
-  else if(repTab==="expenses"){const cats=Object.keys(d.byCat);
-   tab=cats.length?cats.map(c=>{const items=d.byCat[c],tot=items.reduce((a,i)=>a+i.price*i.qty,0);
-   return `<div class="listrow" style="cursor:pointer" onclick="repCat=repCat==='${esc(c)}'?null:'${esc(c)}';render()">
-   <div class="ico">🗂️</div><div class="grow"><b>${esc(c)}</b><div class="small muted">${items.length} items</div></div>
-   <span class="amt neg">${rs(tot)}</span><span>▾</span></div>
-   ${repCat===c?items.map(i=>`<div class="listrow" style="margin-left:14px"><div class="ico">${i.icon}</div>
-   <div class="grow"><b>${esc(i.name)}</b><div class="small muted">${esc(i.unit)} ${rs(i.price)} × ${i.qty}</div></div>
-   <span class="amt">${rs(i.price*i.qty)}</span></div>`).join(""):""}`}).join(""):'<div class="empty">Expenses nahi.</div>'}
-  else{const groups={};paysOf(repMonth).forEach(p=>{const n=payName(p);groups[n]=(groups[n]||0)+p.amount});
-   const rows=Object.entries(groups).map(([name,amt])=>({name,amt})).filter(r=>r.amt>0);
-   tab=`<h3>Total Income</h3>${rows.map(r=>`<div class="listrow"><div class="grow">${esc(r.name)}</div><span class="amt pos">${rs(r.amt)}</span></div>`).join("")||'<div class="empty">—</div>'}
-   <h3 style="margin-top:14px">Total Expenses</h3>${Object.keys(d.byCat).map(c=>`<div class="listrow"><div class="grow"><b>${esc(c)}</b></div>
-   <span class="amt neg">${rs(d.byCat[c].reduce((a,i)=>a+i.price*i.qty,0))}</span></div>
-   ${d.byCat[c].map(i=>`<div class="listrow" style="margin-left:14px"><div class="grow">${esc(i.name)} <span class="muted small">${esc(i.unit)} ${rs(i.price)} × ${i.qty}</span></div><span class="amt">${rs(i.price*i.qty)}</span></div>`).join("")}`).join("")||'<div class="empty">—</div>'}
-   <div class="totalbar"><span>Total Income</span><span>${rs(d.inc)}</span></div>
-   <div class="totalbar"><span>Total Expenses</span><span>${rs(d.exp)}</span></div>
-   <div class="totalbar"><span>Profit</span><span>${rs(d.profit)}</span></div>
-   <div class="row" style="margin-top:12px"><button class="btn gold" onclick="reportPrint()">🖨 Generate Report (PDF)</button>
-   <button class="btn alt" onclick="shareReport()">📋 Copy / Share</button></div>`}
-  body=`<div class="stats three"><div class="stat"><div class="l">Monthly Total Income</div><div class="v">${rs(d.inc)}</div></div>
-  <div class="stat"><div class="l">Monthly Total Expenses</div><div class="v neg">${rs(d.exp)}</div></div>
-  <div class="stat navy"><div class="l">Monthly Profit</div><div class="v">${rs(d.profit)}</div></div></div>
-  <div class="tabs">${[["income","Income"],["expenses","Expenses"],["report","Report"]].map(t=>`<button class="${repTab===t[0]?"sel":""}" onclick="repTab='${t[0]}';render()">${t[1]}</button>`).join("")}</div>
-  <div class="card">${tab}</div>`}
- $("#app").innerHTML=head("Reports Center"+(repMonth?" — "+mName(repMonth):""),repTab==="income"?"":repTab==="expenses"?"":"","📊","Reports Module")+`
- <div class="scroll">${years.map(y=>`<button class="chip ${repYear===y?"sel":""}" onclick="repYear=${y};repMonth=null;render()">${y}</button>`).join("")}</div>
- <div class="scroll">${months.map(m=>`<button class="chip ${repMonth===m.id?"sel":""}" onclick="repMonth='${m.id}';render()">${MN[+m.id.slice(5)-1]}</button>`).join("")}</div>
- ${body}`+navHTML()}
 function shareReport(){const d=repData();let t=`Report — ${mName(repMonth)}\nTotal Income: ${rs(d.inc)}\n`;
  {const groups={};paysOf(repMonth).forEach(p=>{const n=payName(p);groups[n]=(groups[n]||0)+p.amount});
   Object.entries(groups).forEach(([n,a])=>{if(a)t+=`- ${n}: ${rs(a)}\n`})}
@@ -6653,7 +6975,7 @@ function doSplitExpenses(prefix,mode,headId,assetId,note,date,amountsOverride,ba
  if(mode==="assets"&&!asset){showMsg("Assets account select karein.");return null}
  if(mode!=="assets"&&!head){showMsg("Head select karein — pehle Head button se Management head banayein.");return null}
  if(mode!=="assets"&&head&&headTransferBlocked(head)){showMsg(headClosedMsg(head));return null}
- if(mode!=="assets"&&head&&total>headEstBalance(head)){showMsg(estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),total));return null}
+ if(mode!=="assets"&&head&&head.scope==="extra"&&total>headEstBalance(head)){showMsg(estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),total));return null}
  const liabAmt=amounts.liabilities;let liab=null;
  if(liabAmt>0){liab=liabById(amountsOverride?amountsOverride.liabId:(document.getElementById(prefix+"_liabSel")||{}).value);
   if(!liab||liabEffScope(liab)!==scope||(scope==="monthly"&&liabYear(liab)!==resolveFinYear())){showMsg("Isi module ki liability select karein — Available Amount sirf wahin utilize hota hai jahan liability bani thi.");return null}
@@ -6875,7 +7197,7 @@ function extraCardHTML(h){const d=extraCardData();
  <span class="vipbadge" style="flex:none">${h.closed?"CLOSED":"OPEN"}</span><span style="font-size:26px;color:#f0d48a;font-weight:900;flex:none">›</span></div>
  <div class="vipexp"><div class="l">AVAILABLE AMOUNT</div><div class="v"><span>${rs(d.avail)}</span></div></div>
  ${extraMiniHTML(d)}
- </button>${approvalBarHTML("head",h.id)}</div>`}
+ </button></div>`}
 /* Card khulne par poora card header mein chala jata hai — naam upar,
    Available Amount aur Cash / Bank / Saving / Liabilities ke chaar
    blocks header ke andar, bilkul band card ki tarah. Neeche phir
@@ -6886,7 +7208,7 @@ function extraCardHeadHTML(h){const d=extraCardData(),closed=!!h.closed;
  const pr=currentProfile(),un=unreadCount();
  const av=pr.photo?`<img class="topavatar" src="${safePhoto(pr.photo)}" alt="${esc(pr.name)}" title="${esc(pr.name)}" onclick="openMyProfile()">`
  :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
- return `<header class="topbar cardhead"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(h.icon||"✨")}</div><div class="headtitle"><div class="headkicker">Extra Card${closed?" • 🔒 Closed":""}${adminApprovedBadgeHTML("head",h.id)}</div><h1>${esc(h.name)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div>
+ return `<header class="topbar cardhead"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(h.icon||"✨")}</div><div class="headtitle"><div class="headkicker">Extra Card${closed?" • 🔒 Closed":""}</div><h1>${esc(h.name)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div>
  <div class="cardheadamt"><div class="extraheadtop"><div class="vipexp"><div class="l">AVAILABLE AMOUNT</div><div class="v"><span>${rs(d.avail)}</span></div></div><span class="vipbadge">${closed?"CLOSED":"OPEN"}</span></div>
  ${extraMiniHTML(d)}</div></header>`}
 function updateExtraCard(id){const h=headById(id);if(!h||h.scope!=="extra")return;
@@ -6912,8 +7234,7 @@ function renderExtraCard(h){
   ?`<div class="closecardbtn isclosed" role="status"><span class="ccic">🔒</span><span class="cctext"><b>Card Closed</b>${h.closedDate?`<small>${esc(fmtDate(h.closedDate))}</small>`:""}</span><span class="ccchev">✓</span></div><button type="button" class="reopencardbtn" onclick="reopenHeadCard('${h.id}')">↩ Card Dobara Kholein</button>`
   :`<button type="button" class="closered" onclick="closeHeadCard('${h.id}')">🔒 Close Card ›</button>`;
  $("#app").innerHTML=extraCardHeadHTML(h)+`
- <div class="cardheadrow"><button class="btn alt sm" onclick="backToExtraCards()">‹ ${extraCatLabel(extraCatOf(h))}</button><span class="rowbtns">${sendApprovalBtnHTML("head",h.id)}</span></div>
- ${approvalPanelHTML("head",h.id)}
+ <div class="cardheadrow"><button class="btn alt sm" onclick="backToExtraCards()">‹ ${extraCatLabel(extraCatOf(h))}</button></div>
  <div class="aboxes">
  <div class="abox"><div class="l">⬇ Total Income</div><div class="v">${rs(inc)}</div></div>
  <div class="abox"><div class="l">⇄ Total Transfer</div><div class="v">${rs(tr)}</div></div>
@@ -7183,10 +7504,10 @@ function respFormHTML(){const d=respDraft,editing=!!respEditingId;
   const unitNames=savedUnit&&!savedInInventory?[...inventoryUnits,savedUnit]:inventoryUnits;
   const unitOptions=unitNames.length
    ?unitNames.map(u=>`<option value="${esc(u)}" ${savedUnit.toLowerCase()===u.toLowerCase()?"selected":""}>${esc(u)}${savedUnit&&!savedInInventory&&u===savedUnit?" (saved)":""}</option>`).join("")
-   :`<option value="" selected>Inventory mein unit add karein</option>`;
+   :`<option value="" selected>Product module mein unit add karein</option>`;
   return`<div class="resp-cons-row"><div class="resp-cons-grid">
    <div class="resp-full"><label for="respConsName${i}">Product</label>
-   <input type="text" id="respConsName${i}" data-resp-cons-name list="respInventoryProducts" placeholder="${inventoryProducts.length?"Inventory product search/select karein":"Inventory mein product add karein"}" value="${esc(c.name)}" maxlength="120" autocomplete="off" oninput="respConsProductInput(${i},this.value)"></div>
+   <input type="text" id="respConsName${i}" data-resp-cons-name list="respInventoryProducts" placeholder="${inventoryProducts.length?"Product search/select karein":"Product module mein product add karein"}" value="${esc(c.name)}" maxlength="120" autocomplete="off" oninput="respConsProductInput(${i},this.value)"></div>
    <div><label for="respConsQty${i}">Per Day Quantity</label>
    <input type="number" id="respConsQty${i}" min="0" step="any" inputmode="decimal" placeholder="Masalan: 5" value="${esc(c.qty)}" oninput="respConsField(${i},'qty',this.value)"></div>
    <div><label for="respConsUnit${i}">Unit</label>
@@ -7353,7 +7674,7 @@ function respPlanCardHTML(plan,options){const opts=options||{},parts=respPlanPar
   +(opts.summaryOnly?""
    :'<div class="resp-plan-body">'+parts.assigns+parts.totalbar
     +(opts.actions===false?"":respPlanActionsHTML(plan))+'</div>')
-  +approvalBarHTML("resp",plan.id)
+  +approvalBarHTML("resp",plan.id,opts.context)
   +'</article>'}
 /* Parent collective: Total Responsibilities tamam Child cards,
    Total Members tamam Child cards par likhe Members number ka
@@ -7409,11 +7730,11 @@ function respParentHeadHTML(context){const t=respParentTotals();
   +respBellHTML()+respTopAvatarHTML()+'</div>'
   +'<div class="cardheadamt resp-parent-headamt">'+respParentCollectiveHTML(t)+'</div></header>'
   +headCreateBtn(["respCreateOpen()","Create Responsibility"])}
-function respChildHeadHTML(plan){const parts=respPlanParts(plan);
+function respChildHeadHTML(plan,context){const parts=respPlanParts(plan);
  return'<header class="topbar cardhead resp-child-head"><div class="headrow">'
   +'<button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button>'
   +'<div class="headicon" aria-hidden="true">'+RESP_ICONS.clipboard+'</div>'
-  +'<div class="headtitle"><div class="headkicker">Responsibility Plan'+adminApprovedBadgeHTML("resp",plan.id)+'</div><h1>'+esc(plan.title)+'</h1></div>'
+  +'<div class="headtitle"><div class="headkicker">Responsibility Plan'+adminApprovedBadgeHTML("resp",plan.id,context)+'</div><h1>'+esc(plan.title)+'</h1></div>'
   +respBellHTML()+respTopAvatarHTML()+'</div>'
   +'<div class="cardheadamt resp-child-headamt"><div class="resp-child-editrow"><span>Child Card</span>'
   +'<button class="resp-plan-edit-btn" type="button" onclick="respEditPlan(\''+esc(plan.id)+'\')" aria-label="'+esc(plan.title)+' edit karein">'
@@ -7459,11 +7780,10 @@ function renderResponsibilityModule(context){ensureFields();
   :`<button class="btn alt sm" onclick="backToExtraCats()">‹ Extra</button>`;
  if(selected){const parts=respPlanParts(selected);
   const approvalOnly=role==="user"&&!currentAccess().includes("responsibility");
-  $("#app").innerHTML=respChildHeadHTML(selected)+`
+  $("#app").innerHTML=respChildHeadHTML(selected,context)+`
   <div class="cardheadrow">${approvalOnly
    ?'<button class="btn alt sm" onclick="backToHeadExtraCats()">‹ Extra</button>'
-   :'<button class="btn alt sm" onclick="backToRespPlans()">‹ Responsibility</button>'}<span class="rowbtns">${sendApprovalBtnHTML("resp",selected.id)}</span></div>
-  ${approvalPanelHTML("resp",selected.id)}
+   :'<button class="btn alt sm" onclick="backToRespPlans()">‹ Responsibility</button>'}<span class="rowbtns">${approvalActionsHTML("resp",selected.id,context)}</span></div>
   <div class="resp-plan-body resp-detail-body" data-resp-plan="${esc(selected.id)}">${parts.assigns}${parts.totalbar}${respPlanActionsHTML(selected)}</div>`
   +navHTML();return}
  let body=`<div class="cardheadrow">${backBtn}</div>`;
@@ -7472,10 +7792,10 @@ function renderResponsibilityModule(context){ensureFields();
  if(respFormOpen)body+=respFormHTML();
  if(!editing){
   if(!respFormOpen)body+=`<div class="childheadrow"><h2>Child Cards</h2></div>`;
-  if(plans.length)body+=plans.map(plan=>respPlanCardHTML(plan,{clickable:true,summaryOnly:true})).join("");
+  if(plans.length)body+=plans.map(plan=>respPlanCardHTML(plan,{clickable:true,summaryOnly:true,context})).join("");
   else if(!oldCards.length&&S.users.length)body+=`<div class="card"><div class="empty resp-empty"><strong>Abhi koi responsibility card nahi hai</strong>Upar Create dabakar pehla plan banayein.</div></div>`;
   if(oldCards.length)body+=`<div class="childheadrow"><h2>Purane Responsibility Cards</h2></div>`
-   +oldCards.map(h=>context==="head"?headCardHTML(h):extraCardHTML(h)).join("");
+   +oldCards.map(h=>context==="head"?headCardHTML(h,null,"head"):extraCardHTML(h)).join("");
  }
  $("#app").innerHTML=respParentHeadHTML(context)+body+navHTML()}
 
@@ -7516,7 +7836,7 @@ function renderHeadExtraCat(cat){if(cat==="responsibility")return renderResponsi
  $("#app").innerHTML=headExtraCatHeadHTML(cat)+`
  <div class="cardheadrow"><button class="btn alt sm" onclick="backToHeadExtraCats()">‹ Extra</button></div>
  <div class="childheadrow"><h2>Child Cards</h2></div>
- ${t.cards.length?t.cards.map(headCardHTML).join(""):'<div class="card"><div class="empty">Koi card nahi.</div></div>'}`+navHTML()}
+ ${t.cards.length?t.cards.map(h=>headCardHTML(h,null,"head")).join(""):'<div class="card"><div class="empty">Koi card nahi.</div></div>'}`+navHTML()}
 function renderExtra(){ensureFields();
  const h=selExtraCard?headById(selExtraCard):null;
  if(h&&h.scope==="extra")return renderExtraCard(h);
@@ -7917,7 +8237,7 @@ function updTransferBal(){ensureFields();const b=mod==="extra"?extraBalances():m
   if(tl)toCardBal.innerHTML=selBalHTML(tl.lender,"Remaining",liabRemaining(tl))}
  const pv=q("tPreview");
  if(pv){const amt=+mgmtTrAmtVal||0;
-  const estBal=destHead&&head&&mgmtTrCard?(mgmtTrCard==="__head"?headEstBalance(head)
+  const estBal=destHead&&head&&head.scope==="extra"&&mgmtTrCard?(mgmtTrCard==="__head"?headEstBalance(head)
    :(head.subheads||[]).some(sh=>sh.id===mgmtTrCard)?subEstBalance(head,mgmtTrCard):null):null;
   if(!destHead&&mgmtTrFrom===mgmtTrTo){pv.style.display="block";
    pv.textContent="⚠️ From aur To alag account select karein — ek hi account mein transfer nahi hota."}
@@ -7970,8 +8290,8 @@ function execMgmtTransfer(p){ensureFields();
   const sub=p.cardId&&p.cardId!=="__head"?(head.subheads||[]).find(x=>x.id===p.cardId)||null:null;
   if(!p.cardId||(p.cardId!=="__head"&&!sub)||(p.cardId==="__head"&&(head.subheads||[]).length))
    return{err:"Head select ho gaya hai — ab neeche wali line mein us Head ka card circle select karein, phir transfer hoga."};
-  if(sub){if(amt>subEstBalance(head,sub.id))return{err:estLimitMsg(head.name+" — "+sub.name,subheadTotals(head,sub.id).est,subTransferTotal(head,sub.id),amt)}}
-  else if(amt>headEstBalance(head))return{err:estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),amt)};
+  if(sub){if(head.scope==="extra"&&amt>subEstBalance(head,sub.id))return{err:estLimitMsg(head.name+" — "+sub.name,subheadTotals(head,sub.id).est,subTransferTotal(head,sub.id),amt)}}
+  else if(head.scope==="extra"&&amt>headEstBalance(head))return{err:estLimitMsg(head.name,headEstimated(head),headTransferTotal(head),amt)};
   const transferId=uid(),expId=uid(),
    date=scope==="monthly"&&fy!==new Date().getFullYear()
     ?(fy<new Date().getFullYear()?fy+"-12-31":fy+"-01-01"):today();
@@ -8097,12 +8417,13 @@ const headTransferTotal=h=>(h.transfers||[]).reduce((a,x)=>a+(+x.amount||0),0)
 const headExpensesTotal=h=>(h.headExpenses||[]).reduce((a,x)=>a+(+x.amount||0),0)
  +S.purchases.filter(p=>p.headCardId===h.id).reduce((a,p)=>a+p.items.reduce((x,i)=>x+i.price*i.qty,0),0);
 const headRemaining=h=>headTransferTotal(h)-headExpensesTotal(h);
-/* Estimate Balance limit (Mir Hassan ka rule): kisi bhi Head/Card mein
-   Transfer us ke Estimate se zyada nahi hoga. Baqi Estimate Balance =
-   Estimate − pehle ho chuka Transfer Amount. Estimate Rs 0 ho to
-   transfer nahi hoga — pehle Estimate banana/badhana hoga. Ye check
-   har transfer jagah par hai: Monthly, Monthly Management, All
-   Finance aur Split Expenses (jo Head ke Transfer Amount mein jata hai). */
+/* Estimate Balance limit (Mir Hassan ka rule, 1 Jan 2027): ye cap
+   SIRF Head > Extra (Responsibility + Extra Expenses) cards par hai —
+   wahan Estimate ke baghair ya Estimate Balance se zyada transfer
+   nahi hoga. Monthly, Monthly Management aur All Finance ke cards
+   mein Estimate Rs 0 ho ya amount Estimate se zyada ho, transfer ho
+   jayega; wahan sirf source balance ki hadd hai. Extra module ke
+   linked route se bhi wohi Extra card cap lagega, bypass nahi. */
 const headEstBalance=h=>Math.max(0,headEstimated(h)-headTransferTotal(h));
 const subTransferTotal=(h,id)=>(h.transfers||[]).filter(x=>x.subheadId===id).reduce((a,x)=>a+(+x.amount||0),0)
  +S.expenses.filter(e=>e.headId===h.id&&e.subheadId===id&&!e.headTransferRecorded&&!e.assetId).reduce((a,e)=>a+(+e.amount||0),0);
@@ -8443,13 +8764,13 @@ function createHeadModule(){ensureFields();const n=document.getElementById("newH
   createdByType:"admin",createdById:"__admin",createdByName:(S.adminProfile&&S.adminProfile.name)||"Admin",createdAt:Date.now(),
   subheads:[],estimates:[],incomeEstimates:[],headExpenses:[],transfers:[]};
  S.heads.push(h);save();closeModal();
- if(h.scope==="monthly"){selHead=null;navTop=true;render();
-  showMsg("Card ban gaya.")}
- else if(h.scope==="extra"&&mod==="extra"){selExtraCat=h.extraCat;render();
-  showMsg("Card ban gaya — "+extraCatLabel(h.extraCat)+" ke andar hai, yehi card Head > Extra > "+extraCatLabel(h.extraCat)+" mein bhi show ho raha hai, dono linked hain.")}
- else if(h.scope==="extra"){openHead(h.id);
-  showMsg("Card ban gaya — "+extraCatLabel(h.extraCat)+" ke andar hai, yehi card Extra module > "+extraCatLabel(h.extraCat)+" mein bhi auto ban gaya hai, dono linked hain.")}
- else openHead(h.id)}
+ /* Card create par sirf wahi card list mein show hota hai;
+    auto detail/extra panel nahi khulta. Card kholne par woh
+    header mein jata hai. */
+ selHead=null;navTop=true;
+ if(h.scope==="extra"&&mod==="extra")selExtraCat=h.extraCat;
+ if(h.scope==="extra"&&mod!=="extra")headExtraCat=h.extraCat;
+ render();showMsg("Card ban gaya.")}
 function createInnerCardForm(parentId){ensureFields();const p=headById(parentId);if(!p)return;
  pickIcon="🛒";const cardNo=childCardsOf(parentId).length+1;
  const defDate=p.monthId&&today().slice(0,7)!==p.monthId?p.monthId+"-01":today();
@@ -8472,7 +8793,7 @@ function headSubline(h){const monthly=h.scope==="monthly",inner=monthly&&!!h.par
  if(monthly&&!inner)return childCardsOf(h.id).length+" Child Card"+(childCardsOf(h.id).length===1?"":"s");
  if(inner)return "";
  return h.date||""}
-function headCardHTML(h,onclick){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
+function headCardHTML(h,onclick,context){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex,rem=t.rem;
  /* Sab cards ki shakal ek jaisi hai, lekin badge saaf batata hai:
     Parent Card collective information dikhata hai, Child Card mein
     Estimate, Expenses aur Transfer hote hain. Baray box mein
@@ -8496,7 +8817,7 @@ function headCardHTML(h,onclick){const t=headTotals(h),est=t.est,tr=t.tr,ex=t.ex
  :`<div class="headmini"><div><div class="l">Estimated Amount</div><div class="v" style="color:#f0d48a">${rs(est)}</div></div>
  <div><div class="l">Transfer Amount</div><div class="v" style="color:#f0d48a">${rs(tr)}</div></div>
  <div><div class="l">Expenses</div><div class="v">${rs(ex)}</div></div>
- <div><div class="l">Remaining Amount</div><div class="v ${rem<0?"neg":""}" style="${rem<0?"":"color:#f0d48a"}">${rs(rem)}</div></div></div>`}</button>${approvalBarHTML("head",h.id)}</div>`}
+ <div><div class="l">Remaining Amount</div><div class="v ${rem<0?"neg":""}" style="${rem<0?"":"color:#f0d48a"}">${rs(rem)}</div></div></div>`}${approvalBarHTML("head",h.id,context,true)}</button></div>`}
 function subheadTotals(h,id){return{
  est:h.estimates.filter(x=>x.subheadId===id).reduce((a,x)=>a+x.amount,0),
  exp:h.headExpenses.filter(x=>x.subheadId===id).reduce((a,x)=>a+x.amount,0)}}
@@ -8844,8 +9165,7 @@ function renderHeadDetail(h){
    ?["openMemberHeadCardForm('monthly','"+h.id+"')","Create Child Card",true]
    :["createInnerCardForm('"+h.id+"')","Create Child Card"])+`
   <div class="cardheadrow"><button class="btn alt sm" onclick="backToHeads()">‹ Monthly Cards</button>
-  <span class="rowbtns">${sendApprovalBtnHTML("head",h.id)}${editBtn}</span></div>
-  ${approvalPanelHTML("head",h.id)}
+  <span class="rowbtns">${editBtn}</span></div>
   <div class="childheadrow"><h2>Child Cards</h2></div>
   ${kids.length?kids.map(headCardHTML).join(""):'<div class="card"><div class="empty">Koi Child Card nahi.</div></div>'}
   ${closeBtn}`+navHTML();return}
@@ -8861,8 +9181,7 @@ function renderHeadDetail(h){
   ?`<button class="btn alt sm" onclick="backToHeads()">‹ ${extraCatLabel(extraCatOf(h))}</button>`
   :`<button class="btn alt sm" onclick="backToHeads()">‹ ${headScopeLabel(h.scope)} Heads</button>`;
  $("#app").innerHTML=cardHeadHTML(h,inner?"Child Card":headScopeLabel(h.scope)+" Card")+`
- <div class="cardheadrow">${backBtn}<span class="rowbtns">${sendApprovalBtnHTML("head",h.id)}${editBtn}</span></div>
- ${approvalPanelHTML("head",h.id)}
+ <div class="cardheadrow">${backBtn}<span class="rowbtns">${approvalActionsHTML("head",h.id)}${editBtn}</span></div>
  <div class="headtabs2">${[["estimate","🧮 Estimate"],["expenses","🧾 Expenses"],["transfer","⇄ Transfer"]]
   .map(x=>`<button class="${headTab===x[0]?"sel":""}" aria-pressed="${headTab===x[0]}" onclick="headTabSet('${x[0]}')">${x[1]}</button>`).join("")}</div>
  ${headTab==="transfer"?`<div class="headarrowrow"><div></div><div></div><div class="goldarrow"><button aria-expanded="${headPanelOpen}" aria-label="Transfer card ${headPanelOpen?"hide":"show"} karein" title="Transfer card show/hide" onclick="headPanelToggle()">${headPanelOpen?"⌃":"⌄"}</button></div></div>`:""}
@@ -8940,8 +9259,533 @@ function renderSavings(){const b=balances();
   "Koi entry nahi.",
   `<div class="histfoot"><span>⬇ Saving In: ${rs(inTot)}</span><span>⬆ Saving Out: ${rs(outTot)}</span></div>`)}`+navHTML()}
 
+/* ---------- HISTORY & AUDIT / REPORTS CENTER LEDGER (1 Jan 2027) ----------
+   Overall History zero se aaj tak, Reports month-wise. Fixed Payment
+   aur Extra alag record, mix nahi. Green payment flush-left, yellow
+   transfer thoda indented, red expenses zyada indented. Gross Total
+   running maujooda amount: aane wala plus, nikalne wala minus,
+   transfer par same. Ek transaction ek line, double count nahi:
+   card mein transfer Gross nahi badalta, card expenses ek dafa minus. */
+let ledTab="fixed",ledSearch="",ledFilter="all",ledLimit=80,ledRowsCache=[],ledOpenKey={history:null,reports:null},ledTxKey={history:null,reports:null};
+let repLedTab="fixed",repLedSearch="",repLedFilter="all",repLedLimit=80;
+let ledCalCtx=null,ledCalMonth=null,ledSelDate={history:null,reports:null},ledAllCache=[];
+const LED_ACCTS=["cash","bank","saving","liability"];
+const ledKindOfScope=sc=>sc==="extra"?"extra":"fixed";
+function ledHeadKind(h){return h&&h.scope==="extra"?"extra":"fixed"}
+function ledCols(){return{cash:0,bank:0,saving:0,liability:0}}
+function ledAcct(k){return k==="liabilities"?"liability":acctKey(k)}
+function ledAcctName(k){return k==="liabilities"||k==="liability"?"Liability":cap(ledAcct(k))}
+function ledgerEvents(){ensureFields();const out=[],seen=new Set();
+ const add=e=>{if(!e||seen.has(e.key))return;seen.add(e.key);e._ord=out.length;
+  e.cols=Object.assign(ledCols(),e.cols||{});
+  e.total=e.total!=null?e.total:LED_ACCTS.reduce((a,k)=>a+(+e.cols[k]||0),0);
+  e.delta=e.delta!=null?e.delta:e.total;
+  e.date=e.date||today();e.month=e.month||String(e.date).slice(0,7);
+  e.invoiceKey=e.invoiceKey||e.key;
+  e.searchText=(e.label+" "+e.date+" "+Math.abs(e.total)+" "+(e.inv||[]).map(r=>(r.from||"")+" "+(r.to||"")+" "+(r.date||"")+" "+Math.abs(+r.amount||0)).join(" ")).toLowerCase();
+  out.push(e)};
+ const group=(items,keyFn,make)=>{const map=new Map();
+  items.forEach(x=>{const k=keyFn(x);if(!map.has(k))map.set(k,[]);map.get(k).push(x)});
+  map.forEach((list,k)=>make(list,k))};
+ /* Member / Asset payments: ek Submit mein Cash+Bank+Saving ek line */
+ group(S.payments||[],p=>(p.batchId||p.id)+"|"+(p.userId||p.assetId||payName(p)),
+  list=>{const p=list[0],last=list[list.length-1],cols=ledCols();list.forEach(x=>cols[ledAcct(x.method)]+=(+x.amount||0));
+   add({key:"pay|"+(p.batchId||p.id)+"|"+(p.userId||p.assetId||payName(p)),invoiceKey:"payinv|"+(p.batchId||p.id),kind:"fixed",type:"payment",balType:"in",
+    label:payName(p),detail:"",
+    date:last.date||(last.month+"-01"),month:last.month,ts:Math.max(...list.map(x=>x.ts||0)),cols,
+    inv:list.map(x=>({from:payName(x),to:ledAcctName(x.method),date:x.date||(x.month+"-01"),amount:+x.amount||0})),
+    src:{mod:"manage",month:p.month}})});
+ /* Extra income */
+ group(S.extraIncomes||[],x=>(x.batchId||x.id)+"|"+x.headId+"|"+(x.userId||x.assetId||x.sourceName||""),
+  list=>{const x=list[0],last=list[list.length-1],h=headById(x.headId),cols=ledCols();
+   list.forEach(y=>cols[ledAcct(y.method)]+=(+y.amount||0));
+   add({key:"extrainc|"+(x.batchId||x.id)+"|"+x.headId+"|"+(x.userId||x.assetId||x.sourceName||""),invoiceKey:"extraincinv|"+(x.batchId||x.id),
+    kind:"extra",type:"payment",balType:"in",label:x.sourceName||"Member",
+    detail:"",date:last.date,ts:Math.max(...list.map(y=>y.ts||0)),cols,
+    inv:list.map(y=>({from:y.sourceName||x.sourceName||"Member",to:ledAcctName(y.method)+(h?" • "+h.name:""),date:y.date,amount:+y.amount||0})),
+    src:{mod:"extra",extraCard:x.headId}})});
+ /* Account -> Account transfers */
+ group(S.transfers||[],t=>(t.batchId||t.id)+"|"+t.from+"|"+t.to+"|"+(t.scope||""),
+  list=>{const t=list[0],last=list[list.length-1],amt=list.reduce((a,x)=>a+(+x.amount||0),0),cols=ledCols();
+   cols[ledAcct(t.from)]-=amt;cols[ledAcct(t.to)]+=amt;
+   add({key:"tr|"+(t.batchId||t.id)+"|"+t.from+"|"+t.to+"|"+(t.scope||""),invoiceKey:"trinv|"+(t.batchId||t.id),
+    kind:ledKindOfScope(rawScope(t)),type:"transfer",balType:"move",
+    label:ledAcctName(t.from)+" → "+ledAcctName(t.to),
+    detail:"",
+    date:last.date,month:last.month||String(last.date||"").slice(0,7),ts:Math.max(...list.map(x=>x.ts||0)),cols,total:0,delta:0,
+    inv:list.map(x=>({from:ledAcctName(x.from)+(x.liabName?" • "+x.liabName:""),to:ledAcctName(x.to),date:x.date,amount:+x.amount||0})),
+    src:{mod:rawScope(t)==="extra"?"extra":rawScope(t)==="yearly"?"yearly":rawScope(t)==="monthly"?"finance":"manage",
+     month:t.month||String(t.date||"").slice(0,7)}})});
+ /* S.expenses: card transfer / card->account / direct expenses */
+ const expGroups=new Map();
+ (S.expenses||[]).forEach(e=>{
+  const gk=e.headTransferRecorded?"htr|"+(e.batchId||e.id)+"|"+e.headId
+   :e.kind==="headToAccount"?"hta|"+(e.batchId||e.id)+"|"+e.headId
+   :"exp|"+(e.batchId||e.id)+"|"+(e.headId||e.headName||"");
+  if(!expGroups.has(gk))expGroups.set(gk,[]);expGroups.get(gk).push(e)});
+ expGroups.forEach((list,gk)=>{const e=list[0],last=list[list.length-1],h=e.headId?headById(e.headId):null;
+  const kind=h?ledHeadKind(h):ledKindOfScope(rawScope(e));
+  const cols=ledCols();
+  if(e.headTransferRecorded){
+   list.forEach(x=>{const from=x.liabBorrow?"liabilities":(x.fromAccount||x.account||"cash");
+    cols[ledAcct(from)]-=(+x.amount||0)});
+   add({key:gk,invoiceKey:"expinv|"+(e.batchId||e.id),kind,type:"transfer",balType:"cardIn",fundKey:e.headId||e.headName||"",
+    label:e.headName||"Card",
+    detail:"",
+    date:last.date,ts:Math.max(...list.map(x=>x.ts||0)),cols,total:0,delta:0,
+    inv:list.map(x=>({from:ledAcctName(x.liabBorrow?"liabilities":(x.fromAccount||x.account||"cash"))+(x.liabName?" • "+x.liabName:""),to:(x.headName||e.headName||"Card")+(x.subheadName?" • "+x.subheadName:""),date:x.date,amount:+x.amount||0})),
+    src:h&&h.scope==="extra"?{mod:"extra",extraCard:h.id}:{mod:"expenses",head:e.headId}});
+  }else if(e.kind==="headToAccount"){
+   let liabAmt=0;
+   list.forEach(x=>{const a=+x.transferAmount||Math.abs(+x.amount||0);
+    if(x.toAccount==="liabilities"){cols.liability-=a;liabAmt+=a}else cols[ledAcct(x.toAccount)]+=a});
+   add({key:gk,invoiceKey:"expinv|"+(e.batchId||e.id),kind,type:"transfer",balType:"cardOut",fundKey:e.headId||e.headName||"",
+    label:e.headName||"Card",
+    detail:"",
+    date:last.date,ts:Math.max(...list.map(x=>x.ts||0)),cols,total:-liabAmt,delta:-liabAmt,
+    inv:list.map(x=>({from:x.headName||e.headName||"Card",to:ledAcctName(x.toAccount||e.toAccount)+(x.liabName?" • "+x.liabName:""),date:x.date,amount:+x.transferAmount||Math.abs(+x.amount||0)})),
+    src:h&&h.scope==="extra"?{mod:"extra",extraCard:h.id}:{mod:"expenses",head:e.headId}});
+  }else{
+   list.forEach(x=>cols[ledAcct(x.account)]-=(+x.amount||0));
+   const isLiabRepay=!!e.liabId&&String(e.headName||"").indexOf("Liability:")===0;
+   add({key:gk,invoiceKey:"expinv|"+(e.batchId||e.id),kind,type:"expenses",balType:"out",fundKey:e.headId||"",
+    label:e.headName||"Expense",
+    detail:"",
+    date:last.date,ts:Math.max(...list.map(x=>x.ts||0)),cols,
+    inv:list.map(x=>({from:ledAcctName(x.account),to:(x.headName||e.headName||"Expense")+(x.note?" • "+x.note:""),date:x.date,amount:+x.amount||0})),
+    src:e.liabId?{mod:"users",liab:e.liabId}:e.assetId?{mod:"users",asset:e.assetId}
+     :h?{mod:"expenses",head:h.id}
+     :{mod:rawScope(e)==="extra"?"extra":rawScope(e)==="yearly"?"yearly":rawScope(e)==="monthly"?"finance":"manage",
+       month:String(e.date||"").slice(0,7)}});
+  }});
+ /* Card expenses (headExpenses): transfer hue amount se kharch, ek dafa minus.
+    Account source record mein nahi hota, is liye amount Cash column mein
+    card kharch ke tor par dikhta hai; detail mein card ka naam saaf hai. */
+ (S.heads||[]).forEach(h=>{
+  group(h.headExpenses||[],x=>(x.invoiceId||x.id),
+   list=>{const x=list[0],last=list[list.length-1],amt=list.reduce((a,y)=>a+(+y.amount||((+y.unitPrice||0)*(+y.qty||0))),0);
+    if(!(amt>0))return;const cols=ledCols();cols.cash-=amt;
+    add({key:"hexp|"+h.id+"|"+(x.invoiceId||x.id),invoiceKey:"hexpinv|"+(x.invoiceId||x.id),kind:ledHeadKind(h),type:"expenses",balType:"cardExpense",fundKey:h.id,
+     label:h.name,
+     detail:"",
+     date:last.date||last.invoiceDate||h.date,ts:Math.max(...list.map(y=>y.ts||0)),cols,
+     inv:list.map(y=>({from:h.name,to:y.subheadName||y.name||h.name,date:y.date||y.invoiceDate||x.date||x.invoiceDate||h.date,amount:+y.amount||((+y.unitPrice||0)*(+y.qty||0))})),
+     src:h.scope==="extra"?{mod:"extra",extraCard:h.id}:{mod:"expenses",head:h.id}})})});
+ /* Purchasing invoices */
+ (S.purchases||[]).forEach(p=>{const amt=(p.items||[]).reduce((a,i)=>a+(+i.price||0)*(+i.qty||0),0);
+  if(!(amt>0))return;const h=p.headCardId?headById(p.headCardId):null,cols=ledCols();cols.cash-=amt;
+  add({key:"pur|"+p.id,invoiceKey:"purinv|"+(p.batchId||p.id),kind:h?ledHeadKind(h):"fixed",type:"expenses",balType:h?"cardExpense":"out",fundKey:h?h.id:"",
+   label:h?h.name:"Purchasing",
+   detail:"",
+   date:p.date||(p.month+"-01"),month:p.month,ts:p.ts||0,cols,
+   inv:(p.items||[]).map(i=>({from:h?h.name:"Purchasing",to:i.name||"Item",date:p.date||(p.month+"-01"),amount:(+i.price||0)*(+i.qty||0)})),
+   src:h?{mod:"expenses",head:h.id}:{mod:"manage",month:p.month}})});
+ /* Liability borrow: Available Amount liability column mein plus.
+    Tranche se account/card mein jana upar transfer lines mein hai,
+    is liye yahan sirf woh hissa jo abhi liability mein maujood hai
+    aur borrowRecorded purana base, taake double count na ho. */
+ (S.liabilities||[]).forEach(l=>{
+  const kind=l.scope==="extra"?"extra":"fixed";
+  const avail=liabAvail(l);
+  if(avail>0){const cols=ledCols();cols.liability+=avail;
+   add({key:"liabavail|"+l.id,invoiceKey:"liabinv|"+l.id,kind,type:"payment",balType:"in",
+    label:l.lender||"Liability",detail:"",
+    date:l.borrowDate||today(),cols,
+    inv:[{from:l.lender||"Liability",to:"Liability",date:l.borrowDate||today(),amount:avail}],
+    src:{mod:"users",liab:l.id}})}
+  const b=borrowOf(l);
+  if(b&&b.amount>0){const cols=ledCols();cols[ledAcct(b.account)]+=b.amount;
+   add({key:"liabbase|"+l.id,invoiceKey:"liabinv|"+l.id,kind,type:"payment",balType:"in",
+    label:l.lender||"Liability",detail:"",
+    date:b.date,cols,inv:[{from:l.lender||"Liability",to:ledAcctName(b.account),date:b.date,amount:b.amount}],
+    src:{mod:"users",liab:l.id}})}});
+ /* Edit/Delete audit notes (aage ke edits se bante hain) */
+ (S.auditNotes||[]).forEach(n=>{
+  add({key:"audit|"+n.id,kind:n.kind==="extra"?"extra":"fixed",type:"audit",
+   label:n.label||"Transaction",
+   detail:"",
+   date:n.date||today(),ts:n.ts||0,cols:ledCols(),total:0,delta:0,
+   inv:[{from:n.action==="deleted"?"Deleted":"Edited",to:"Purana "+rs(n.oldAmount||0)+(n.action==="edited"?" → Naya "+rs(n.newAmount||0):""),date:n.date||today(),amount:n.action==="edited"?(+n.newAmount||0):(+n.oldAmount||0)}],
+   src:{mod:"history"}})});
+ /* Sequence asal transaction order mein. Purane record mein time
+    na ho to usi date par Payment, phir Transfer, phir Expenses:
+    paisa pehle aata hai, phir card mein jata hai, phir kharch hota hai. */
+ const ledRank={payment:0,transfer:1,expenses:2,audit:3};
+ out.sort((a,b)=>{
+  if(a.date!==b.date)return a.date<b.date?-1:1;
+  if(a.ts&&b.ts&&a.ts!==b.ts)return a.ts-b.ts;
+  if((ledRank[a.type]??9)!==(ledRank[b.type]??9))return (ledRank[a.type]??9)-(ledRank[b.type]??9);
+  return ((a.ts||0)-(b.ts||0))||((a._ord||0)-(b._ord||0))});
+ /* TRX number har kind ke andar sequence se stable. Gross Total
+    running combine balance hai. Har transaction ke baad account-wise
+    baqi balance bhi banta hai: card mein transfer hua paisa usi
+    account ke combine balance mein rehta hai (card mein maujood),
+    card expenses usi funding account se minus hote hain. */
+ const seq={fixed:0,extra:0},gross={fixed:0,extra:0};
+ const bal={fixed:ledCols(),extra:ledCols()},fund=new Map();
+ const fundQueue=e=>{const k=e.kind+"|"+(e.fundKey||e.label);
+  if(!fund.has(k))fund.set(k,[]);return fund.get(k)};
+ const fundTake=(e,amt,preferAcct)=>{
+  const q=fundQueue(e),parts=[];let left=amt;
+  const takeFrom=it=>{const take=Math.min(left,it.amt);
+   if(take>0){parts.push({acct:it.acct,amt:take});it.amt-=take;left-=take}};
+  if(preferAcct)q.filter(it=>it.acct===preferAcct&&it.amt>0).forEach(it=>{if(left>0)takeFrom(it)});
+  q.forEach(it=>{if(left>0&&it.amt>0)takeFrom(it)});
+  if(left>0){let acct=preferAcct;if(!acct){acct="cash";LED_ACCTS.forEach(k=>{if(bal[e.kind][k]>bal[e.kind][acct])acct=k})}parts.push({acct,amt:left})}
+  return parts};
+ out.forEach(e=>{seq[e.kind]++;e.trx="TRX-"+String(seq[e.kind]).padStart(4,"0");
+  gross[e.kind]+=e.delta;e.gross=gross[e.kind];
+  const b=bal[e.kind];
+  if(e.balType==="in"||e.balType==="move"||e.balType==="out"){
+   LED_ACCTS.forEach(k=>b[k]+=(+e.cols[k]||0));
+   if(e.balType==="out"&&e.fundKey)LED_ACCTS.forEach(k=>{
+    if(e.cols[k]<0)fundTake(e,-e.cols[k],k)});
+  }else if(e.balType==="cardIn"){
+   const q=fundQueue(e);
+   LED_ACCTS.forEach(k=>{if(e.cols[k]<0)q.push({acct:k,amt:-e.cols[k]})});
+  }else if(e.balType==="cardOut"){
+   LED_ACCTS.forEach(k=>{
+    if(e.cols[k]>0)fundTake(e,e.cols[k]).forEach(pt=>{b[pt.acct]-=pt.amt;b[k]+=pt.amt});
+    else if(e.cols[k]<0){fundTake(e,-e.cols[k]);b[k]+=e.cols[k]}});
+  }else if(e.balType==="cardExpense"){
+   fundTake(e,Math.abs(e.total)).forEach(pt=>b[pt.acct]-=pt.amt);
+  }
+  e.balanceCols=Object.assign({},b);
+  e.balanceTotal=LED_ACCTS.reduce((a,k)=>a+(+b[k]||0),0)});
+ /* Har complete invoice ke aakhir ka baqi balance: strip sirf
+    invoice ki aakhri line ke baad ek dafa aati hai. */
+ const invEnd=new Map();
+ out.forEach(e=>invEnd.set(e.kind+"|"+e.invoiceKey,e));
+ out.forEach(e=>{const last=invEnd.get(e.kind+"|"+e.invoiceKey);
+  e.invoiceBalanceCols=Object.assign({},last.balanceCols);
+  e.invoiceBalanceTotal=last.balanceTotal});
+ out._gross=gross;ledAllCache=out;
+ return out}
+function ledShortNum(v){v=Math.abs(Math.round(+v||0));if(v>=100000){const l=v/100000;return (Math.round(l*100)/100).toString().replace(/\.0+$/,"")+"L"}return v.toLocaleString("en-PK")}
+function ledFmtAmt(v){if(!v)return"—";return(v>0?"+":"−")+ledShortNum(v)}
+function ledDateHTML(e){const q=String(e.date||"").split("-");const d=q.length===3?(+q[2])+" "+(MN[+q[1]-1]||"").slice(0,3):fmtDateCol(e.date);
+ return d+(e.ts?`<small>${fmtHistTime(e.ts).replace(" ","").replace("AM","a").replace("PM","p")}</small>`:"")}
+function ledInvoiceHTML(e,idx,ctx,open){
+ const rows=(e.inv&&e.inv.length)?e.inv:LED_ACCTS.filter(k=>e.cols[k]).map(k=>({from:e.label,to:ledAcctName(k),date:e.date,amount:Math.abs(e.cols[k])}));
+ const invTotal=rows.reduce((a,r)=>a+(+r.amount||0),0);
+ const dateShort=d=>{const q=String(d||"").split("-");return q.length===3?(+q[2])+" "+(MN[+q[1]-1]||"").slice(0,3)+" "+q[0]:fmtDateCol(d)};
+ const acctLine=LED_ACCTS.filter(k=>e.cols[k]).map(k=>ledAcctName(k)+" "+ledFmtAmt(e.cols[k])).join(" • ")||"—";
+ /* Heading line click: andar ki transaction lines. Transaction line
+    click: usi ki detail/Payment History neeche yahin. Source page
+    par navigation nahi. */
+ return `<div class="ledinv ${e.type} ${open?"open":""}">
+  <div class="ledinvhead"><span>🧾 ${esc(e.label)}</span><small>${e.trx} • ${dateShort(e.date)}</small></div>
+  <div class="ledinvrow"><span>${esc(acctLine)}</span><span>Total ${e.total?ledFmtAmt(e.total):"0"}</span><span>Gross</span><span>${rs(e.gross)}</span></div>
+  ${rows.map((r,i)=>{const txOpen=ledTxKey[ctx]===e.key+"|"+i;
+   return `<button type="button" class="ledtxline" onclick="ledgerTxToggle('${ctx}',${idx},${i})" aria-expanded="${txOpen}">
+    <span>${esc(r.from||"")} → ${esc(r.to||"")}</span><span>${dateShort(r.date)}</span><span>${rs(r.amount)}</span></button>
+   <div class="ledtxdetail ${txOpen?"open":""}">
+    <div class="ledinvcols"><span>From</span><span>To</span><span>Date</span><span>Amount</span></div>
+    <div class="ledinvrow"><span>${esc(r.from||"")}</span><span>${esc(r.to||"")}</span><span>${dateShort(r.date)}</span><span>${rs(r.amount)}</span></div>
+    <div class="ledinvfoot"><span>Total</span><span>${rs(r.amount)}</span></div>
+   </div>`}).join("")}
+  <div class="ledinvfoot"><span>Total</span><span>${rs(invTotal)}</span></div>
+ </div>`}
+function ledgerTxToggle(ctx,idx,i){
+ const e=ledRowsCache[idx];if(!e)return;
+ const k=e.key+"|"+i;
+ ledTxKey[ctx]=ledTxKey[ctx]===k?null:k;
+ render()}
+function ledRowHTML(e,idx,ctx){
+ const badge=e.type==="payment"?'<span class="ledbadge in">● IN</span>'
+  :e.type==="expenses"?'<span class="ledbadge out">● OUT</span>'
+  :e.type==="transfer"?'<span class="ledbadge tr">⇄</span>':'<span class="ledbadge au">AUDIT</span>';
+ const icon=e.type==="payment"?"⬇":e.type==="expenses"?"🧾":e.type==="transfer"?"➜":"📋";
+ const open=ledOpenKey[ctx]===e.key;
+ return `<div class="leditem"><button type="button" class="ledrow ${e.type}" onclick="ledgerToggle('${ctx}',${idx})" aria-expanded="${open}" aria-label="${esc(e.label)} invoice ${open?"band":"kholein"}">
+  <span class="ledmain"><span class="ledic">${icon}</span><span class="ledlab"><b>${esc(e.label)}</b></span></span>
+  ${LED_ACCTS.map(k=>`<span class="ledamt ${e.cols[k]>0?"pos":e.cols[k]<0?"neg":""}">${ledFmtAmt(e.cols[k])}</span>`).join("")}
+  <span class="ledamt ledtot ${e.total>0?"pos":e.total<0?"neg":""}">${e.total?ledFmtAmt(e.total):"0"}</span>
+  <span class="ledgross">${ledShortNum(e.gross)}${badge}</span></button>
+  ${ledInvoiceHTML(e,idx,ctx,open)}</div>`}
+function ledgerToggle(ctx,idx){
+ const e=ledRowsCache[idx];if(!e)return;
+ ledOpenKey[ctx]=ledOpenKey[ctx]===e.key?null:e.key;if(!ledOpenKey[ctx])ledTxKey[ctx]=null;
+ render()}
+function ledBalNum(v){v=Math.round(+v||0);return v?(v<0?"−":"")+ledShortNum(v):"0"}
+/* Upar wale maujooda balance blocks: History mein Fixed+Extra
+   combined, Reports mein selected month ke closing balances.
+   Gross Total chaaron accounts ka kul hai. */
+function ledBalanceBlocksHTML(bal,aria){
+ const b=Object.assign(ledCols(),bal||{});
+ const gross=LED_ACCTS.reduce((a,k)=>a+(+b[k]||0),0);
+ const box=(l,v,cls)=>`<div class="ledbalbox ${cls||""}"><div class="l">${l}</div><div class="v">Rs ${ledBalNum(v)}</div></div>`;
+ return `<div class="ledbalances" aria-label="${esc(aria||"Maujooda Balance")}">${box("Cash",b.cash)}${box("Bank",b.bank)}${box("Saving",b.saving)}${box("Liabilities",b.liability)}${box("Gross Total",gross,"gross")}</div>`}
+function ledCombinedBalances(all){
+ const bal=ledCols();
+ ["fixed","extra"].forEach(kind=>{
+  const rows=all.filter(e=>e.kind===kind);
+  const last=rows[rows.length-1];
+  if(last&&last.balanceCols)LED_ACCTS.forEach(k=>bal[k]+=(+last.balanceCols[k]||0))});
+ return bal}
+function ledBaqiHTML(e){
+ if(e.type==="audit"||!e.invoiceBalanceCols)return"";
+ const b=e.invoiceBalanceCols;
+ const parts=["Cash "+ledBalNum(b.cash),"Bank "+ledBalNum(b.bank),"Saving "+ledBalNum(b.saving)];
+ if(b.liability)parts.push("Liability "+ledBalNum(b.liability));
+ return `<div class="ledbaqi" aria-label="Baqi Paise Kul ${ledBalNum(e.invoiceBalanceTotal)}"><b>Baqi Paise:</b> ${parts.join(" • ")} • <b>Kul ${ledBalNum(e.invoiceBalanceTotal)}</b></div>`}
+function ledFilterRows(rows,search,filter){
+ const q=String(search||"").trim().toLowerCase();
+ return rows.filter(e=>{
+  if(q&&!e.searchText.includes(q)&&!e.trx.toLowerCase().includes(q))return false;
+  if(filter==="all")return true;
+  if(["payment","transfer","expenses"].includes(filter))return e.type===filter;
+  return (+e.cols[filter]||0)!==0})}
+function ledControlsHTML(ctx,search,filter){
+ const filters=[["all","All"],["payment","Payment"],["transfer","Transfer"],["expenses","Expenses"],
+  ["cash","Cash"],["bank","Bank"],["saving","Saving"],["liability","Liability"]];
+ return `<div class="ledsearch"><span>🔎</span><input type="search" placeholder="Member, card ya amount search karein"
+  value="${esc(search)}" aria-label="Transaction search"
+  oninput="ledgerSearch('${ctx}',this.value)"></div>
+ <div class="ledfilters">${filters.map(f=>`<button class="chip ${filter===f[0]?"sel":""}"
+  onclick="ledgerFilter('${ctx}','${f[0]}')">${f[1]}</button>`).join("")}</div>`}
+const LED_WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function ledDateCellHTML(date){
+ const q=String(date||"").split("-");
+ if(q.length!==3)return `<div class="leddatecell"><b>${esc(fmtDateCol(date))}</b></div>`;
+ const wd=LED_WD[new Date(Date.UTC(+q[0],+q[1]-1,+q[2])).getUTCDay()];
+ return `<div class="leddatecell"><b>${+q[2]} ${(MN[+q[1]-1]||"").slice(0,3)}</b><small>${wd}</small></div>`}
+function ledMonthLineHTML(monthId,entries,dateLabel,ctx){
+ const sel=ctx?ledSelDate[ctx]:null;
+ return `<div class="ledmonthline"><button type="button" class="ledmonthbtn ledmonthname" aria-label="Calendar kholein ${esc(mName(monthId))}" onclick="ledgerCalOpen('${ctx||"history"}','${monthId}')">📅 ${esc(mName(monthId))}</button><span class="ledmonthpos">${entries?entries+" entries":""}${dateLabel?" • "+esc(dateLabel):""}</span>${sel?`<button type="button" class="ledmonthclear" onclick="ledgerCalClear('${ctx}')">Poora Record</button>`:""}</div>`}
+/* Calendar: month line click par khulta hai. Entry wali date dark
+   green, pehli-aakhri entry ke darmiyan entry-na-hone wali light,
+   us se pehle/baad bilkul white. Fixed/Extra alag hisaab. */
+function ledCalKind(ctx){return ctx==="reports"?repLedTab:ledTab}
+function ledCalDates(ctx){
+ const dates=[...new Set((ledAllCache.length?ledAllCache:ledgerEvents())
+  .filter(e=>e.kind===ledCalKind(ctx)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||""))
+  .map(e=>e.date))].sort();
+ return{set:new Set(dates),first:dates[0]||null,last:dates[dates.length-1]||null}}
+function ledCalDayClass(date,info){
+ if(info.set.has(date))return"entry";
+ if(info.first&&date>info.first&&date<info.last)return"between";
+ return"white"}
+function ledgerCalOpen(ctx,monthId){
+ ledCalCtx=ctx;ledCalMonth=/^\d{4}-\d{2}$/.test(monthId||"")?monthId:curMonth();
+ ledgerCalShow()}
+function ledgerCalShow(){
+ if(!ledCalCtx)return;
+ const ctx=ledCalCtx,info=ledCalDates(ctx);
+ const [y,m]=ledCalMonth.split("-").map(Number);
+ const firstDow=new Date(Date.UTC(y,m-1,1)).getUTCDay();
+ const days=new Date(Date.UTC(y,m,0)).getUTCDate();
+ const sel=ledSelDate[ctx],td=today();
+ const years=[...new Set([y,new Date().getFullYear(),
+  ...(info.first?[+info.first.slice(0,4)]:[]),...(info.last?[+info.last.slice(0,4)]:[])])];
+ const y0=Math.min(...years)-2,y1=Math.max(...years)+2;
+ let cells=LED_WD.map(d=>`<span class="ledcalwd">${d}</span>`).join("");
+ for(let i=0;i<firstDow;i++)cells+='<span class="ledcalblank"></span>';
+ for(let d=1;d<=days;d++){
+  const date=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  cells+=`<button type="button" class="ledcalday ${ledCalDayClass(date,info)}${sel===date?" sel":""}${td===date?" today":""}"
+   aria-label="${d} ${MN[m-1]} ${y}${info.set.has(date)?" entry hai":""}"
+   onclick="ledgerCalSelect('${date}')">${d}</button>`}
+ modal(`<div class="ledcalhead"><button type="button" class="ledcalnav" aria-label="Pichla month" onclick="ledgerCalNav(-1)">‹</button>
+  <h3>📅 ${MN[m-1]} ${y}</h3>
+  <button type="button" class="ledcalnav" aria-label="Agla month" onclick="ledgerCalNav(1)">›</button>
+  <button type="button" class="btn alt sm" onclick="closeModal()">✕ Close</button></div>
+ <div class="ledcalsel"><select aria-label="Month select karein" onchange="ledgerCalSet(this.value,null)">
+  ${MN.map((n,i)=>`<option value="${i+1}" ${i+1===m?"selected":""}>${n}</option>`).join("")}</select>
+  <select aria-label="Year select karein" onchange="ledgerCalSet(null,this.value)">
+  ${Array.from({length:y1-y0+1},(_,i)=>y0+i).map(yy=>`<option value="${yy}" ${yy===y?"selected":""}>${yy}</option>`).join("")}</select></div>
+ <div class="ledcalgrid">${cells}</div>
+ <div class="ledcallegend"><span><i class="dark"></i>Entry hai</span>
+  <span><i class="light"></i>Darmiyan, entry nahi</span><span><i class="white"></i>Record nahi</span></div>`,
+ ledgerCalShow)}
+function ledgerCalNav(n){
+ const [y,m]=ledCalMonth.split("-").map(Number);
+ const d=new Date(Date.UTC(y,m-1+n,1));
+ ledCalMonth=d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0");
+ ledgerCalShow()}
+function ledgerCalSet(month,year){
+ const [y,m]=ledCalMonth.split("-").map(Number);
+ ledCalMonth=(year?+year:y)+"-"+String(month?+month:m).padStart(2,"0");
+ ledgerCalShow()}
+function ledgerCalSelect(date){
+ const ctx=ledCalCtx||"history";
+ ledSelDate[ctx]=date;closeModal();
+ if(ctx==="reports"){
+  repYear=+date.slice(0,4);repMonth=date.slice(0,7);
+  repLedSearch="";repLedFilter="all";repLedLimit=100000;
+ }else{
+  ledSearch="";ledFilter="all";
+  const rows=ledgerEvents().filter(e=>e.kind===ledTab);
+  let last=-1;rows.forEach((e,i)=>{if(e.date===date)last=i});
+  ledLimit=Math.max(80,last+1);
+ }
+ render();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const b=document.querySelector('.leddateblock[data-date="'+date+'"]');
+  if(b){const line=document.querySelector(".ledmonthline");
+   const off=(line?line.getBoundingClientRect().height:0)+14;
+   window.scrollTo({top:b.getBoundingClientRect().top+window.scrollY-off,behavior:"smooth"})}
+ }))}
+function ledgerCalClear(ctx){
+ ledSelDate[ctx]=null;
+ if(ctx==="reports")repLedLimit=80;else ledLimit=80;
+ render()}
+/* Scroll par month line usi month/date ki ho jati hai jis par
+   is waqt khade hain, taake lambi list mein jagah saaf pata chale. */
+if(!window.__ledMonthScroll){window.__ledMonthScroll=true;let ledScrollTick=false;
+ window.addEventListener("scroll",()=>{
+  if(ledScrollTick)return;ledScrollTick=true;
+  requestAnimationFrame(()=>{ledScrollTick=false;
+   const line=document.querySelector(".ledmonthline");
+   const blocks=[...document.querySelectorAll(".leddateblock")];
+   if(!line||!blocks.length)return;
+   const limit=line.getBoundingClientRect().bottom+10;
+   let cur=blocks[0];
+   blocks.forEach(b=>{if(b.getBoundingClientRect().top<=limit)cur=b});
+   const name=line.querySelector(".ledmonthname"),pos=line.querySelector(".ledmonthpos");
+   if(name){name.textContent="📅 "+cur.dataset.monthname;
+    name.setAttribute("onclick","ledgerCalOpen('"+(document.querySelector(".ledcard h3")&&mod==="reports"?"reports":"history")+"','"+cur.dataset.monthid+"')")}
+   if(pos)pos.textContent=cur.dataset.entries+" entries • "+cur.dataset.datelabel;
+  })},{passive:true})}
+function ledTableHTML(rows,limit,ctx,forceMonth){
+ const shown=rows.slice(0,limit);
+ ledRowsCache=shown;
+ /* Zyada lines nahi: Baqi Paise strip har invoice ki aakhri
+    dikhai dene wali line ke baad sirf ek dafa. Invoice limit se
+    kata ho to strip tab aati hai jab poori invoice dikh jaye. */
+ const lastShown=new Map(),moreInv=new Set(rows.slice(limit).map(e=>e.invoiceKey));
+ shown.forEach((e,i)=>lastShown.set(e.invoiceKey,i));
+ /* Date column sab se pehle: har date ek block, left date cell
+    us date ki tamam lines aur Baqi Paise strips ke saamne
+    poori height span karta hai. */
+ const blocks=[];
+ shown.forEach((e,i)=>{
+  const last=blocks[blocks.length-1];
+  if(last&&last.date===e.date)last.items.push([e,i]);
+  else blocks.push({date:e.date,month:e.month||String(e.date||"").slice(0,7),items:[[e,i]]})});
+ const first=blocks[0];
+ const monthId=forceMonth||(first?first.month:curMonth());
+ const firstLabel=first?(()=>{const q=String(first.date).split("-");
+  return q.length===3?(+q[2])+" "+(MN[+q[1]-1]||"").slice(0,3):first.date})():"";
+ const selDate=ledSelDate[ctx];
+ const selLabel=selDate?(()=>{const q=selDate.split("-");
+  return (+q[2])+" "+(MN[+q[1]-1]||"").slice(0,3)+" "+q[0]})():"";
+ const noEntry=selDate&&!blocks.some(b=>b.date===selDate);
+ return ledMonthLineHTML(monthId,first?first.items.length:0,firstLabel,ctx)+
+ (noEntry?`<div class="lednodate"><span>${selLabel} par koi entry nahi hai.</span><button type="button" class="ledmonthclear" onclick="ledgerCalClear('${ctx}')">Poora Record</button></div>`:"")+
+ `<div class="ledwrap"><div class="ledhead"><span>Date</span><span>Member / Detail</span>
+ <span>Cash</span><span>Bank</span><span>Saving</span><span>Liability</span><span>Total</span><span>Gross Total</span></div>
+ ${blocks.length&&!noEntry?blocks.map(b=>{
+   const q=String(b.date).split("-");
+   const dLabel=q.length===3?(+q[2])+" "+(MN[+q[1]-1]||"").slice(0,3):b.date;
+   return `<div class="leddateblock${ledSelDate[ctx]===b.date?" sel":""}" data-date="${esc(b.date)}" data-monthid="${esc(b.month)}" data-monthname="${esc(mName(b.month))}" data-entries="${b.items.length}" data-datelabel="${esc(dLabel)}">
+   ${ledDateCellHTML(b.date)}<div class="leddaterows">${b.items.map(([e,i])=>ledRowHTML(e,i,ctx)+
+    (lastShown.get(e.invoiceKey)===i&&!moreInv.has(e.invoiceKey)?ledBaqiHTML(e):"")).join("")}</div></div>`}).join("")
+  :'<div class="empty">Koi transaction nahi.</div>'}
+ </div>${rows.length>limit?`<button class="btn alt" style="width:100%;margin-top:10px"
+  onclick="ledgerMore('${ctx}')">Aur dikhayein (${rows.length-limit} baqi)</button>`:""}`}
+function ledgerSearch(ctx,v){
+ ledSelDate[ctx]=null;
+ if(ctx==="reports"){repLedSearch=v;repLedLimit=80}else{ledSearch=v;ledLimit=80}
+ const pos=document.activeElement&&document.activeElement.selectionStart;
+ render();
+ const inp=document.querySelector(".ledsearch input");
+ if(inp){inp.focus();try{inp.setSelectionRange(pos,pos)}catch(e){}}}
+function ledgerFilter(ctx,f){
+ ledSelDate[ctx]=null;
+ if(ctx==="reports"){repLedFilter=f;repLedLimit=80}else{ledFilter=f;ledLimit=80}render()}
+function ledgerMore(ctx){if(ctx==="reports")repLedLimit+=80;else ledLimit+=80;render()}
+function ledgerTab(ctx,t){
+ ledSelDate[ctx]=null;
+ if(ctx==="reports"){repLedTab=t;repLedLimit=80}else{ledTab=t;ledLimit=80}render()}
+function ledgerPrint(){window.print()}
+function ledTabsHTML(ctx,tab){
+ return `<div class="ledtabs">
+ <button class="${tab==="fixed"?"sel":""}" onclick="ledgerTab('${ctx}','fixed')">🧾 Fixed Payment</button>
+ <button class="${tab==="extra"?"sel":""}" onclick="ledgerTab('${ctx}','extra')">⊕ Extra</button></div>`}
+function renderHistory(){
+ const all=ledgerEvents(),rows=all.filter(e=>e.kind===ledTab);
+ const filtered=ledFilterRows(rows,ledSearch,ledFilter);
+ const combined=(all._gross.fixed||0)+(all._gross.extra||0);
+ $("#app").innerHTML=head("History & Audit","","📋","History Module")+
+ ledBalanceBlocksHTML(ledCombinedBalances(all),"Maujooda Combined Balance Fixed + Extra")+
+ `<div class="ledcombined"><span>Combined Gross Total <small>Fixed + Extra</small></span><b>${rs(combined)}</b></div>`+
+ ledTabsHTML("history",ledTab)+
+ `<div class="card ledcard"><div class="row between"><h3 style="margin:0">${ledTab==="fixed"?"Fixed Payment Record":"Extra Record"}</h3>
+ ${role==="user"?"":'<button class="btn alt sm" onclick="ledgerPrint()">🖨 Print / PDF</button>'}</div>
+ ${ledControlsHTML("history",ledSearch,ledFilter)}
+ ${ledTableHTML(filtered,ledLimit,"history")}</div>`+navHTML()}
+function renderReports(){
+ ensureFields();
+ const years=[...new Set([new Date().getFullYear(),...S.months.map(m=>+m.id.slice(0,4))])].sort().reverse();
+ if(!years.includes(repYear))repYear=years[0];
+ const months=S.months.filter(m=>+m.id.slice(0,4)===repYear).sort((a,b)=>a.id<b.id?-1:1);
+ if(!repMonth||(+repMonth.slice(0,4)!==repYear&&!months.find(m=>m.id===repMonth)))repMonth=(months[months.length-1]||{}).id||null;
+ let body='<div class="empty card">Is year mein koi month nahi. Monthly mein new month banayein, yahan khud aa jayega.</div>';
+ if(repMonth){
+  const all=ledgerEvents().filter(e=>e.kind===repLedTab);
+  const before=all.filter(e=>e.month<repMonth);
+  const opening=before.length?before[before.length-1].gross:0;
+  const monthRows=all.filter(e=>e.month===repMonth);
+  const closing=monthRows.length?monthRows[monthRows.length-1].gross:opening;
+  const closingRow=monthRows[monthRows.length-1]||before[before.length-1];
+  const closingBal=closingRow&&closingRow.balanceCols?closingRow.balanceCols:ledCols();
+  const totalIn=monthRows.filter(e=>e.delta>0).reduce((a,e)=>a+e.delta,0);
+  const totalOut=-monthRows.filter(e=>e.delta<0).reduce((a,e)=>a+e.delta,0);
+  const dateRows=ledSelDate.reports&&ledSelDate.reports.slice(0,7)===repMonth
+   ?monthRows.filter(e=>e.date===ledSelDate.reports):monthRows;
+  const filtered=ledFilterRows(dateRows,repLedSearch,repLedFilter);
+  const sum=(l,v,cls)=>`<div class="ledsumbox ${cls||""}"><div class="l">${l}</div><div class="v">Rs ${ledShortNum(v)}</div></div>`;
+  body=`<div class="ledballabel">${mName(repMonth)} Closing Balance — ${repLedTab==="fixed"?"Fixed Payment":"Extra"}</div>`+
+  ledBalanceBlocksHTML(closingBal,mName(repMonth)+" Closing Balance "+(repLedTab==="fixed"?"Fixed Payment":"Extra"))+
+  ledTabsHTML("reports",repLedTab)+
+  `<div class="ledsummary">${sum("Opening Balance",opening)}${sum("Total Aaya",totalIn,"pos")}
+   ${sum("Total Kharch",totalOut,"neg")}${sum("Closing Gross Total",closing,"navy")}</div>
+  <div class="card ledcard"><div class="row between"><h3 style="margin:0">${mName(repMonth)} — ${repLedTab==="fixed"?"Fixed Payment":"Extra"} Record</h3>
+  ${role==="user"?"":'<button class="btn alt sm" onclick="ledgerPrint()">🖨 Print / PDF</button>'}</div>
+  ${ledControlsHTML("reports",repLedSearch,repLedFilter)}
+  ${ledTableHTML(filtered,repLedLimit,"reports",repMonth)}
+  <div class="ledmonthtotal"><span>${MN[+repMonth.slice(5)-1]} Gross Total</span><b>${rs(closing)}</b></div></div>`}
+ $("#app").innerHTML=head("Reports Center"+(repMonth?" — "+mName(repMonth):""),"","📊","Reports Module")+
+ `<div class="scroll">${years.map(y=>`<button class="chip ${repYear===y?"sel":""}" onclick="repYear=${y};repMonth=null;ledSelDate.reports=null;repLedLimit=80;render()">${y}</button>`).join("")}</div>
+ <div class="scroll">${months.map(m=>`<button class="chip ${repMonth===m.id?"sel":""}" onclick="repMonth='${m.id}';ledSelDate.reports=null;repLedLimit=80;render()">${MN[+m.id.slice(5)-1]}</button>`).join("")}</div>
+ ${body}`+navHTML()}
+/* Edit/Delete audit: save se pehle transaction snapshot se compare.
+   Purani edit history data mein nahi hai, is liye note sirf aage ke
+   edit/delete par banta hai; purani line invented nahi hoti. */
+let auditSnapshot=null;
+function auditTxMap(){
+ const map=new Map();
+ const put=(id,label,amount,kind)=>{if(id)map.set(String(id),{label,amount:+amount||0,kind:kind||"fixed"})};
+ (S.payments||[]).forEach(p=>put(p.id,payName(p)+" payment",p.amount,"fixed"));
+ (S.extraIncomes||[]).forEach(x=>put(x.id,(x.sourceName||"Member")+" Extra income",x.amount,"extra"));
+ (S.expenses||[]).forEach(e=>{const h=e.headId?headById(e.headId):null;
+  put(e.id,(e.headTransferRecorded?"Transfer → ":e.kind==="headToAccount"?"Transfer ← ":"Expenses • ")+(e.headName||""),
+   e.kind==="headToAccount"?(+e.transferAmount||Math.abs(+e.amount||0)):e.amount,
+   h?ledHeadKind(h):ledKindOfScope(rawScope(e)))});
+ (S.transfers||[]).forEach(t=>put(t.id,"Transfer "+cap(t.from)+" → "+cap(t.to),t.amount,ledKindOfScope(rawScope(t))));
+ (S.purchases||[]).forEach(p=>{const h=p.headCardId?headById(p.headCardId):null;
+  put(p.id,"Purchasing"+(h?" • "+h.name+" Card":""),
+   (p.items||[]).reduce((a,i)=>a+(+i.price||0)*(+i.qty||0),0),h?ledHeadKind(h):"fixed")});
+ (S.heads||[]).forEach(h=>(h.headExpenses||[]).forEach(x=>
+  put(x.id,"Expenses • "+h.name+" Card",x.amount||((+x.unitPrice||0)*(+x.qty||0)),ledHeadKind(h))));
+ return map}
+function auditDiffBeforeSave(force){
+ if(typeof S==="undefined"||!S)return;
+ if(!Array.isArray(S.auditNotes))S.auditNotes=[];
+ const now=auditTxMap();
+ if(force||!auditSnapshot){auditSnapshot=now;return}
+ auditSnapshot.forEach((old,id)=>{
+  const cur=now.get(id);
+  if(!cur)S.auditNotes.push({id:uid(),ts:Date.now(),date:today(),action:"deleted",
+   label:old.label,oldAmount:old.amount,newAmount:0,kind:old.kind});
+  else if(Math.round(cur.amount)!==Math.round(old.amount))
+   S.auditNotes.push({id:uid(),ts:Date.now(),date:today(),action:"edited",
+    label:cur.label,oldAmount:old.amount,newAmount:cur.amount,kind:cur.kind})});
+ auditSnapshot=now}
+
 /* ---------- HISTORY & AUDIT ---------- */
-function renderHistory(){$("#app").innerHTML=head("History & Audit","","📋","History Module")+allTxHTML()+navHTML()}
+
 
 /* ---------- SETTINGS & BACKUP ---------- */
 let adminPhotoData=null;
@@ -9176,7 +10020,7 @@ function installViewOnlyGuard(){
   if(typeof orig!=="function"||orig.__viewOnlyGuard)return;
   const wrapped=function(){
    if(typeof role!=="undefined"&&role==="user"){
-    showMsg("Member sirf naya Head card, Estimate (Approved card par nahi), Send for Approval aur message kar sakta hai — Approve sirf Admin karega, Expenses/Transfer/Edit/Delete nahi hoga.");
+    showMsg("Member sirf naya Head card, Estimate (Head > Extra Approved card par nahi), Head > Extra par Send for Approval aur message kar sakta hai — Approve sirf Admin karega, Expenses/Transfer/Edit/Delete nahi hoga.");
     return false}
    return orig.apply(this,arguments)};
   wrapped.__viewOnlyGuard=true;
@@ -9188,7 +10032,8 @@ if(userMode){role="user";view="user";mod="dashboard";memTab="members";userSessio
 /* Online version: pehle Admin/member login verify hoga, phir
    data khulega. Local test (file/localhost) par purana check
    flow chalta hai taake design/hisaab test ho sake. */
-if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.protocol!=="file:")
+if(window.HF_CHECK_MODE){userMode=false;role="admin";view="admin";mod="dashboard";loginUser=null;render()}
+else if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.protocol!=="file:")
  $("#app").innerHTML='<div class="loginwrap"><div class="logincard"><div class="loginlogo" aria-hidden="true">🏠</div><h1>Household Financial</h1><div class="loginsub">Online login check ho raha hai…</div></div></div>';
 else render();
 window.addEventListener("hashchange",()=>{
@@ -9252,7 +10097,7 @@ document.addEventListener("visibilitychange",()=>{
 (function(){
 "use strict";
 const CFG=window.HF_ONLINE_CONFIG||{};
-const LOCAL_TEST=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||location.protocol==="file:";
+const LOCAL_TEST=false; /* live build: check/local bypass band, online login lazmi hai */
 window.HF_PW_CACHE=window.HF_PW_CACHE||{};
 let sb=null,session=null,profile=null,channel=null;
 let applyingRemote=false,pushTimer=null,pushing=false,pendingRender=false,booted=false;
@@ -9640,7 +10485,7 @@ setInterval(()=>{
 },1500);
 async function boot(){
  if(booted)return;booted=true;
- if(LOCAL_TEST){render();return}
+ if(LOCAL_TEST){userMode=false;role="admin";view="admin";mod="dashboard";loginUser=null;render();return}
  if(!window.supabase||!CFG.url||!CFG.publishableKey){
   renderSetupWait("Online database abhi set nahi hua.");return}
  sb=window.supabase.createClient(CFG.url,CFG.publishableKey,{
