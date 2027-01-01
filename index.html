@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial</title>
 <meta name="color-scheme" content="light">
-<!-- Build 202701012204 — Modules drawer/bottom nav mobile Home/Back se kaafi upar; Settings se Month Close Password khatam (month/December close bina password, sirf Confirm/Cancel); Reset All Data teen password steps; card/Product/Category forms mein emoji picker grid + apna emoji. Neeche purani build notes:
+<!-- Build 202701012230 — Admin/User apps: local database, offline queue auto-sync, Sync percentage, App Lock pattern/fingerprint, Admin Members Online/Last online (User ko nahi). Build 202701012204 — Modules drawer/bottom nav mobile Home/Back se kaafi upar; Settings se Month Close Password khatam (month/December close bina password, sirf Confirm/Cancel); Reset All Data teen password steps; card/Product/Category forms mein emoji picker grid + apna emoji. Neeche purani build notes:
      Build 202701012113 — Live: Product History/Reports/Compare/Estimate + History & Audit/Reports Center + Online Real-Time Database:
      Supabase alag Household Financial project se Admin/member
      login, online data, approval notification, bell badge,
@@ -4921,6 +4921,16 @@ function memberRespPanelHTML(u,data,mid,paid,rem){
  <div class="memresp-sec"><h4>✨ Head > Extra > Extra Expenses</h4>${extraHTML}</div>
  ${memberPayHistHTML(u)}
  </div>`}
+function presenceHTML(memberId){
+ const t=(window.HF_PRESENCE||{})[memberId];
+ if(!t)return "⚪ Last online: abhi record nahi";
+ const ms=Date.parse(t),diff=Date.now()-ms;
+ if(diff<90000)return '<span style="color:#4ade80;font-weight:900">● Online</span>';
+ const d=new Date(ms),today=new Date();
+ const time=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+ const day=d.toDateString()===today.toDateString()?"aaj":
+  (today-d<172800000&&d.getDate()!==today.getDate()?"kal":d.toLocaleDateString([],{day:"numeric",month:"short"}));
+ return "⚪ Last online: "+day+" "+time}
 function memberCardHTML(u){
  const mid=memYear+"-"+String(memMi+1).padStart(2,"0");
  const paid=paysOf(mid,u.id).reduce((a,p)=>a+p.amount,0),rem=Math.max(0,(+u.fixed||0)-paid);
@@ -4933,6 +4943,7 @@ function memberCardHTML(u){
  <div class="grow" style="min-width:0"><div class="mname">${esc(u.name)}</div>
  <div class="mdet">👤 Age: ${esc(u.age||"—")}</div>
  <div class="mdet">🏷 Fixed Price: <b>${rs(u.fixed)} / month</b></div>
+ ${role==="admin"?`<div class="mdet">${presenceHTML(u.id)}</div>`:""}
  </div>
  <button class="editpill" onclick="event.stopPropagation();userForm('${u.id}')">✏️ Edit</button></div>
  <div class="mblocks">
@@ -9959,7 +9970,12 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
   <button class="btn alt sm" onclick="userForm('${u.id}')">✏️ Edit</button></div>`).join("")
   :'<p class="muted small">Abhi koi member nahi. Pehle Members mein member banayein, phir us ki User ID aur Password set karein.</p>'}
  </div>`:"";
- $("#app").innerHTML=head("Settings & Backup","","⚙️","Settings Module")+adminCards+userLinkCard+`
+ const appCard=(window.HouseholdApp&&HouseholdApp.isApp)?`<div class="card"><h3>🔐 App Lock aur Sync</h3>
+ <p class="muted small">App band karke dobara kholne par Pattern/Fingerprint ya ID-password maangega. Data phone ke local database mein mehfooz hai; internet aate hi auto sync hoga.</p>
+ <div class="row"><button class="btn gold" onclick="HouseholdApp.openLockSettings()">🔐 App Lock Settings</button>
+ <button class="btn alt" onclick="window.HouseholdOnline&&HouseholdOnline.syncNow(true)">⟳ Sync Now</button></div>
+ <div id="hfSyncPct" class="small muted" style="margin-top:8px"></div></div>`:"";
+ $("#app").innerHTML=head("Settings & Backup","","⚙️","Settings Module")+adminCards+appCard+userLinkCard+`
  <div class="card"><h3>💾 Backup</h3><p class="muted small">Restore karne par maujooda data replace ho jayega.</p>
  <div class="row"><button class="btn gold" onclick="exportBackup()">⬇ Export Backup</button>
  <label class="btn alt" style="margin:0">⬆ Import Backup<input type="file" accept=".json,application/json" class="hidden" onchange="importBackup(this)"></label></div></div>
@@ -10195,7 +10211,8 @@ document.addEventListener("visibilitychange",()=>{
 const CFG=window.HF_ONLINE_CONFIG||{};
 const LOCAL_TEST=false; /* live build: check/local bypass band, online login lazmi hai */
 window.HF_PW_CACHE=window.HF_PW_CACHE||{};
-let sb=null,session=null,profile=null,channel=null;
+let sb=null,session=null,profile=null,channel=null,heartbeatTimer=null,presenceTimer=null;
+window.HF_PRESENCE={};
 let applyingRemote=false,pushTimer=null,pushing=false,pendingRender=false,booted=false;
 const META_KEY="hfm_online_meta_v1";
 let metaCache=null;
@@ -10215,6 +10232,7 @@ function sanitizeState(src){
 let mirrorTimer=null;
 function localRawSave(){
  try{const raw=JSON.stringify(S);
+  try{if(window.HouseholdApp&&HouseholdApp.saveState)HouseholdApp.saveState(raw,+meta().version||0,meta().dirty?1:0)}catch(e){}
   localStorage.setItem("hfm_v1",raw);
   lastStoredRaw=raw;
   clearTimeout(mirrorTimer);
@@ -10336,15 +10354,16 @@ function mergeApprovalData(local,remote){
  keepAdminAt(out.responsibilityPlans,loc.responsibilityPlans);
  return out}
 async function pushNow(){
- if(!onlineReady()||pushing||applyingRemote)return;
- if(!meta().dirty)return;
- if(!navigator.onLine)return;
+ if(!onlineReady()||pushing||applyingRemote)return false;
+ if(!meta().dirty)return true;
+ if(!navigator.onLine)return false;
  pushing=true;
  try{
   const action=profile.role==="admin"?"admin_sync":"member_sync";
   const payload={base_version:+meta().version||0,state:sanitizeState(S)};
   const d=await invoke(action,payload);
   setMeta({version:+d.version||meta().version,dirty:false});
+  try{if(window.HouseholdApp&&HouseholdApp.saveState)HouseholdApp.saveState(JSON.stringify(S),+d.version||0,0)}catch(e){}
   try{if(channel)channel.send({type:"broadcast",event:"state_changed",
    payload:{version:+d.version||0}})}catch(e){}
   if(profile.role==="admin"&&credSyncNeeded())
@@ -10368,8 +10387,10 @@ async function pushNow(){
   if(meta().dirty&&navigator.onLine)
    pushTimer=setTimeout(pushNow,15000)}}
 function queuePush(){
- if(!onlineReady()||applyingRemote)return;
+ if(applyingRemote)return;
+ if(!profile&&!meta().profileCache)return;
  setMeta({dirty:true});
+ if(!onlineReady())return;
  clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,350)}
 
 let suppressNextLocalSave=false;
@@ -10398,6 +10419,51 @@ async function resetAll(freshState,codes){
  try{if(channel)channel.send({type:"broadcast",event:"state_changed",
   payload:{version:+d.version||0}})}catch(e){}
  return d}
+
+async function heartbeat(){
+ if(!onlineReady()||!navigator.onLine||document.hidden)return;
+ try{await invoke("presence",{})}catch(e){}}
+function startPresence(){
+ clearInterval(heartbeatTimer);clearInterval(presenceTimer);
+ heartbeat();
+ heartbeatTimer=setInterval(heartbeat,30000);
+ if(profile&&profile.role==="admin"){fetchPresence();
+  presenceTimer=setInterval(fetchPresence,30000)}}
+async function fetchPresence(){
+ if(!onlineReady()||!profile||profile.role!=="admin")return;
+ try{const d=await invoke("presence_list",{});
+  const map={};(d.presence||[]).forEach(p=>{if(p.member_id)map[p.member_id]=p.last_seen_at});
+  const changed=JSON.stringify(map)!==JSON.stringify(window.HF_PRESENCE);
+  window.HF_PRESENCE=map;
+  if(changed&&mod==="users"&&safeToRender())scheduleRender();
+ }catch(e){}}
+function syncProgress(pct,label){
+ try{if(window.HouseholdApp&&HouseholdApp.onSyncProgress)HouseholdApp.onSyncProgress(pct,label)}catch(e){}
+ const el=document.getElementById("hfSyncPct");
+ if(el)el.textContent=pct+"% — "+label}
+async function syncNow(manual){
+ if(!navigator.onLine){syncProgress(0,"Internet nahi hai — data phone mein mehfooz hai");
+  if(manual)showMsg("Internet nahi hai. Data phone mein mehfooz hai, internet aate hi auto sync ho jayega.");return false}
+ if(!onlineReady()){syncProgress(0,"Login check ho raha hai");return false}
+ try{
+  syncProgress(10,"Online data check ho raha hai");
+  if(meta().dirty){syncProgress(35,"Phone ka naya data online ja raha hai");
+   await pushNow();
+   if(meta().dirty)throw new Error("upload pending")}
+  syncProgress(60,"Latest data download ho raha hai");
+  const row=await fetchServerState();
+  if(row&&(+row.version||0)>(+meta().version||0))
+   applyRemoteState(row.state,row.version);
+  syncProgress(85,"Local database update ho raha hai");
+  localRawSave();await heartbeat();await fetchPresence();
+  syncProgress(100,"Sync complete");
+  try{if(window.HouseholdApp&&HouseholdApp.syncDone)HouseholdApp.syncDone(true,"Sync complete")}catch(e){}
+  if(manual)showMsg("Sync complete — complete data phone aur website par barabar hai.");
+  return true;
+ }catch(e){syncProgress(0,"Sync pending hai");
+  try{if(window.HouseholdApp&&HouseholdApp.syncDone)HouseholdApp.syncDone(false,e.message||"")}catch(_){}
+  if(manual)showMsg("Sync abhi complete nahi hua — data phone mein mehfooz hai, internet aate hi auto sync hoga.");
+  return false}}
 window.HouseholdOnline={
  onLocalSave:function(){if(suppressNextLocalSave){suppressNextLocalSave=false;return}queuePush()},
  resetAll:resetAll,
@@ -10405,6 +10471,10 @@ window.HouseholdOnline={
  sanitize:sanitizeState,
  isReady:onlineReady,
  pushNow:pushNow,
+ syncNow:syncNow,
+ fetchPresence:fetchPresence,
+ appLogout:function(){return window.logout()},
+ status:function(){return{version:+meta().version||0,dirty:!!meta().dirty,online:!!navigator.onLine,ready:onlineReady()}},
  revealPasswords:revealPasswords
 };
 let catchUpBusy=false,lastCatchUp=0;
@@ -10483,6 +10553,8 @@ async function afterAuth(isAdminMode){
  const [boot,row]=await Promise.all([invoke("bootstrap",{}),
   fetchServerState().catch(()=>null)]);
  profile=boot.profile;
+ setMeta({profileCache:profile});
+ try{if(window.HouseholdApp&&HouseholdApp.notifyLogin)HouseholdApp.notifyLogin(profile.role,profile.member_id||"admin")}catch(e){}
  if(!profile)throw new Error("Is login ko Household access nahi hai.");
  if(isAdminMode&&profile.role!=="admin")
   throw new Error("Ye Admin login nahi hai. Member User Link se login karein.");
@@ -10494,6 +10566,13 @@ async function afterAuth(isAdminMode){
    /* Pehli dafa: is phone ka maujooda data online migrate hoga.
       Kuch dobara dalna nahi parega. */
    setMeta({version:0,dirty:true});
+  }else if(meta().dirty&&(+meta().version||0)>=serverVersion){
+   /* Offline changes queue mein hain aur server aage nahi gaya:
+      local data hi online jayega, overwrite nahi hoga. */
+   role="admin";view="admin";userMode=false;loginUser=null;
+   navTop=true;render();
+   setTimeout(()=>{try{subscribeRealtime()}catch(e){}startPresence();startPresence();pushNow()},60);
+   return;
   }else{
    if(meta().dirty&&(+meta().version||0)<serverVersion){
     try{localStorage.setItem("hfm_preonline_backup_"+Date.now(),
@@ -10509,7 +10588,7 @@ async function afterAuth(isAdminMode){
   }
   role="admin";view="admin";userMode=false;loginUser=null;
  }else{
-  if(row)applyRemoteState(row.state,serverVersion,{render:false});
+  if(row&&!(meta().dirty&&(+meta().version||0)>=serverVersion))applyRemoteState(row.state,serverVersion,{render:false});
   const u=userById(profile.member_id);
   if(!u)throw new Error("Member data abhi online nahi aaya. Admin se kahein pehle Admin login karke data online karein.");
   if(Array.isArray(profile.module_access)){
@@ -10570,6 +10649,9 @@ window.userLoginSubmit=async function(){
   if(idEl)idEl.value=id}};
 const origLogout=window.logout;
 window.logout=async function(){
+ clearInterval(heartbeatTimer);clearInterval(presenceTimer);
+ try{if(window.HouseholdApp&&HouseholdApp.notifyLogout)HouseholdApp.notifyLogout()}catch(e){}
+ setMeta({profileCache:null,dirty:false});
  try{if(channel)await sb.removeChannel(channel)}catch(e){}
  channel=null;
  try{if(sb)await sb.auth.signOut()}catch(e){}
@@ -10593,7 +10675,7 @@ window.shareMemberLogin=async function(id){
  if(u)delete u.pwPlain;
  localRawSave();
  return out};
-window.addEventListener("online",()=>{catchUp()});
+window.addEventListener("online",()=>{syncNow(false)});
 window.addEventListener("focus",()=>{catchUp()});
 document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="visible")catchUp()});
@@ -10623,6 +10705,18 @@ async function boot(){
   await afterAuth(!isUser);
  }catch(e){
   console.warn("online boot",e.message);
+  const cached=meta().profileCache;
+  if(cached&&session&&(!navigator.onLine||true)){
+   /* Offline app open: aakhri login + local database se data
+      khulta hai, changes queue mein rehte hain. */
+   profile=cached;
+   if(isUser&&profile.role==="member"){
+    const u=userById(profile.member_id);
+    if(u){loginUser=u.id;selUser=u.id;role="user";view="user";userMode=true;render();
+     showMsg("Internet nahi hai — phone mein saved data dikh raha hai.");return}}
+   if(!isUser&&profile.role==="admin"){
+    role="admin";view="admin";userMode=false;loginUser=null;render();
+    showMsg("Internet nahi hai — phone mein saved data hai. Changes internet aate hi auto sync honge.");return}}
   session=null;profile=null;
   if(/household_state|profiles|relation|schema|function|404/i.test(e.message||""))
    renderSetupWait("Online database ki setup abhi baqi hai.");
