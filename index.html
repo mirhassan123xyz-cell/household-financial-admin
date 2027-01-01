@@ -3,6 +3,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial Check</title>
 <meta name="color-scheme" content="light">
+<!-- Build 202701011710 — Online Real-Time Database (check version):
+     Supabase alag Household Financial project se Admin/member
+     login, online data, approval notification, bell badge,
+     card detail, Approve aur message sab phones par real-time
+     (baghair refresh) update honge. Internet wapas aane par
+     missed update khud aa jayega. Page/card design bilkul
+     waisa hi hai, sirf andar login/sync setting judi hai.
+     Browser mein sirf publishable key hai; secret/service key
+     browser mein nahi hai. Member password online encrypted
+     admin-only storage mein rehta hai, Admin Edit mein show aur
+     one-click Share waisa hi hai; backup file mein password
+     nahi jata. Ye abhi check version hai, live deploy nahi. -->
+<script>
+window.HF_ONLINE_CONFIG={
+ url:"https://bbphmvcxuquhyztgxfzq.supabase.co",
+ publishableKey:"sb_publishable_XkAtQi-mp6cvYukVYzk--g_LxvGt9Mr",
+ adminEmail:"mirhassan123xyz@gmail.com",
+ memberPasswordSuffix:"::HouseholdFinancial::2027"
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Build 202701011630 — Approval Notification Fix + Card Messages:
      Root cause fix: purani khuli tab ka save ab stored approvals,
      member cards, generic notifications aur card messages ko hamesha
@@ -1763,6 +1784,7 @@ const save=force=>{if(typeof role!=="undefined"&&role==="user")return false;
  try{localStorage.setItem("hfm_v1_backup_secure",raw);ok=true}catch(e){}
  try{localStorage.setItem("hfm_zero_20261229","1")}catch(e){}
  if(!ok)showMsg("Storage full hai — photo chhoti rakhein aur Settings se Backup download kar lein.");
+ if(ok&&window.HouseholdOnline)window.HouseholdOnline.onLocalSave();
  return primaryOk};
 let view="admin",role="admin",mod="dashboard",loginUser=null,userMode=false,userLoginError="",selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,extraTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null,monTrMode="head",monTrTo="bank",headTrTo="cash",headTrLiab=null,headTrAmtVal="",headTrSource=null,parentTransferOpen=false;
 let selExtraCard=null,extraStrip=null,extraFormOpen=false,extraIncEntries=[],extraIncMethod="cash",extraIncSource="members",extraIncMember=null,extraIncAsset=null,extraIncAmtVal="",extraIncDateVal="";
@@ -3006,6 +3028,7 @@ function persistMemberApprovalData(){
   localStorage.setItem("hfm_v1_backup_secure",raw);
   lastStoredRaw=raw;
   const check=JSON.parse(localStorage.getItem("hfm_v1"));
+  if(window.HouseholdOnline)window.HouseholdOnline.onMemberSave();
   return !!(check&&Array.isArray(check.users)&&Array.isArray(check.heads)
    &&Array.isArray(check.cardApprovals)&&Array.isArray(check.cardMessages)
    &&Array.isArray(check.notifications));
@@ -3329,7 +3352,7 @@ function shareMemberLogin(id){
  const u=id?userById(id):null;
  const idEl=document.getElementById("uuUserId"),
   pwEl=document.getElementById("uuPassword");
- const userId=u?memberLoginId(u):"",password=u?(u.pwPlain||""):"";
+ const userId=u?memberLoginId(u):"",password=u?(u.pwPlain||(window.HF_PW_CACHE&&window.HF_PW_CACHE[u.id])||""):"";
  if(!u||!userId||!password)
   return showMsg("Pehle User ID aur Password likh kar Save Member dabayein, phir Share karein — saved password hi share hoga.");
  if(idEl&&pwEl&&(idEl.value.trim()!==userId||pwEl.value!==password))
@@ -3403,7 +3426,7 @@ function renderUserLogin(){
  <div class="field"><label>Password</label>
  <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Apna Password likhein"></div>
  <button class="btn gold" type="submit" style="width:100%">Login</button>
- <p class="loginnote">Ye User link isi phone/browser ke data par login karega.<br>Doosre phone par wohi data/login ke liye online database/sync lagega.</p>
+ <p class="loginnote">Apni User ID aur Password se login karein.<br>Notification, approval aur message real-time aayenge.</p>
  </form></div>`;
  const idEl=document.getElementById("loginUserId");
  if(idEl)idEl.focus({preventScroll:true})}
@@ -6125,8 +6148,8 @@ function toggleAccessChip(btn){if(!btn||btn.disabled)return;
  const on=!btn.classList.contains("sel");
  btn.classList.toggle("sel",on);btn.setAttribute("aria-pressed",on?"true":"false")}
 function userForm(id){ensureFields();const u=id?userById(id):null;photoData=u?u.photo||"":"";
- const hasPw=!!(u&&u.pwHash&&u.pwSalt),hasId=!!(u&&memberLoginId(u));
- const savedPw=u?(u.pwPlain||""):"";
+ const hasPw=!!(u&&(u.pwSet||(u.pwHash&&u.pwSalt))),hasId=!!(u&&memberLoginId(u));
+ const savedPw=u?(u.pwPlain||(window.HF_PW_CACHE&&window.HF_PW_CACHE[u.id])||""):"";
  const optSel=u&&Array.isArray(u.moduleAccess)?u.moduleAccess:[];
  modal(`<div class="createhead"><div class="chic">👥</div><div><b>${u?"Edit Member":"Create Member"}</b></div></div>
  <div class="field"><label>Profile Picture</label><input type="file" accept="image/*" onchange="readPhoto(this)">
@@ -8808,15 +8831,15 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
  <div class="grow"><b style="font-size:17px">${esc(pr.name)}</b><div class="small muted">${esc(pr.sub)}</div></div></div></div>`;
  const userLinkCard=role==="admin"?`
  <div class="card"><h3>🔗 User Link — Member Login</h3>
- <p class="muted small">Har member ki User ID, Password aur Module Access Members mein member ke <b>Edit</b> form se banti/change hoti hai. Saved password Edit mein show hota hai aur wahan se <b>User Link + ID + Password</b> one-click Share hota hai. Har member ko <b>Dashboard, Members aur Head</b> permanent access hai; baqi modules Admin Edit mein select karke deta hai. Member har module mein sirf <b>View Only</b> hai — koi action, Edit ya Delete nahi kar sakta. Backup file mein passwords bhi hote hain, is liye backup mehfooz rakhein.</p>
+ <p class="muted small">Har member ki User ID, Password aur Module Access Members mein member ke <b>Edit</b> form se banti/change hoti hai. Saved password Edit mein show hota hai aur wahan se <b>User Link + ID + Password</b> one-click Share hota hai. Har member ko <b>Dashboard, Members aur Head</b> permanent access hai; baqi modules Admin Edit mein select karke deta hai. Member har module mein sirf <b>View Only</b> hai — koi action, Edit ya Delete nahi kar sakta. Backup file mein member passwords nahi jate; password sirf Admin Edit mein show/share hota hai.</p>
  <div class="field"><label>User Link</label><input value="https://mirhassan123xyz-cell.github.io/household-financial-admin/?mode=user" readonly onclick="this.select()"></div>
  <div class="userlinkrow"><button class="btn gold" onclick="copyUserLink()">🔗 User Link Copy Karein</button>
  <button class="btn alt" onclick="openUserLink()">👁️ User Link Kholein</button></div>
- <p class="muted small" style="margin-top:10px">Data abhi isi phone/browser storage mein hai, is liye User link usi browser/data par login/view karega. Doosre phone par wohi data/login ke liye online database/sync lagega.</p>
+ <p class="muted small" style="margin-top:10px">Data online database mein hai. Member kisi bhi phone se login karega aur notification, approval, message aur har update real-time milega.</p>
  <h3 style="margin-top:14px">Member User ID / Password</h3>
  ${S.users.length?S.users.map(u=>`<div class="listrow">${avatar(u,40)}
   <div class="grow"><b>${esc(u.name)}</b>
-  <div class="small muted">${memberLoginId(u)?"User ID: <b>"+esc(memberLoginId(u))+"</b>":"User ID set nahi"} • ${(u.pwHash&&u.pwSalt)?"Password set hai ✓":memberLoginId(u)?"Password set nahi ⚠️ Edit karke Password set karein":"Password set nahi"}<br>Access: Dashboard, Members, Head (Permanent)${(u.moduleAccess||[]).length?" + "+(u.moduleAccess||[]).map(k=>{const m=OPTIONAL_MODULES.find(x=>x[0]===k);return m?m[2]:k}).join(", "):""}</div></div>
+  <div class="small muted">${memberLoginId(u)?"User ID: <b>"+esc(memberLoginId(u))+"</b>":"User ID set nahi"} • ${(u.pwSet||(u.pwHash&&u.pwSalt))?"Password set hai ✓":memberLoginId(u)?"Password set nahi ⚠️ Edit karke Password set karein":"Password set nahi"}<br>Access: Dashboard, Members, Head (Permanent)${(u.moduleAccess||[]).length?" + "+(u.moduleAccess||[]).map(k=>{const m=OPTIONAL_MODULES.find(x=>x[0]===k);return m?m[2]:k}).join(", "):""}</div></div>
   <button class="btn alt sm" onclick="userForm('${u.id}')">✏️ Edit</button></div>`).join("")
   :'<p class="muted small">Abhi koi member nahi. Pehle Members mein member banayein, phir us ki User ID aur Password set karein.</p>'}
  </div>`:"";
@@ -8830,7 +8853,9 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
  <div class="field"><label>Current Password</label><input id="curPw" type="password" inputmode="numeric"></div>
  <div class="field"><label>New Password</label><input id="newPw" type="password" inputmode="numeric"></div>
  <button class="btn" style="width:100%" onclick="changeClosePw()">Password Change Karein</button></div>`+navHTML()}
-function exportBackup(){ensureFields();const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+function exportBackup(){ensureFields();
+ const clean=window.HouseholdOnline?window.HouseholdOnline.sanitize(S):S;
+ const blob=new Blob([JSON.stringify(clean,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="Household_Backup_"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 /* Backup file ke IDs screen ke onclick handlers mein jate hain,
@@ -8876,7 +8901,7 @@ function render(){closeModal();const keepY=window.scrollY||0,toTop=navTop;navTop
      khatam ho jata hai — member data change nahi kar sakta. */
   reloadStoredData();
   const lu=loginUser?userById(loginUser):null;
-  if(!lu||!memberLoginId(lu)||(!lu.pwPlain&&(!lu.pwHash||!lu.pwSalt))){loginUser=null;invPage=null;renderUserLogin();window.scrollTo(0,0);return}
+  if(!lu||!memberLoginId(lu)||(!lu.pwPlain&&!lu.pwSet&&(!lu.pwHash||!lu.pwSalt))){loginUser=null;invPage=null;renderUserLogin();window.scrollTo(0,0);return}
   /* Sirf permanent teen + Admin ke selected modules khulenge.
      Unselected module direct route/function se bhi nahi
      khulega — Dashboard par wapas aa jayega. Settings kabhi
@@ -8991,14 +9016,17 @@ installViewOnlyGuard();
 ensureFields();
 userMode=detectUserMode();
 if(userMode){role="user";view="user";mod="dashboard";memTab="members";userSessionRestore()}
-render();
+/* Online version: pehle Admin/member login verify hoga, phir
+   data khulega. Local test (file/localhost) par purana check
+   flow chalta hai taake design/hisaab test ho sake. */
+if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.protocol!=="file:")
+ $("#app").innerHTML='<div class="loginwrap"><div class="logincard"><div class="loginlogo" aria-hidden="true">🏠</div><h1>Household Financial</h1><div class="loginsub">Online login check ho raha hai…</div></div></div>';
+else render();
 window.addEventListener("hashchange",()=>{
  const now=detectUserMode();
  if(now===userMode)return;
  if(now){enterUserMode()}
- else{userMode=false;role="admin";view="admin";loginUser=null;userSessionClear();
-  approvalRespAccessId=null;reloadStoredData();
-  mod="dashboard";memDetail=null;memReturn=null;invPage=null;navTop=true;render()}});
+ else{location.reload()}});
 /* Doosri tab/login mein approval, message ya data change ho to ye
    tab bina page band kiye update hoti hai: bell badge foran, khuli
    notification list refresh, aur screen bhi — lekin typing, khula
@@ -9043,4 +9071,366 @@ window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="hidden"){try{save()}catch(e){}}
  else refreshFromStorage()});
+</script>
+<script>
+/* Household Financial — Online Real-Time Layer (Supabase)
+   Design/page/card bilkul waisa hi hai; ye layer sirf login,
+   online data sync, real-time notification/message aur member
+   access ki server security jodti hai.
+   Browser mein sirf publishable key hai. Secret/service key
+   kabhi yahan nahi aayegi — woh sirf Edge Function ke andar
+   Supabase khud deta hai. */
+(function(){
+"use strict";
+const CFG=window.HF_ONLINE_CONFIG||{};
+const LOCAL_TEST=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||location.protocol==="file:";
+window.HF_PW_CACHE=window.HF_PW_CACHE||{};
+let sb=null,session=null,profile=null,channel=null;
+let applyingRemote=false,pushTimer=null,pushing=false,pendingRender=false,booted=false;
+const META_KEY="hfm_online_meta_v1";
+function meta(){try{return JSON.parse(localStorage.getItem(META_KEY))||{}}catch(e){return{}}}
+function setMeta(patch){const m={...meta(),...patch};
+ try{localStorage.setItem(META_KEY,JSON.stringify(m))}catch(e){}return m}
+function onlineReady(){return !!(sb&&session&&profile)}
+function sanitizeState(src){
+ const d=JSON.parse(JSON.stringify(src||{}));
+ (d.users||[]).forEach(u=>{if(!u)return;
+  u.pwSet=!!(u.pwSet||u.pwPlain||(u.pwHash&&u.pwSalt));
+  delete u.pwPlain;delete u.pwHash;delete u.pwSalt;delete u.pwIter;delete u.password});
+ delete d.closePw;
+ return d}
+function localRawSave(){
+ try{const raw=JSON.stringify(S);
+  localStorage.setItem("hfm_v1",raw);
+  localStorage.setItem("hfm_v1_backup_secure",raw);
+  lastStoredRaw=raw}catch(e){}}
+function stripLocalSecrets(){
+ let changed=false;
+ (S.users||[]).forEach(u=>{if(!u)return;
+  if(u.pwPlain){window.HF_PW_CACHE[u.id]=u.pwPlain;u.pwSet=true;
+   if(!u.__keepPw){delete u.pwPlain;changed=true}}
+  if(u.pwHash||u.pwSalt){u.pwSet=true;delete u.pwHash;delete u.pwSalt;
+   delete u.pwIter;changed=true}
+  delete u.password});
+ if(changed)localRawSave();
+ return changed}
+function safeToRender(){
+ const typing=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"");
+ return !typing&&!document.getElementById("modal")&&!invPage}
+function applyRemoteState(remoteState,version,opts){
+ opts=opts||{};
+ if(!remoteState||typeof remoteState!=="object")return false;
+ const keepClosePw=S&&S.closePw;
+ const next=sanitizeState(remoteState);
+ if(role==="admin"&&keepClosePw)next.closePw=keepClosePw;
+ applyingRemote=true;
+ try{S=next;ensureFields();
+  if(role==="admin"&&keepClosePw)S.closePw=keepClosePw;
+  localRawSave()}finally{applyingRemote=false}
+ setMeta({version:+version||0,dirty:false});
+ if(opts.render!==false){
+  if(safeToRender())render();
+  else{pendingRender=true;try{updateBellBadges()}catch(e){}}}
+ return true}
+async function invoke(action,payload){
+ const {data,error}=await sb.functions.invoke("household-api",
+  {body:{action,...(payload||{})}});
+ if(error){
+  let msg=error.message||"Online server se jawab nahi aaya.";
+  try{const ctx=error.context;
+   if(ctx&&typeof ctx.json==="function"){const j=await ctx.json();
+    if(j&&(j.error||j.message))msg=j.error||j.message}}catch(e){}
+  const err=new Error(msg);err.cause=error;throw err}
+ if(data&&data.error)throw new Error(data.error);
+ return data||{}}
+async function fetchServerState(){
+ const {data,error}=await sb.from("household_state")
+  .select("state,version,updated_at").eq("id",1).maybeSingle();
+ if(error)throw error;
+ return data}
+async function syncMemberCredentials(){
+ if(!profile||profile.role!=="admin")return;
+ const jobs=[];
+ (S.users||[]).forEach(u=>{
+  if(!u)return;
+  const userId=memberLoginId(u);
+  if(userId&&(u.pwPlain||u.pwSet))jobs.push(invoke("sync_member",{
+   member_id:u.id,user_id:userId,
+   password:u.pwPlain||window.HF_PW_CACHE[u.id]||"",
+   module_access:u.moduleAccess||[]}).catch(e=>{
+    console.warn("member sync",u.id,e.message);return{member_id:u.id,error:e.message}}));
+  else if(!userId&&u.pwSet)jobs.push(invoke("sync_member",{
+   member_id:u.id,user_id:"",password:"",module_access:[]})
+   .catch(e=>({member_id:u.id,error:e.message})))});
+ const results=jobs.length?await Promise.all(jobs):[];
+ const failed=new Set(results.filter(r=>r&&r.error).map(r=>r.member_id));
+ if(failed.size)showMsg("Kuch member login online save nahi hue — password is phone mein mehfooz hai. Internet/setup check karke Admin dobara login karein.");
+ /* Password local se sirf tab hate jab online encrypted save
+    pakka ho gaya ho; fail ho to pwPlain mehfooz rehta hai. */
+ (S.users||[]).forEach(u=>{if(u&&failed.has(u.id))u.__keepPw=true});
+ stripLocalSecrets();
+ (S.users||[]).forEach(u=>{if(u)delete u.__keepPw})}
+async function revealPasswords(){
+ if(!profile||profile.role!=="admin")return window.HF_PW_CACHE;
+ try{const d=await invoke("reveal_passwords",{});
+  Object.assign(window.HF_PW_CACHE,d.passwords||{})}catch(e){
+  console.warn("reveal passwords",e.message)}
+ return window.HF_PW_CACHE}
+async function pushNow(){
+ if(!onlineReady()||pushing||applyingRemote)return;
+ if(!meta().dirty)return;
+ if(!navigator.onLine)return;
+ pushing=true;
+ try{
+  const action=profile.role==="admin"?"admin_sync":"member_sync";
+  const payload={base_version:+meta().version||0,state:sanitizeState(S)};
+  if(profile.role==="admin")payload.close_pw=S.closePw||"";
+  const d=await invoke(action,payload);
+  setMeta({version:+d.version||meta().version,dirty:false});
+  try{if(channel)channel.send({type:"broadcast",event:"state_changed",
+   payload:{version:+d.version||0}})}catch(e){}
+  if(profile.role==="admin")await syncMemberCredentials();
+ }catch(e){
+  if(/conflict|version/i.test(e.message||"")){
+   try{localStorage.setItem("hfm_conflict_backup_"+Date.now(),
+     JSON.stringify(S))}catch(_){}
+   try{const row=await fetchServerState();
+    if(row)applyRemoteState(row.state,row.version);
+    showMsg("Doosri jagah se naya update aa gaya tha — wohi latest data laga diya hai. Aap ka purana wala data conflict backup mein mehfooz hai, kuch delete nahi hua.")
+   }catch(_){showMsg("Online update conflict hai — internet check karke dobara kholein. Data is phone mein mehfooz hai.")}
+  }else{
+   console.warn("online push",e.message);
+   /* Dirty rehta hai; internet/server wapas aate hi dobara jayega. */
+  }
+ }finally{pushing=false;
+  if(meta().dirty&&navigator.onLine)
+   pushTimer=setTimeout(pushNow,15000)}}
+function queuePush(){
+ if(!onlineReady()||applyingRemote)return;
+ setMeta({dirty:true});
+ clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,350)}
+window.HouseholdOnline={
+ onLocalSave:function(){queuePush()},
+ onMemberSave:function(){queuePush()},
+ sanitize:sanitizeState,
+ isReady:onlineReady,
+ pushNow:pushNow,
+ revealPasswords:revealPasswords
+};
+async function catchUp(){
+ if(!onlineReady()||!navigator.onLine)return;
+ try{
+  if(meta().dirty){await pushNow();return}
+  const row=await fetchServerState();
+  if(row&&(+row.version||0)>(+meta().version||0))
+   applyRemoteState(row.state,row.version);
+ }catch(e){console.warn("catch-up",e.message)}}
+function subscribeRealtime(){
+ if(channel){try{sb.removeChannel(channel)}catch(e){}channel=null}
+ channel=sb.channel("household-state-live")
+  .on("broadcast",{event:"state_changed"},payload=>{
+    const v=+(payload&&payload.payload&&payload.payload.version)||0;
+    if(v>(+meta().version||0)&&!meta().dirty)catchUp()})
+  .on("postgres_changes",
+   {event:"UPDATE",schema:"public",table:"household_state",filter:"id=eq.1"},
+   payload=>{
+    const row=payload.new||{};
+    if((+row.version||0)<=(+meta().version||0))return;
+    if(meta().dirty){pushNow();return}
+    if(row.state&&typeof row.state==="object")
+     applyRemoteState(row.state,row.version);
+    else catchUp()})
+  .on("postgres_changes",
+   {event:"*",schema:"public",table:"profiles"},
+   ()=>{refreshProfile()})
+  .subscribe(status=>{
+   if(status==="SUBSCRIBED")catchUp()})}
+async function refreshProfile(){
+ if(!session)return;
+ try{const {data}=await sb.from("profiles")
+   .select("auth_user_id,role,member_id,user_id,module_access")
+   .eq("auth_user_id",session.user.id).maybeSingle();
+  if(data){profile=data;
+   if(profile.role==="member"&&loginUser){
+    const u=userById(loginUser);
+    if(u&&Array.isArray(profile.module_access)){
+     u.moduleAccess=profile.module_access.slice();
+     u.access=["dashboard","users","expenses",...u.moduleAccess];
+     localRawSave();if(safeToRender())render()}}}
+ }catch(e){}}
+function renderAdminLogin(error){
+ document.body.classList.remove("invlock");
+ $("#app").innerHTML=`<div class="loginwrap"><form class="logincard" onsubmit="hfAdminLoginSubmit();return false">
+ <div class="loginlogo" aria-hidden="true">🏠</div>
+ <h1>Household Financial</h1>
+ <div class="loginsub">Admin Login — online data, real-time notification aur message</div>
+ ${error?`<div class="loginerr" role="alert">${esc(error)}</div>`:""}
+ <div class="field"><label>Admin Email</label>
+ <input id="hfAdminEmail" type="email" autocomplete="username" autocapitalize="none" value="${esc(CFG.adminEmail||"")}" placeholder="Admin email likhein"></div>
+ <div class="field"><label>Password</label>
+ <input id="hfAdminPassword" type="password" autocomplete="current-password" placeholder="Admin password likhein"></div>
+ <button class="btn gold" type="submit" style="width:100%">Login</button>
+ <p class="loginnote">Admin login ke baghair financial data nahi khulega.<br>Data online mehfooz hai aur har phone par real-time update hoga.</p>
+ </form></div>`;
+ const el=document.getElementById("hfAdminPassword");
+ if(el&&CFG.adminEmail)el.focus({preventScroll:true})}
+function renderSetupWait(msg){
+ $("#app").innerHTML=`<div class="loginwrap"><div class="logincard">
+ <div class="loginlogo" aria-hidden="true">🏠</div>
+ <h1>Household Financial</h1>
+ <div class="loginsub">${esc(msg||"Online database set ho raha hai…")}</div>
+ <p class="loginnote">Thodi dair baad page dobara kholein. Aap ka maujooda data is phone mein mehfooz hai, kuch delete nahi hua.</p>
+ </div></div>`}
+async function afterAuth(isAdminMode){
+ const boot=await invoke("bootstrap",{});
+ profile=boot.profile;
+ if(!profile)throw new Error("Is login ko Household access nahi hai.");
+ if(isAdminMode&&profile.role!=="admin")
+  throw new Error("Ye Admin login nahi hai. Member User Link se login karein.");
+ if(!isAdminMode&&profile.role!=="member")
+  throw new Error("Ye member login nahi hai.");
+ const row=await fetchServerState();
+ const serverVersion=row?(+row.version||0):0;
+ if(profile.role==="admin"){
+  if(boot.close_pw)S.closePw=boot.close_pw;
+  if(serverVersion===0){
+   /* Pehli dafa: is phone ka maujooda data online migrate hoga.
+      Kuch dobara dalna nahi parega. */
+   setMeta({version:0,dirty:true});
+   await pushNow();
+   await revealPasswords();
+  }else{
+   if(meta().dirty&&(+meta().version||0)<serverVersion){
+    try{localStorage.setItem("hfm_preonline_backup_"+Date.now(),
+      JSON.stringify(S))}catch(e){}}
+   const localPw={};
+   (S.users||[]).forEach(u=>{if(u&&u.pwPlain)localPw[u.id]=u.pwPlain});
+   applyRemoteState(row.state,serverVersion,{render:false});
+   Object.assign(window.HF_PW_CACHE,localPw);
+   if(boot.close_pw)S.closePw=boot.close_pw;
+   /* Is phone par pehle se saved member password hon to woh
+      online account mein bhi set ho jayenge, phir local se hat
+      jayenge. */
+   (S.users||[]).forEach(u=>{if(u&&localPw[u.id])u.pwPlain=localPw[u.id]});
+   await syncMemberCredentials();
+   await revealPasswords();
+   localRawSave();
+  }
+  role="admin";view="admin";userMode=false;loginUser=null;
+ }else{
+  if(row)applyRemoteState(row.state,serverVersion,{render:false});
+  const u=userById(profile.member_id);
+  if(!u)throw new Error("Member data abhi online nahi aaya. Admin se kahein pehle Admin login karke data online karein.");
+  if(Array.isArray(profile.module_access)){
+   u.moduleAccess=profile.module_access.slice();
+   u.access=["dashboard","users","expenses",...u.moduleAccess]}
+  loginUser=u.id;selUser=u.id;role="user";view="user";userMode=true;
+  userSessionSave(u);localRawSave();
+ }
+ subscribeRealtime();
+ navTop=true;render();
+ if(meta().dirty)pushNow();
+}
+window.hfAdminLoginSubmit=async function(){
+ const email=(document.getElementById("hfAdminEmail")||{}).value||"";
+ const pw=(document.getElementById("hfAdminPassword")||{}).value||"";
+ if(!email.trim()||!pw)return renderAdminLogin("Admin Email aur Password dono likhein.");
+ renderSetupWait("Admin login ho raha hai…");
+ try{
+  const {data,error}=await sb.auth.signInWithPassword(
+   {email:email.trim(),password:pw});
+  if(error)throw error;
+  session=data.session;
+  await afterAuth(true);
+  showMsg("Admin login ho gaya — data online hai aur real-time update hoga.");
+ }catch(e){
+  session=null;profile=null;
+  renderAdminLogin(/invalid|credentials/i.test(e.message||"")
+   ?"Admin Email ya Password galat hai."
+   :"Login nahi hua: "+(e.message||"internet check karein."))}};
+const origUserLoginSubmit=window.userLoginSubmit;
+window.userLoginSubmit=async function(){
+ if(LOCAL_TEST||!sb)return origUserLoginSubmit();
+ const id=((document.getElementById("loginUserId")||{}).value||"").trim();
+ const pw=(document.getElementById("loginPassword")||{}).value||"";
+ if(!id||!pw){userLoginError="User ID aur Password dono likhein.";
+  renderUserLogin();return}
+ const email=id.toLowerCase().replace(/[^a-z0-9._-]/g,"")+"@members.household.financial";
+ try{
+  const {data,error}=await sb.auth.signInWithPassword(
+   {email,password:pw+CFG.memberPasswordSuffix});
+  if(error)throw error;
+  session=data.session;
+  await afterAuth(false);
+  const u=userById(loginUser);
+  showMsg("Welcome "+(u?u.name:"")+" — notification, approval aur message real-time aayenge.");
+ }catch(e){
+  session=null;profile=null;loginUser=null;
+  userLoginError="User ID ya Password galat hai. Dobara sahi likh kar Login karein.";
+  renderUserLogin();
+  const idEl=document.getElementById("loginUserId");
+  if(idEl)idEl.value=id}};
+const origLogout=window.logout;
+window.logout=async function(){
+ try{if(channel)await sb.removeChannel(channel)}catch(e){}
+ channel=null;
+ try{if(sb)await sb.auth.signOut()}catch(e){}
+ session=null;profile=null;window.HF_PW_CACHE={};
+ setMeta({dirty:false});
+ if(userMode){loginUser=null;userSessionClear();role="user";view="user";
+  mod="dashboard";memTab="members";closeModal();renderUserLogin()}
+ else{loginUser=null;closeModal();renderAdminLogin("")}};
+const origUserForm=window.userForm;
+window.userForm=async function(id){
+ if(profile&&profile.role==="admin"&&id&&!window.HF_PW_CACHE[id])
+  await revealPasswords();
+ return origUserForm(id)};
+const origShare=window.shareMemberLogin;
+window.shareMemberLogin=async function(id){
+ if(profile&&profile.role==="admin"&&id&&!window.HF_PW_CACHE[id])
+  await revealPasswords();
+ const u=id?userById(id):null;
+ if(u&&window.HF_PW_CACHE[id])u.pwPlain=window.HF_PW_CACHE[id];
+ const out=origShare(id);
+ if(u)delete u.pwPlain;
+ localRawSave();
+ return out};
+window.addEventListener("online",()=>{catchUp()});
+window.addEventListener("focus",()=>{catchUp()});
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible")catchUp()});
+setInterval(()=>{
+ if(pendingRender&&safeToRender()){pendingRender=false;render()}
+},1200);
+async function boot(){
+ if(booted)return;booted=true;
+ if(LOCAL_TEST){render();return}
+ if(!window.supabase||!CFG.url||!CFG.publishableKey){
+  renderSetupWait("Online database abhi set nahi hua.");return}
+ sb=window.supabase.createClient(CFG.url,CFG.publishableKey,{
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
+  realtime:{params:{eventsPerSecond:5}}});
+ const isUser=detectUserMode();
+ userMode=isUser;
+ if(isUser){role="user";view="user"}else{role="admin";view="admin"}
+ renderSetupWait(isUser?"User login check ho raha hai…":"Admin login check ho raha hai…");
+ try{
+  const {data}=await sb.auth.getSession();
+  session=data&&data.session;
+  if(!session){
+   if(isUser){loginUser=null;renderUserLogin()}
+   else renderAdminLogin("");
+   return}
+  await afterAuth(!isUser);
+ }catch(e){
+  console.warn("online boot",e.message);
+  session=null;profile=null;
+  if(/household_state|profiles|relation|schema|function|404/i.test(e.message||""))
+   renderSetupWait("Online database ki setup abhi baqi hai.");
+  else if(isUser){loginUser=null;renderUserLogin()}
+  else renderAdminLogin("Online login check nahi hua — internet check karke dobara Login karein.")}}
+window.HF_ONLINE_BOOT=boot;
+boot();
+})();
+
 </script></body></html>
