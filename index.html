@@ -3,26 +3,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial Check</title>
 <meta name="color-scheme" content="light">
-<!-- Build 202701011017 — Household Financial HTML waisi ki waisi hai;
-     sirf Responsibility Parent/Child setting theek ki gayi hai:
-     Head > Extra / Extra mein sirf Responsibility Parent card
-     (Total Responsibilities, tamam Child cards ke Members ka total,
-     Total Estimated Price) — Child/member detail Parent ke andar
-     ya neeche nahi; Parent click par Responsibility header + sirf
-     Child summary cards; Child click par Child header + complete
-     details. Consumption Product/Unit Inventory se
-     linked hain; product select par Unit/Price auto aata hai aur
-     purana saved product/unit preserve rehta hai. Head > Extra >
-     Responsibility aur Extra
-     module > Responsibility dono linked hain. Baaki pages, cards,
-     data aur settings unchanged hain. Ye pehle HTML check ke liye
-     hai — live website abhi update nahi hui.
+<!-- Build 202701011232 — Member ki tamam history screens
+     (combine Total History, Monthly Fixed, Responsibilities,
+     Extra Cards, Paid Till Now, Paid This Month) ab invoice
+     Payment History style mein hain: har asal Submit/receipt/
+     batch ek invoice hai, Monthly Fixed ka invoice number
+     Monthly History wala hi hai, Extra/Responsibility ka number
+     usi card ki Payment History wala hai, aur jis purani
+     payment ka batch maloom nahi woh apni alag invoice hai —
+     ghalat payments ke saath merge nahi hoti. Invoice par click
+     karne se wahi jagah us invoice ki tamam payments
+     From | To | Date | Amount table mein khul jati hain, neeche
+     Total invoice total ke barabar; dobara click par band.
+     Member header, category cards, Paid blocks, block-click
+     navigation, source card par jana aur Member History wapsi,
+     hisaab, data aur baqi Household settings bilkul unchanged.
+     Ye pehle HTML check ke liye hai — live website update is
+     ke baad alag step hai.
      No-cache is liye hai ke website par purana cached page na
      rukay — har live update naye ?v= link ke saath diya jaye. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build-version" content="202701011200">
+<meta name="build-version" content="202701011232">
 <link rel="icon" href="data:,">
 <style>
 :root{--navy:#081a38;--navy2:#12305f;--gold:#c9a24b;--gold2:#f0d48a;--bg:#f4f6fb;--card:#fff;--ink:#12203c;--mute:#6b7690;--line:#e6eaf2;--green:#15965c;--red:#c0392b}
@@ -1210,6 +1213,15 @@ button.memhead-block{cursor:pointer}
 .meminv-detail .memresp-line{font-size:12.5px}
 .memsourcebtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:10px;border:1px solid #d9ae4e;border-radius:13px;padding:11px;background:linear-gradient(135deg,#f7e3a1,#d9ae4e);color:#2a1e00;font:inherit;font-weight:950;font-size:13.5px;cursor:pointer}
 .memhist-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px dashed #e6ebf4;font-size:12.5px;font-weight:900;color:var(--navy)}
+/* Member history invoice style: band invoice ek saaf line
+   (icon, INV number, date, total, IN badge, arrow), click par
+   wahi jagah From | To | Date | Amount table khulti hai. */
+.memhist .payhistinv,.memresp-sec .payhistinv{margin-bottom:7px}
+.memhist .payhistdetail,.memresp-sec .payhistdetail{margin-bottom:7px}
+.payhisttable.meminvtable col.cfrom{width:24%}.payhisttable.meminvtable col.cto{width:30%}
+.payhisttable.meminvtable col.cdate{width:22%}.payhisttable.meminvtable col.camt{width:24%}
+.payhisttable td small{display:block;color:var(--mute);font-size:10px;font-weight:800;line-height:1.3}
+.payhisttable td.phdate small{font-size:9.5px;white-space:nowrap}
 .memreturnbtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:45;border:1.5px solid var(--gold2);border-radius:99px;padding:11px 20px;background:linear-gradient(140deg,#0d2a57,#06152e);color:#f0d48a;font:inherit;font-weight:950;font-size:13.5px;cursor:pointer;box-shadow:0 14px 30px rgba(8,26,56,.4);white-space:nowrap}
 @media (max-width:370px){
  .memcat3{gap:7px}.memcat{padding:13px 6px 10px}
@@ -1692,7 +1704,7 @@ else if(!zeroMigration){save()}
 function logout(){role="admin";view="admin";mod="dashboard";loginUser=null;closeModal();render()}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
  const denyText=/add|create|edit|delete|submit|save|transfer|print|share|export|import|close month|december close|purchase|zero karein|password change|band|🗑|✏️|⊕|\+|✓ submit/i;
- const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|openExtraCard\(|backToExtraCards\(|openExtraCat\(|backToExtraCats\(|openHeadExtraCat\(|backToHeadExtraCats\(|openRespPlan\(|backToRespPlans\(|memRespToggle\(|memOpenRespPlan\(|memOpenExtraCard\(|memOpenMonthly\(|memOpenExtraIncome\(|memOpenDetail\(|memCloseDetail\(|memGoSection\(|memBackCombine\(|memInvToggle\(|memSource\(|memBackFromSource\(|memHistScroll\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|liabScopeTab=|finYear=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|headTabSet|headPanelToggle|estSubSet|parentTransferOpen|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|togglePayHist|toggleHistShow|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
+ const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openNotifications\(|openMyProfile\(|markAllNotifRead\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|openMonthCard\(|backToMonths\(|openExtraCard\(|backToExtraCards\(|openExtraCat\(|backToExtraCats\(|openHeadExtraCat\(|backToHeadExtraCats\(|openRespPlan\(|backToRespPlans\(|memRespToggle\(|memOpenRespPlan\(|memOpenExtraCard\(|memOpenMonthly\(|memOpenExtraIncome\(|memOpenDetail\(|memCloseDetail\(|memGoSection\(|memBackCombine\(|memInvToggle\(|memPayInvToggle\(|memSource\(|memBackFromSource\(|memHistScroll\(|backToParentCard\(|monthReport\(|purPanel|purTab=|repYear=|repMonth=|memSetMonth\(|classList\.toggle|memTab=|liabScopeTab=|finYear=|manageTab=|invTab=|repTab=|mgmtTrToggle|meTab=|headTab=|headTabSet|headPanelToggle|estSubSet|parentTransferOpen|selUser=|selAsset=|selLiab=|selMember=|selHead=|histInv|togglePayHist|toggleHistShow|openHeadInv|openPayInv|openMemRcpt|openProfileMonth|repMember=|repCat=|closedIdx=|finCloseOpen=|yearCloseOpen=|dashMi=|memSlide|dashSlide/i;
  root.querySelectorAll("button,input,select,textarea,a,label").forEach(el=>{
   const oc=el.getAttribute("onclick")||"",txt=(el.textContent||"").trim();
   if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){
@@ -1927,22 +1939,17 @@ function memSlide(e){const el=document.getElementById("memslider");if(!el)return
   const mi=Math.round((x-r.left)/r.width*11);if(mi!==memMi)memSetMonth(mi)};
  move(e);const up=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up)};
  document.addEventListener("pointermove",move);document.addEventListener("pointerup",up)}
-/* Members Payment History bhi Receipt style mein hai: har Income submit ki
-   ek Receipt, wahi number jo Monthly History mein hai. Receipt number click
-   karne par sirf is member ki us receipt wali entries khulti hain — pehle
-   date, phir month, amount ke neeche account, aakhir mein receipt total. */
+/* Members Payment History bhi invoice style mein hai: har Income
+   Submit ki ek invoice, wahi number jo Monthly History mein hai.
+   Invoice par click karne se sirf is member ki us invoice wali
+   tamam payments From | To | Date | Amount table mein khulti
+   hain, neeche invoice total. Jis purani payment ka batch
+   maloom nahi woh apni alag invoice hai. */
 function memberReceiptsHTML(u,mid){
- const receipts=payBatches(mid).map(x=>{const items=x.items.filter(q=>q.userId===u.id);
-  return {...x,items,total:items.reduce((t,q)=>t+(+q.amount||0),0)}})
-  .filter(x=>x.items.length).reverse();
- if(!receipts.length)return '<div class="empty">Koi entry nahi.</div>';
- return receipts.map(x=>{const key=mid+"|"+x.id,open=openMemRcpt===key;
-  const inv="INV-"+mid.slice(0,4)+"-"+String(x.no).padStart(3,"0");
-  const rows=x.items.map(q=>({from:u.name,to:METHOD[q.method||"cash"],
-   date:q.date,amount:q.amount,sign:"+",cls:"pos"}));
-  return phInvHeadHTML(inv,x.date,x.total,rows,open,
-   `openMemRcpt=openMemRcpt==='${key}'?null:'${key}';render()`)
-   +(open?phTableHTML(rows,x.total):"")}).join("")}
+ const rows=memberPaymentHistory(u).filter(r=>r.kind==="monthly"&&r.month===mid);
+ return memInvoicesHTML(u,rows,"Koi entry nahi.",{openKey:openMemRcpt,
+  onclick:k=>`openMemRcpt=openMemRcpt==='${esc(k)}'?null:'${esc(k)}';render()`,
+  source:null})}
 
 /* Members profile Responsibilities setting: member card par click
    karne se card ke neeche us member ki tamam responsibilities khul
@@ -2018,15 +2025,16 @@ function memberPaymentHistory(u){ensureFields();
  const rows=[],seen=new Set();let seq=0;
  const push=r=>{if(seen.has(r.key))return;seen.add(r.key);r.seq=seq++;rows.push(r)};
  (S.payments||[]).filter(p=>p&&p.userId===u.id).forEach(p=>push({
-  key:"pay|"+p.id,kind:"monthly",month:p.month||"",date:p.date||"",
+  key:"pay|"+p.id,id:p.id,kind:"monthly",month:p.month||"",date:p.date||"",
+  batchId:p.batchId||"",batchDate:p.batchDate||"",
   ts:+(p.ts||p.time)||0,amount:+p.amount||0,account:p.method||"cash",
   icon:"📅",label:"Monthly Fixed",sub:mName(p.month),
   where:"🎛️ Monthly — "+mName(p.month)}));
  (S.extraIncomes||[]).filter(x=>x&&x.userId===u.id).forEach(x=>{
   const h=headById(x.headId);
   const cat=h?extraCatOf(h):"extraexpenses";
-  push({key:"extra|"+x.id,kind:cat==="responsibility"?"resp":"extra",
-   headId:x.headId||"",batchId:x.batchId||"",
+  push({key:"extra|"+x.id,id:x.id,kind:cat==="responsibility"?"resp":"extra",
+   headId:x.headId||"",batchId:x.batchId||"",batchDate:x.batchDate||"",
    date:x.date||"",ts:+(x.ts||x.time)||0,amount:+x.amount||0,account:x.method||"cash",
    icon:cat==="responsibility"?"🤝":(h&&h.icon?h.icon:"💳"),
    label:h?h.name:"Extra Card",
@@ -2038,20 +2046,117 @@ function memOpenExtraIncome(cardId,batchId){const h=headById(cardId);
  if(!h||h.scope!=="extra")return showMsg("Ye Extra card ab maujood nahi hai.");
  openExtraCard(cardId);extraStrip="income";extraFormOpen=false;
  histShow("extra|");if(batchId)payHistOpen["mgmt|"+batchId]=true;render()}
+/* Member history invoice grouping: har asal Submit/receipt/batch
+   ek invoice hai. Monthly Fixed ka invoice number bilkul wahi
+   hai jo us month ki Monthly Payment History mein show hota hai
+   (Income aur Transfer invoices ki ek hi numbering), aur
+   Extra/Responsibility ka number usi card ki Payment History
+   wala hai — is liye ek invoice har jagah ek hi number se
+   pehchani jati hai. Jis purani payment ka batch maloom nahi,
+   woh apni alag invoice hai; use kisi aur payment ke saath
+   merge nahi kiya jata. Invoice total sirf is member ki us
+   batch wali payments ka hai, aur tamam invoice totals ka
+   majmua screen ke Total Paid ke barabar rehta hai — koi
+   payment duplicate ya ghayab nahi hoti. */
+function memMonthlyInvNos(mid){
+ const prev=selMonth;selMonth=mid;
+ try{
+  const inc=payBatches(mid).map(x=>({key:x.id,date:x.date||""}));
+  const tr=payHistGroups(monTransferRows(false)).map(g=>({key:"tr|"+g.key,date:g.date||""}));
+  const all=[...inc,...tr].sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
+  const map=new Map();
+  all.forEach((x,i)=>{if(x.key.indexOf("tr|")!==0)map.set(x.key,i+1)});
+  return map;
+ }finally{selMonth=prev}}
+function memExtraInvNos(headId){
+ const h=headById(headId);
+ const rows=h?extraCardHistRows(h)
+  :(S.extraIncomes||[]).filter(x=>x&&x.headId===headId)
+   .map(x=>({id:x.id,batchId:x.batchId||"",date:x.date||"",amount:+x.amount||0,sign:"+"}));
+ const map=new Map();
+ payHistGroups(rows).forEach(g=>map.set(g.key,{inv:g.inv,date:g.date}));
+ return map}
+function memInvoiceGroups(rows){
+ const map=new Map();
+ rows.forEach((r,i)=>{
+  const key=r.kind==="monthly"
+   ?(r.batchId?"mon|"+r.month+"|"+r.batchId:"monone|"+r.id)
+   :(r.batchId?"ext|"+r.headId+"|"+r.batchId:"extone|"+r.id);
+  if(!map.has(key))map.set(key,{key:key,kind:r.kind,month:r.month||"",
+   headId:r.headId||"",batchId:r.batchId||"",items:[],total:0,firstIdx:i});
+  const g=map.get(key);g.items.push(r);g.total+=r.amount});
+ const groups=[...map.values()],monNos={},extNos={};
+ groups.forEach(g=>{
+  if(g.kind==="monthly"){
+   if(!monNos[g.month])monNos[g.month]=memMonthlyInvNos(g.month);
+   const batchKey=g.batchId||("legacy-"+(g.items[0].date||g.month));
+   const no=monNos[g.month].get(batchKey)||1;
+   /* Batch maloom na ho to har payment apni alag invoice hai;
+      Monthly History mein woh purani entries ek hi number par
+      aati hain, is liye yahan usi number ke saath A/B lag jata
+      hai taake har invoice ki pehchan alag rahe. */
+   let suffix="";
+   if(!g.batchId){
+    const sibs=(S.payments||[]).filter(p=>p&&p.month===g.month&&!p.batchId
+     &&("legacy-"+(p.date||g.month))===batchKey);
+    if(sibs.length>1){
+     const idx=sibs.findIndex(p=>p.id===g.items[0].id);
+     suffix=String.fromCharCode(65+(idx<0?0:idx%26))}}
+   g.inv="INV-"+(g.month||g.items[0].date||today()).slice(0,4)+"-"+String(no).padStart(3,"0")+suffix;
+   const bd=g.items.filter(x=>x.batchDate)[0];
+   g.date=bd?bd.batchDate:(g.items.map(x=>x.date||"").sort().slice(-1)[0]||"");
+  }else{
+   if(g.headId&&!extNos[g.headId])extNos[g.headId]=memExtraInvNos(g.headId);
+   const found=g.headId?extNos[g.headId].get(g.batchId||("one-"+g.items[0].id)):null;
+   g.inv=found?found.inv:"INV-"+(g.items[0].date||today()).slice(0,4)+"-001";
+   g.date=found?found.date:(g.items.map(x=>x.date||"").sort().slice(-1)[0]||"");
+  }
+  g.ts=g.items.reduce((a,x)=>Math.max(a,x.ts||0),0);
+  g.items.sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:0)
+   ||((a.ts||0)-(b.ts||0))||(a.seq-b.seq))});
+ groups.sort((a,b)=>(a.date<b.date?1:a.date>b.date?-1:0)
+  ||(b.ts-a.ts)||(a.firstIdx-b.firstIdx));
+ return groups}
+/* Invoice list: band halat mein ek saaf line — invoice icon,
+   INV number, date, invoice total, IN badge, arrow; nayi
+   invoice sab se upar. Click par wahi jagah expand ho kar
+   us invoice ki tamam payments From (member) | To (Head/Card
+   + account) | Date/Time | Amount table mein aati hain, neeche
+   Total invoice total ke barabar; dobara click par band.
+   Source button se exact Monthly/Responsibility/Extra card
+   khulta hai — "detail" mode mein Member History wapsi ke
+   saath, "direct" mode mein seedha. */
+function memInvoicesHTML(u,rows,emptyText,opts){
+ if(!rows.length)return `<div class="empty">${emptyText}</div>`;
+ return memInvoiceGroups(rows).map(g=>{
+  const open=opts.openKey===g.key;
+  const trows=g.items.map(r=>({from:u.name,
+   toHTML:esc(r.label)+(r.sub?"<small>"+esc(r.sub)+"</small>":"")
+    +"<small>"+esc(METHOD[r.account]||cap(r.account||"cash"))+"</small>",
+   date:r.date,ts:r.ts,amount:r.amount,sign:"+",cls:"pos"}));
+  let extra="";
+  if(opts.source){
+   const r0=g.items[0];
+   const srcLabel=r0.kind==="monthly"?"Monthly Card Kholein"
+    :r0.kind==="resp"?"Responsibility Card Kholein":"Extra Card Kholein";
+   const src=opts.source==="detail"
+    ?(r0.kind==="monthly"
+      ?`memSource('monthly','${esc(r0.month)}')`
+      :`memSource('extrainc','${esc(r0.headId)}','${esc(r0.batchId)}')`)
+    :(r0.kind==="monthly"
+      ?`memOpenMonthly('${esc(u.id)}','${esc(r0.month)}')`
+      :`memOpenExtraIncome('${esc(r0.headId)}','${esc(r0.batchId)}')`);
+   extra=`<button type="button" class="memsourcebtn" onclick="${src}">${srcLabel} ›</button>`}
+  return phInvHeadHTML(g.inv,g.date,g.total,trows,open,opts.onclick(g.key))
+   +(open?phTableHTML(trows,g.total,extra,"meminvtable"):"")}).join("")}
+let memPayInvOpen=null;
+function memPayInvToggle(key){memPayInvOpen=memPayInvOpen===key?null:key;render()}
 function memberPayHistHTML(u){
  const rows=memberPaymentHistory(u),key="memresp|"+u.id;
  const total=rows.reduce((a,r)=>a+r.amount,0);
- const body=histHidden[key]?"":rows.length?rows.map(r=>{
-  const click=r.kind==="monthly"
-   ?"memOpenMonthly('"+esc(u.id)+"','"+esc(r.month)+"')"
-   :"memOpenExtraIncome('"+esc(r.headId)+"','"+esc(r.batchId)+"')";
-  const when=fmtDateShort(r.date)+(r.ts?" • 🕐 "+fmtHistTime(r.ts):"");
-  return `<button type="button" class="memresp-entry" onclick="${click}">
-  <span class="memresp-entry-top"><b>${esc(r.where)}</b><span class="badge g">+ ${rs(r.amount)}</span><span class="memresp-chev">›</span></span>
-  <span class="memresp-line"><span>Date${r.ts?" / Time":""}</span><b>${when}</b></span>
-  <span class="memresp-line"><span>Account</span><b>${esc(METHOD[r.account]||cap(r.account))} Account</b></span>
-  <span class="memresp-open">${r.kind==="monthly"?"Monthly module mein kholein":"Extra card mein kholein"} ›</span></button>`}).join("")
- :'<div class="memresp-empty">Abhi koi payment history nahi hai.</div>';
+ const body=histHidden[key]?"":memInvoicesHTML(u,rows,
+  "Abhi koi payment history nahi hai.",
+  {openKey:memPayInvOpen,onclick:k=>`memPayInvToggle('${esc(k)}')`,source:"direct"});
  return `<div class="memresp-sec"><div class="memresp-histhead">
  <h4>🧾 Payment History</h4><span class="badge y">Total Paid: ${rs(total)}</span>${histToggleBtn(key,true)}</div>
  ${body}</div>`}
@@ -2184,33 +2289,17 @@ function memHeaderHTML(u,f){
  <div class="memhead-sub">${esc(u.name)} • Age ${esc(u.age||"—")}</div></div>
  ${memBellProfileHTML()}</div>
  <div class="memhead-blocks">${cfg.blocks}</div></header>`}
-function memHistRowsHTML(rows,emptyText){
- if(!rows.length)return `<div class="empty">${emptyText}</div>`;
- return rows.map(r=>{const open=memDetail&&memDetail.openKey===r.key;
-  const src=r.kind==="monthly"
-   ?`memSource('monthly','${esc(r.month)}')`
-   :`memSource('extrainc','${esc(r.headId)}','${esc(r.batchId)}')`;
-  const srcLabel=r.kind==="monthly"?"Monthly Card Kholein"
-   :r.kind==="resp"?"Responsibility Card Kholein":"Extra Card Kholein";
-  return `<div class="meminv"><button type="button" class="meminv-row" aria-expanded="${!!open}" onclick="memInvToggle('${esc(r.key)}')">
-  <span class="meminv-date">${memFmtDate(r.date)}${r.ts?`<small>🕐 ${fmtHistTime(r.ts)}</small>`:""}</span>
-  <span class="meminv-head"><span class="meminv-ic">${esc(r.icon||"🧾")}</span><span class="meminv-label">${esc(r.label)}<small>${esc(r.sub)}</small></span></span>
-  <span class="meminv-amt">${rs(r.amount)}</span>
-  <span class="meminv-chev">${open?"⌄":"›"}</span></button>
-  ${open?`<div class="meminv-detail">
-  <span class="memresp-line"><span>Amount</span><b class="gold">${rs(r.amount)}</b></span>
-  <span class="memresp-line"><span>Date${r.ts?" / Time":""}</span><b>${memFmtDate(r.date)}${r.ts?" • "+fmtHistTime(r.ts):""}</b></span>
-  <span class="memresp-line"><span>Head / Card</span><b>${esc(r.label)} — ${esc(r.sub)}</b></span>
-  <span class="memresp-line"><span>Account</span><b>${esc(METHOD[r.account]||r.account)} Account</b></span>
-  <button type="button" class="memsourcebtn" onclick="${src}">${srcLabel} ›</button>
-  </div>`:""}</div>`}).join("")}
-function memHistCardHTML(title,rows,emptyText,id){
+function memHistRowsHTML(u,rows,emptyText){
+ return memInvoicesHTML(u,rows,emptyText,
+  {openKey:memDetail?memDetail.openKey:null,
+   onclick:k=>`memInvToggle('${esc(k)}')`,source:"detail"})}
+function memHistCardHTML(u,title,rows,emptyText,id){
  const total=rows.reduce((a,r)=>a+r.amount,0);
+ const invCount=rows.length?memInvoiceGroups(rows).length:0;
  return `<div class="memhist"${id?` id="${id}"`:""}>
  <div class="memhist-head"><span class="meminv-ic">🧾</span><h3>${title}</h3>
- <span class="badge y">${rows.length} ${rows.length===1?"Entry":"Entries"}</span></div>
- <div class="memhist-cols"><span>Date</span><span>Head / Card</span><span class="amtc">Amount</span><span></span></div>
- ${memHistRowsHTML(rows,emptyText)}
+ <span class="badge y">${invCount} ${invCount===1?"Invoice":"Invoices"}</span></div>
+ ${memHistRowsHTML(u,rows,emptyText)}
  ${rows.length?`<div class="memhist-foot"><span>Total Paid</span><span>${rs(total)}</span></div>`:""}
  </div>`}
 function memCatCardHTML(sec,icon,name,big,per,total,paid,rem){
@@ -2244,7 +2333,7 @@ function memCombineHTML(u,f){
  </div>
  <button type="button" class="memtotalbtn" onclick="memHistScroll()">
  <span class="ic">🧾</span>Total History<span class="chev">›</span></button>
- ${memHistCardHTML("Total History",f.rows,"Abhi koi payment history nahi hai.","memHistCard")}`}
+ ${memHistCardHTML(u,"Total History",f.rows,"Abhi koi payment history nahi hai.","memHistCard")}`}
 function memRespSectionHTML(u,f){
  const entries=f.respEntries.length?f.respEntries.map(e=>{
   const st=respSlotStatus(e.slot.start,e.slot.end);
@@ -2264,7 +2353,7 @@ function memRespSectionHTML(u,f){
  return `<div class="memhist"><div class="memhist-head"><span class="meminv-ic">🤝</span><h3>Responsibilities</h3>
  <span class="badge y">${f.respEntries.length} ${f.respEntries.length===1?"Baari":"Baariyan"}</span></div>
  ${entries}</div>
- ${memHistCardHTML("Responsibilities History",f.respRows,"Abhi Responsibility ki koi asal payment nahi hai.")}`}
+ ${memHistCardHTML(u,"Responsibilities History",f.respRows,"Abhi Responsibility ki koi asal payment nahi hai.")}`}
 function memExtraSectionHTML(u,f){
  const known=new Set(f.extraCards.map(e=>e.card.id));
  const orphanRows=f.extraRows.filter(r=>!known.has(r.headId));
@@ -2277,20 +2366,19 @@ function memExtraSectionHTML(u,f){
   <span class="memresp-line"><span>Paid</span><b>${rs(e.paid)}</b></span>
   <span class="memresp-line"><span>Remaining</span><b class="gold">${rs(e.rem)}</b></span>
   <span class="memresp-line"><span>Card Total Price (Expenses Estimate)</span><b>${rs(e.totalPrice)}</b></span>
-  <div class="memhist-cols" style="margin-top:10px"><span>Date</span><span>Head / Card</span><span class="amtc">Amount</span><span></span></div>
-  ${memHistRowsHTML(rows,"Is card par abhi koi payment nahi hai.")}
+  <div style="margin-top:10px">${memHistRowsHTML(u,rows,"Is card par abhi koi payment nahi hai.")}</div>
   <button type="button" class="memsourcebtn" onclick="memSource('extracard','${esc(e.card.id)}')">Extra Card Kholein ›</button>
   </div>`}).join("");
- const orphan=orphanRows.length?memHistCardHTML("Extra Payments",orphanRows,""):"";
+ const orphan=orphanRows.length?memHistCardHTML(u,"Extra Payments",orphanRows,""):"";
  if(!cards&&!orphan)return `<div class="memhist"><div class="empty">Abhi koi Extra Card nahi hai.</div></div>`;
  return cards+orphan}
 function memSectionHTML(u,f){
  const sec=memDetail.section;
- if(sec==="monthly")return memHistCardHTML("Monthly Fixed History",f.monthlyRows,"Abhi Monthly Fixed ki koi payment nahi hai.");
+ if(sec==="monthly")return memHistCardHTML(u,"Monthly Fixed History",f.monthlyRows,"Abhi Monthly Fixed ki koi payment nahi hai.");
  if(sec==="resp")return memRespSectionHTML(u,f);
  if(sec==="extra")return memExtraSectionHTML(u,f);
- if(sec==="paidnow")return memHistCardHTML("Paid Till Now — "+memDetail.year,memYearRows(f,memDetail.year),"Is year mein koi payment nahi hai.");
- if(sec==="paidmonth")return memHistCardHTML("Paid This Month — "+mName(f.cm),f.monthRows,"Is month mein koi payment nahi hai.");
+ if(sec==="paidnow")return memHistCardHTML(u,"Paid Till Now — "+memDetail.year,memYearRows(f,memDetail.year),"Is year mein koi payment nahi hai.");
+ if(sec==="paidmonth")return memHistCardHTML(u,"Paid This Month — "+mName(f.cm),f.monthRows,"Is month mein koi payment nahi hai.");
  return memCombineHTML(u,f)}
 function renderMemberDetail(u){const f=memberFinance(u);
  $("#app").innerHTML=memHeaderHTML(u,f)
@@ -2962,13 +3050,13 @@ function phInvHeadHTML(inv,date,total,rows,open,onclick){
  <span class="phmeta">${fmtDateCol(date)}</span></span>
  <span class="phright"><span class="phamt">${rs(total)}</span>${phBadge(rows)}</span>
  <span class="phchev">${open?"⌃":"⌄"}</span></button>`}
-function phTableHTML(rows,total,extra){
- return `<div class="payhistdetail"><table class="payhisttable">
+function phTableHTML(rows,total,extra,cls){
+ return `<div class="payhistdetail"><table class="payhisttable${cls?" "+cls:""}">
  <colgroup><col class="cfrom"><col class="cto"><col class="cdate"><col class="camt"></colgroup>
  <thead><tr><th>From</th><th>To</th><th>Date</th><th class="r">Amount</th></tr></thead>
  <tbody>${rows.map(r=>{const ft=phFromTo(r);
-  return `<tr><td>${esc(ft.from)}</td><td>${esc(ft.to)}</td>
-  <td class="phdate">${fmtDateCol(r.date)}</td>
+  return `<tr><td>${r.fromHTML||esc(ft.from)}</td><td>${r.toHTML||esc(ft.to)}</td>
+  <td class="phdate">${fmtDateCol(r.date)}${r.ts?`<small>🕐 ${fmtHistTime(r.ts)}</small>`:""}</td>
   <td class="r phamtcell"><span class="amt ${r.cls||""}">${rs(Math.abs(+r.amount||0))}</span>${r.del?`<span class="histact">${r.del}</span>`:""}</td></tr>`}).join("")}</tbody>
  <tfoot><tr><td colspan="3" class="r">Total</td><td class="r">${rs(total)}</td></tr></tfoot>
  </table>${extra||""}</div>`}
@@ -4385,9 +4473,12 @@ function submitExtraIncEntries(){ensureFields();
 function delExtraIncome(id){ensureFields();
  if(!askPakka("Ye income delete karein? Amount Extra ke account se bhi kam ho jayega."))return;
  S.extraIncomes=(S.extraIncomes||[]).filter(x=>x.id!==id);save();render()}
-function extraCardHistoryHTML(h){ensureFields();
+/* Extra card Payment History ki rows — member history mein
+   Extra/Responsibility invoice ka number bhi yahin se banta
+   hai, taake invoice ka number dono jagah ek hi rahe. */
+function extraCardHistRows(h){ensureFields();
  const acct=a=>(METHOD[a]||cap(a||"cash"))+" Account";
- const rows=[
+ return [
   ...(S.extraIncomes||[]).filter(x=>x.headId===h.id).map(x=>({id:x.id,batchId:x.batchId||"",date:x.date||"",
    from:x.sourceName||"Member",to:METHOD[x.method||"cash"],amount:+x.amount||0,sign:"+",cls:"pos",
    del:`<button aria-label="Income delete" onclick="delExtraIncome('${x.id}')">&#128465;</button>`})),
@@ -4412,8 +4503,9 @@ function extraCardHistoryHTML(h){ensureFields();
    .map(e=>({id:e.id,batchId:e.batchId||"",date:e.date||"",
     from:acct(e.account),to:e.headName||"Expense",amount:+e.amount||0,sign:"−",cls:"neg",
     del:`<button aria-label="Entry delete" onclick="delExpense('${e.id}')">&#128465;</button>`}))
- ];
- const groups=payHistGroups(rows);
+ ]}
+function extraCardHistoryHTML(h){
+ const groups=payHistGroups(extraCardHistRows(h));
  return `<div class="card payhistcard">
  <div class="payhisthead"><span class="phic">&#10227;</span><div class="grow"><h3>Payment History</h3></div>${histToggleBtn("extra|"+h.id)}</div>
  ${histHidden["extra|"+h.id]?"":groups.length?`<div class="payhistbody">${payHistInvoicesHTML("mgmt",groups)}</div>`
