@@ -3,6 +3,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial Check</title>
 <meta name="color-scheme" content="light">
+<!-- Build 202701011415 — User ID/Password save fix: password remove
+     hone ki wajah purani khuli tab ka purana data tha jo naye
+     password ko overwrite kar deta tha, aur User Login page purane
+     in-memory data par check karta tha. Ab har save se pehle stored
+     data se member credentials merge hote hain (naya password kabhi
+     purani tab se remove/overwrite nahi hota), User Login har dafa
+     fresh stored data parh kar verify karta hai, doosri tab mein
+     password change ho to ye tab bhi update ho jati hai. Edit mein
+     password blank chhorne se purana password bilkul mehfooz rehta
+     hai; User ID ke saath password lazmi hai (baghair password ke
+     jhoota "login ho sakega" nahi aata); Save ka success message
+     tabhi aata hai jab localStorage se dobara parh kar User ID aur
+     password hash verify ho jaye. Settings mein Password set/not
+     set sahi status dikhta hai. Hisaab/design/read-only unchanged. -->
 <!-- Build 202701011400 — User Link / Member Login: Admin har Member
      ke Create/Edit form mein User ID aur Password bana/change kar
      sakta hai (User ID unique, duplicate par error; password plain
@@ -1517,23 +1531,43 @@ const mName=id=>{if(!id)return"—";const[y,m]=id.split("-");return MN[+m-1]+" "
 const fmtDate=d=>{if(!d)return"—";const p=String(d).split("-");if(p.length<3)return String(d);return (+p[2])+" "+(MN[+p[1]-1]||"")+" "+p[0]};
 const curMonth=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const today=()=>new Date().toISOString().slice(0,10);
-let S;
+let S,lastStoredRaw=null;
 /* Data secure: primary copy ke saath ek mirror copy bhi rakhi jati hai.
    Agar primary copy kabhi kharab/missing ho jaye to mirror se wahi
    members aur amounts wapas aa jayenge — data dobara nahi dalna parega. */
-try{S=JSON.parse(localStorage.getItem("hfm_v1"))}catch(e){}
+try{lastStoredRaw=localStorage.getItem("hfm_v1");S=JSON.parse(lastStoredRaw)}catch(e){}
 if(!S||typeof S!=="object"||!Array.isArray(S.users)){
  try{const mirror=JSON.parse(localStorage.getItem("hfm_v1_backup_secure"));
   if(mirror&&typeof mirror==="object"&&Array.isArray(mirror.users))S=mirror}catch(e){}}
 let firstLoad=false;if(!S||typeof S!=="object"){firstLoad=true;S={users:[],months:[],payments:[],categories:[],products:[],units:[],purchases:[],heads:[],expenses:[],transfers:[]}}
 let zeroMigration=false;try{zeroMigration=localStorage.getItem("hfm_zero_20261229")==="1"}catch(e){}
-const save=()=>{if(typeof role!=="undefined"&&role==="user")return false;
- const raw=JSON.stringify(S);let ok=false;
- try{localStorage.setItem("hfm_v1",raw);ok=true}catch(e){}
+/* Member User ID/Password kabhi purani khuli tab ke purane data se
+   remove/overwrite nahi hoga: save se pehle stored data ke
+   credentials is tab ke data mein merge hote hain. Jis taraf
+   credential sab se naya (credAt) hai wahi rehta hai; purane data
+   mein timestamp na ho to stored password hash mehfooz rehta hai.
+   Backup restore / All Zero par force=true se merge nahi hota. */
+function mergeStoredCredentials(stored){
+ if(!stored||!Array.isArray(stored.users)||!S||!Array.isArray(S.users))return;
+ stored.users.forEach(su=>{if(!su||!su.id)return;
+  const mu=S.users.find(u=>u&&u.id===su.id);if(!mu)return;
+  const sT=+su.credAt||+su.pwSetAt||0,mT=+mu.credAt||+mu.pwSetAt||0;
+  if(!(sT>mT||(sT===mT&&su.pwHash&&!mu.pwHash)))return;
+  mu.userId=su.userId?String(su.userId).trim():"";
+  if(su.username)mu.username=su.username;
+  ["pwHash","pwSalt","pwIter","pwSetAt","credAt"].forEach(k=>{
+   if(su[k]!==undefined)mu[k]=su[k];else delete mu[k]});
+  delete mu.password})}
+const save=force=>{if(typeof role!=="undefined"&&role==="user")return false;
+ if(!force){try{const storedRaw=localStorage.getItem("hfm_v1");
+   if(storedRaw&&storedRaw!==lastStoredRaw)
+    mergeStoredCredentials(JSON.parse(storedRaw))}catch(e){}}
+ const raw=JSON.stringify(S);let ok=false,primaryOk=false;
+ try{localStorage.setItem("hfm_v1",raw);ok=true;primaryOk=true;lastStoredRaw=raw}catch(e){}
  try{localStorage.setItem("hfm_v1_backup_secure",raw);ok=true}catch(e){}
  try{localStorage.setItem("hfm_zero_20261229","1")}catch(e){}
  if(!ok)showMsg("Storage full hai — photo chhoti rakhein aur Settings se Backup download kar lein.");
- return ok};
+ return primaryOk};
 let view="admin",role="admin",mod="dashboard",loginUser=null,userMode=false,userLoginError="",selMonth=null,selMember=null,invTab="category",purTab="purchasing",purMonth=null,selCat=null,selProd=null,cart=[],histMonth=null,histInv=null,selUser=null,repYear=new Date().getFullYear(),repMonth=null,repTab="income",repMember=null,repCat=null,closedIdx=null,dashYear=Math.min(2028,Math.max(2026,new Date().getFullYear())),dashMi=new Date().getMonth(),manageTab="income",purPanel=true,memYear=new Date().getFullYear(),memMi=new Date().getMonth(),incEntries=[],incMethod="cash",histPay=null,incAmtVal="",incDateVal="",finPanel=true,finTrOpen=false,meTab="head",finCloseOpen=null,yearCloseOpen=null,memTab="members",yearTrOpen=false,extraTrOpen=false,selAsset=null,selLiab=null,yearExpMode="expenses",finExpMode="expenses",selHead=null,headScope=null,headMonthlyTab="purchasing",headTab="head",headPanelOpen=true,estimateRows=null,headExpenseRows=null,estimateCurrent=null,headExpenseCurrent=null,purCurrent=null,incOpen=false,incSource="members",selIncAsset=null,histInvOpen=false,openPayInv=null,openMemRcpt=null,openProfileMonth=null,navTop=false,monStrip=null,monFormOpen=false,trFrom="cash",trMonth=null,trParent=null,trCard=null,trAmtVal="",trLiab=null,monOpen=null,liabScopeTab=null,finYear=null,monTrDest="head",monTrToLiab=null,monTrMode="head",monTrTo="bank",headTrTo="cash",headTrLiab=null,headTrAmtVal="",headTrSource=null,parentTransferOpen=false;
 let selExtraCard=null,extraStrip=null,extraFormOpen=false,extraIncEntries=[],extraIncMethod="cash",extraIncSource="members",extraIncMember=null,extraIncAsset=null,extraIncAmtVal="",extraIncDateVal="";
 let selExtraCat=null,headExtraCat=null,pendingExtraCat=null;
@@ -1578,7 +1612,11 @@ function ensureFields(){if(!Array.isArray(S.monthlyClosings))S.monthlyClosings=[
  if(!S.headScopeV2){const hm={manage:"monthly",monthly:"yearly",yearly:"allfinance",extra:"extra"};
   S.heads.forEach(h=>{h.scope=hm[h.scope]||"yearly";(h.transfers||[]).forEach(t=>{if(hm[t.source])t.source=hm[t.source]})});S.headScopeV2=true}
  S.heads.forEach(h=>{if(!["monthly","yearly","allfinance","extra"].includes(h.scope)){const src=(h.transfers||[]).map(t=>t.source);h.scope=src.includes("extra")?"extra":src.includes("allfinance")?"allfinance":src.includes("monthly")&&!src.includes("yearly")?"monthly":"yearly"}if(!h.icon)h.icon="🏷️";if(!h.date)h.date=today();if(!Array.isArray(h.subheads))h.subheads=[];if(!Array.isArray(h.estimates))h.estimates=[];if(!Array.isArray(h.incomeEstimates))h.incomeEstimates=[];if(!Array.isArray(h.headExpenses))h.headExpenses=[];if(!Array.isArray(h.transfers))h.transfers=[];if(h.scope==="extra"&&h.extraCat!=="responsibility")h.extraCat="extraexpenses"});
- (S.users||[]).forEach(u=>{if(u&&"password" in u)delete u.password;if(u&&u.userId)u.userId=String(u.userId).trim()});
+ (S.users||[]).forEach(u=>{if(!u)return;if("password" in u)delete u.password;
+  if(u.userId)u.userId=String(u.userId).trim();
+  /* Purana username field: agar password set hai lekin userId khali
+     reh gaya ho to username hi User ID ban jata hai, login nahi rukta. */
+  if(!u.userId&&u.pwHash&&u.username)u.userId=String(u.username).trim()});
  if(!Array.isArray(S.months))S.months=[];if(!Array.isArray(S.extraIncomes))S.extraIncomes=[];if(!Array.isArray(S.responsibilityPlans))S.responsibilityPlans=[];
  /* Extra module naya hai: purane members ki saved access list mein
     "extra" nahi hota, is liye Modules menu mein Extra chhup jata tha.
@@ -1871,7 +1909,7 @@ function zeroData(keepPw,keepProfile){const cm=curMonth();
   assets:[],liabilities:[],mgmtYears:[],notifications:[],adminProfile:keepProfile||{name:"Admin",photo:""},openingOffset:{cash:0,bank:0,saving:0},
   ...(keepPw?{closePw:keepPw}:{}),demo:false,zeroAccounts:true,headScopeV2:true}}
 function clearAllData(){if(!askPakka("All accounts zero kar dein? Saara data delete ho jayega."))return;
- S=zeroData(S.closePw,S.adminProfile);save();mod="dashboard";render();showMsg("All accounts zero ho gaye. Ab apna asal data add karein.")}
+ S=zeroData(S.closePw,S.adminProfile);save(true);mod="dashboard";render();showMsg("All accounts zero ho gaye. Ab apna asal data add karein.")}
 const safePhoto=v=>/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v||"")?v:"";
 function avatar(u,size){if(u&&u.photo)return `<img class="avatar" ${size?`style="width:${size}px;height:${size}px"`:""} src="${safePhoto(u.photo)}" alt="">`;
  return `<div class="avatar" ${size?`style="width:${size}px;height:${size}px"`:""}>${esc((u?u.name:"?").trim().charAt(0).toUpperCase()||"?")}</div>`}
@@ -1885,9 +1923,20 @@ function myNotifications(){ensureFields();
  return[]}
 function unreadCount(){if(role!=="user")return 0;
  return myNotifications().filter(n=>!(n.readBy||[]).includes(loginUser)).length}
-function saveNotifications(){const raw=JSON.stringify(S);
- try{localStorage.setItem("hfm_v1",raw)}catch(e){}
- try{localStorage.setItem("hfm_v1_backup_secure",raw)}catch(e){}}
+/* Notification read status fresh stored data mein sirf readBy
+   merge karke save hota hai — credentials/accounting data kabhi
+   purani tab ke data se overwrite nahi hota. */
+function saveNotifications(){try{
+  const stored=JSON.parse(localStorage.getItem("hfm_v1"));
+  if(stored&&Array.isArray(stored.notifications)&&Array.isArray(S.notifications)){
+   const mine=new Map(S.notifications.map(n=>[n.id,n.readBy||[]]));
+   stored.notifications.forEach(n=>{const r=mine.get(n.id);
+    if(r)n.readBy=[...new Set([...(n.readBy||[]),...r])]});
+   const raw=JSON.stringify(stored);
+   localStorage.setItem("hfm_v1",raw);
+   localStorage.setItem("hfm_v1_backup_secure",raw);
+   lastStoredRaw=raw;return}}catch(e){}
+ if(typeof role==="undefined"||role!=="user")save()}
 function notifDate(n){const d=new Date(n.ts||Date.now());
  return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+" • "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
 function openNotifications(){
@@ -1996,14 +2045,17 @@ function newSalt(){try{const a=new Uint8Array(16);crypto.getRandomValues(a);
   return[...a].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){}
  let out="";for(let i=0;i<32;i++)out+="0123456789abcdef"[Math.floor(Math.random()*16)];
  return out}
-const memberLoginId=u=>u?String(u.userId||"").trim():"";
+const memberLoginId=u=>{if(!u)return"";
+ const id=String(u.userId||"").trim();if(id)return id;
+ return u.pwHash?String(u.username||"").trim():""};
 function findMemberByLogin(id){const q=String(id||"").trim().toLowerCase();if(!q)return null;
  return S.users.find(u=>memberLoginId(u).toLowerCase()===q)||null}
 function verifyMemberPassword(u,password){
  if(!u||!u.pwHash||!u.pwSalt)return false;
  return pwHashFor(String(password||""),u.pwSalt,u.pwIter)===u.pwHash}
 function setMemberPassword(u,password){u.pwSalt=newSalt();u.pwIter=PW_ITER;
- u.pwHash=pwHashFor(String(password),u.pwSalt,u.pwIter);delete u.password}
+ u.pwHash=pwHashFor(String(password),u.pwSalt,u.pwIter);
+ u.pwSetAt=Date.now();delete u.password}
 function detectUserMode(){try{
   const q=new URLSearchParams(location.search||"");
   if(String(q.get("mode")||"").toLowerCase()==="user")return true;
@@ -2018,9 +2070,20 @@ function userSessionRestore(){loginUser=null;try{
   const u=parts[0]?userById(parts[0]):null;
   if(u&&memberLoginId(u)&&u.pwHash&&String(u.pwHash).slice(0,16)===parts[1]){
    loginUser=u.id;selUser=u.id}}catch(e){}}
+/* User Login hamesha fresh stored data par check hoga: Admin ne
+   doosri tab mein abhi User ID/Password set kiya ho to purani khuli
+   User tab bhi wahi naya password qabool karegi. */
+function reloadStoredData(){try{
+  let d=JSON.parse(localStorage.getItem("hfm_v1"));
+  if(!d||!Array.isArray(d.users))
+   d=JSON.parse(localStorage.getItem("hfm_v1_backup_secure"));
+  if(d&&Array.isArray(d.users)){S=d;ensureFields();
+   lastStoredRaw=localStorage.getItem("hfm_v1");return true}
+ }catch(e){}return false}
 function enterUserMode(){userMode=true;role="user";view="user";mod="users";
  memTab="members";memDetail=null;memReturn=null;invPage=null;selHead=null;
- headScope=null;headExtraCat=null;userLoginError="";userSessionRestore();
+ headScope=null;headExtraCat=null;userLoginError="";
+ reloadStoredData();userSessionRestore();
  navTop=true;render()}
 function openUserLink(){if(detectUserMode()){enterUserMode();return}
  try{location.hash="user"}catch(e){}
@@ -2051,10 +2114,16 @@ function renderUserLogin(){
  </form></div>`;
  const idEl=document.getElementById("loginUserId");
  if(idEl)idEl.focus({preventScroll:true})}
-function userLoginSubmit(){ensureFields();
+function userLoginSubmit(){reloadStoredData();ensureFields();
  const id=(document.getElementById("loginUserId")||{}).value||"",
   pw=(document.getElementById("loginPassword")||{}).value||"";
  const u=findMemberByLogin(id);
+ if(u&&(!u.pwHash||!u.pwSalt)){
+  userLoginError="Is User ID ka Password abhi set nahi hai. Admin se kahein ke Members mein is member ko Edit karke Password set karein, phir Login karein.";
+  renderUserLogin();
+  const idEl=document.getElementById("loginUserId");
+  if(idEl)idEl.value=id.trim();
+  return}
  if(!u||!verifyMemberPassword(u,pw)){
   userLoginError="User ID ya Password galat hai. Dobara sahi likh kar Login karein.";
   renderUserLogin();
@@ -4564,15 +4633,16 @@ function renderManage(){
  ${!closed?`<button class="closered" onclick="closeMonthForm()">🔒 Close Month ›</button>`:""}`+navHTML()}
 
 let photoData="";
-function userForm(id){const u=id?userById(id):null;photoData=u?u.photo||"":"";const hasPw=!!(u&&u.pwHash);
+function userForm(id){const u=id?userById(id):null;photoData=u?u.photo||"":"";
+ const hasPw=!!(u&&u.pwHash&&u.pwSalt),hasId=!!(u&&memberLoginId(u));
  modal(`<div class="createhead"><div class="chic">👥</div><div><b>${u?"Edit Member":"Create Member"}</b></div></div>
  <div class="field"><label>Profile Picture</label><input type="file" accept="image/*" onchange="readPhoto(this)"> <div id="photoPrev" style="margin-top:8px">${safePhoto(photoData)?`<img class="avatar" src="${esc(safePhoto(photoData))}">`:""}</div></div>
  <div class="field"><label>Name</label><input id="uuName" value="${esc(u?u.name:"")}"></div>
  <div class="row"><div class="field"><label>Age</label><input id="uuAge" type="number" value="${esc(u?u.age:"")}"></div>
  <div class="field"><label>Fixed Price (Rs)</label><input id="uuFixed" type="number" value="${u?u.fixed:""}"></div></div>
  <div class="field"><label>User ID (User Link Login)</label><input id="uuUserId" value="${esc(u?memberLoginId(u):"")}" placeholder="Maslan ali123" autocomplete="off" autocapitalize="none"></div>
- <div class="field"><label>Password${hasPw?" — set hai, naya likhne se change hoga":""}</label><input id="uuPassword" type="password" placeholder="${hasPw?"Naya password — khali chhorein to purana rahega":"Password likhein"}" autocomplete="new-password">
- <div class="small muted" style="margin-top:5px">User Link se login karke ye member sirf Members aur Head dekh sakega — koi action button work nahi karega. Password save hone ke baad dobara nazar nahi aayega.</div></div>
+ <div class="field"><label>Password${hasPw?" — set hai ✓ naya likhne se change hoga":hasId?" — abhi set nahi, lazmi likhein":""}</label><input id="uuPassword" type="password" placeholder="${hasPw?"Naya password — khali chhorein to purana password mehfooz rahega":hasId?"Password lazmi likhein, phir Save karein":"Password likhein"}" autocomplete="new-password">
+ <div class="small muted" style="margin-top:5px">User Link se login karke ye member sirf Members aur Head dekh sakega — koi action button work nahi karega. Password save hone ke baad dobara nazar nahi aayega${hasPw?", lekin khali chhor kar Save karne se purana password remove nahi hoga":""}.</div></div>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="saveUser('${id||""}')">Save Member</button></div>`)}
 function readPhoto(inp){const f=inp.files[0];if(!f)return;const img=new Image();
  img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,300/Math.max(img.width,img.height));
@@ -4591,6 +4661,12 @@ function saveUser(id){const name=$("#uuName").value.trim();
   return showMsg("Ye User ID pehle se kisi aur member ki hai. Har member ki User ID alag (unique) rakhein.");
  if(password&&!userId)return showMsg("Password ke liye pehle User ID likhein.");
  if(password&&password.length<4)return showMsg("Password kam az kam 4 characters rakhein.");
+ const oldLoginId=old?memberLoginId(old):"",
+  oldHash=!!(old&&old.pwHash&&old.pwSalt);
+ /* User ID hai lekin password na purana hai na naya likha — aisi
+    aadhi setting save nahi hogi, warna login kabhi nahi hoga. */
+ if(userId&&!password&&!oldHash)
+  return showMsg("User ID ke saath Password bhi likhein — Password ke baghair User Link se login nahi hoga. Password likh kar dobara Save Member dabayein.");
  const d={name,age:$("#uuAge").value,fixed:+$("#uuFixed").value||0,userId,
   username:userId||(old&&old.username)||name.toLowerCase().replace(/\s+/g,""),
   photo:safePhoto(photoData),access:["users","expenses"]};
@@ -4598,11 +4674,31 @@ function saveUser(id){const name=$("#uuName").value.trim();
  if(id){target=userById(id);Object.assign(target,d)}
  else{target={id:uid(),...d};S.users.push(target);selUser=target.id}
  delete target.password;
- if(!userId){delete target.pwHash;delete target.pwSalt;delete target.pwIter}
+ const credChanged=!old||oldLoginId!==userId||!!password;
+ if(!userId){delete target.pwHash;delete target.pwSalt;
+  delete target.pwIter;delete target.pwSetAt}
  else if(password)setMemberPassword(target,password);
- save();closeModal();render();
- if(userId&&target.pwHash)showMsg("Member save ho gaya. User ID: "+userId+" — ab User Link se login ho sakega.");
- else if(userId)showMsg("Member save ho gaya. User ID save hai, lekin Password abhi set nahi — Edit Member mein Password set karein, phir User Link se login hoga.")}
+ /* Password field blank = purana pwHash/pwSalt bilkul nahi chhuta,
+    purana password waisa hi rehta hai, remove nahi hota. */
+ if(credChanged)target.credAt=Date.now();
+ const savedOk=save();
+ /* Success tabhi jab storage se dobara parh kar User ID aur
+    password hash asal mein verify ho jaye. */
+ let storedMember=null;
+ try{const stored=JSON.parse(localStorage.getItem("hfm_v1"));
+  if(stored&&Array.isArray(stored.users))
+   storedMember=stored.users.find(u=>u&&u.id===target.id)||null}catch(e){}
+ let verified=false;
+ if(storedMember){
+  if(userId)verified=memberLoginId(storedMember).toLowerCase()===userId.toLowerCase()
+   &&!!storedMember.pwHash&&!!storedMember.pwSalt
+   &&(!password||verifyMemberPassword(storedMember,password));
+  else verified=!memberLoginId(storedMember)}
+ if(!savedOk||!verified)
+  return showMsg("Member ka User ID/Password save verify nahi hua, is liye save nahi mana gaya. Dobara Save Member dabayein; phir bhi na ho to Settings se Backup download kar lein.");
+ closeModal();render();
+ if(userId)showMsg("Member save ho gaya. User ID: "+userId+" — Password set hai ✓ ab User Link se isi User ID aur Password se login ho sakega.");
+ else showMsg("Member save ho gaya.")}
 function delUser(id){if(S.payments.some(p=>p.userId===id))return showMsg("Is member ki payments history mein hain — pehle woh payments delete karein, phir member delete hoga, taake hisaab na bigde.");
  if(!askPakka("Member delete karein?"))return;S.users=S.users.filter(u=>u.id!==id);selUser=null;save();render()}
 
@@ -7166,7 +7262,7 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
  <h3 style="margin-top:14px">Member User ID / Password</h3>
  ${S.users.length?S.users.map(u=>`<div class="listrow">${avatar(u,40)}
   <div class="grow"><b>${esc(u.name)}</b>
-  <div class="small muted">${memberLoginId(u)?"User ID: <b>"+esc(memberLoginId(u))+"</b>":"User ID set nahi"} • ${u.pwHash?"Password set hai ✓":"Password set nahi"}</div></div>
+  <div class="small muted">${memberLoginId(u)?"User ID: <b>"+esc(memberLoginId(u))+"</b>":"User ID set nahi"} • ${(u.pwHash&&u.pwSalt)?"Password set hai ✓":memberLoginId(u)?"Password set nahi ⚠️ Edit karke Password set karein":"Password set nahi"}</div></div>
   <button class="btn alt sm" onclick="userForm('${u.id}')">✏️ Edit</button></div>`).join("")
   :'<p class="muted small">Abhi koi member nahi. Pehle Members mein member banayein, phir us ki User ID aur Password set karein.</p>'}
  </div>`:"";
@@ -7187,7 +7283,7 @@ function importBackup(inp){const f=inp.files[0];if(!f)return;const r=new FileRea
  r.onload=()=>{try{const d=JSON.parse(r.result);
   if(!d||!Array.isArray(d.users)||!Array.isArray(d.months))throw 0;
   if(!askPakka("Backup restore karein? Maujooda data replace ho jayega."))return;
-  if(!Array.isArray(d.responsibilityPlans))d.responsibilityPlans=[];S=d;respFormOpen=false;respSelectedId=null;respResetDraft();incEstDraft=null;estSubTab="expenses";invPage=null;selExtraCard=null;selExtraCat=null;headExtraCat=null;selHead=null;save();mod="dashboard";render();showMsg("Backup restore ho gaya.")}
+  if(!Array.isArray(d.responsibilityPlans))d.responsibilityPlans=[];S=d;ensureFields();respFormOpen=false;respSelectedId=null;respResetDraft();incEstDraft=null;estSubTab="expenses";invPage=null;selExtraCard=null;selExtraCat=null;headExtraCat=null;selHead=null;save(true);mod="dashboard";render();showMsg("Backup restore ho gaya.")}
   catch(e){showMsg("Ye sahi backup file nahi hai.")}};
  r.readAsText(f)}
 function changeClosePw(){if($("#curPw").value!==(S.closePw||"1234"))return showMsg("Current password galat hai.");
@@ -7209,7 +7305,7 @@ function scrollTrSelected(){document.querySelectorAll(".trcircles").forEach(row=
 function render(){closeModal();const keepY=window.scrollY||0,toTop=navTop;navTop=false;
  if(userMode){role="user";view="user";
   const lu=loginUser?userById(loginUser):null;
-  if(!lu||!memberLoginId(lu)||!lu.pwHash){loginUser=null;invPage=null;renderUserLogin();window.scrollTo(0,0);return}
+  if(!lu||!memberLoginId(lu)||!lu.pwHash||!lu.pwSalt){loginUser=null;invPage=null;renderUserLogin();window.scrollTo(0,0);return}
   if(mod!=="users"&&mod!=="expenses")mod="users";
   invPage=null;
   (mod==="users"?renderUsers:renderMonthlyExpenses)();
@@ -7244,6 +7340,16 @@ window.addEventListener("hashchange",()=>{
  if(now){enterUserMode()}
  else{userMode=false;role="admin";view="admin";loginUser=null;userSessionClear();
   mod="dashboard";memDetail=null;memReturn=null;invPage=null;navTop=true;render()}});
+/* Doosri tab mein data/User ID/Password change ho to ye tab bhi
+   foran update: User mode mein fresh data parh kar (login ho to
+   screen bhi refresh), Admin mein sirf credentials merge taake
+   khula form/data disturb na ho aur password remove na ho. */
+window.addEventListener("storage",e=>{
+ if(e.key!=="hfm_v1"||!e.newValue)return;
+ if(userMode){if(reloadStoredData()&&loginUser)render()}
+ else{try{mergeStoredCredentials(JSON.parse(e.newValue));
+  lastStoredRaw=e.newValue;
+  if(mod==="settings"&&!document.getElementById("modal"))render()}catch(err){}}});
 /* Page band/background hone par bhi data foran save ho jaye. */
 window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{save()}catch(e){}}});
