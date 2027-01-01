@@ -3,6 +3,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial Check</title>
 <meta name="color-scheme" content="light">
+<!-- Build 202701011530 — Password show/share + Module Access +
+     pakka View Only: Admin Member Create/Edit mein saved password
+     password wale field mein show hota hai (is ke liye password
+     isi phone/browser storage aur backup file mein reversible
+     surat mein rehta hai — backup file mehfooz rakhein; purana
+     hash-only password wapas show nahi ho sakta, Admin ek dafa
+     naya set kare to us ke baad show/share hoga). Wahan one-click
+     Share button User Link + User ID + Password ek saath share/
+     copy karta hai. Password mita kar naya likh Save karne se
+     naya password field mein maujood rehta hai, purana login fail
+     aur naya login kamyab hota hai. Har member ko Dashboard,
+     Members aur Head access permanent hai (Admin band nahi kar
+     sakta); baqi modules (Monthly, Purchasing, Inventory,
+     Monthly Management, All Finance, Extra, Responsibility,
+     Savings, Reports Center, History & Audit) Admin member ke
+     neeche module naam click/select karke de/wapas le sakta hai,
+     har member ki access alag save hoti hai. Settings & Backup
+     Admin-only hai, member ko kabhi nahi milta. User login ke
+     baad sirf permanent teen + selected modules nazar aate aur
+     khulte hain; unselected module bottom bar/drawer mein nahi
+     hota aur direct route se bhi nahi khulta. Member har module
+     mein sirf view-only hai: Create/Add/Edit/Delete/Close/
+     Reopen/Transfer/Estimate/Expenses/Submit/Update/Income/
+     Purchasing/Inventory change/Backup/Restore/Settings change
+     sab hide/disabled hain aur direct function/route se bhi
+     data change nahi hota (save band, har render fresh stored
+     data par). Sirf module/card/history dekhna, history expand
+     aur Logout chalta hai. Hisaab/design/data unchanged. -->
 <!-- Build 202701011415 — User ID/Password save fix: password remove
      hone ki wajah purani khuli tab ka purana data tha jo naye
      password ko overwrite kar deta tha, aur User Login page purane
@@ -517,7 +545,15 @@ html{overflow-anchor:none}body{overflow-anchor:none}
 .loginnote{color:#c7d2e6;font-size:12px;text-align:center;margin:14px 0 0;line-height:1.5}
 .userlinkrow{display:flex;gap:8px;flex-wrap:wrap}.userlinkrow .btn{flex:1;white-space:normal;line-height:1.25;padding:10px 8px}
 .viewonlybar{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#102f5f,#081a38);color:#fff;border:1px solid #c9a24b;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-weight:800}
-.viewonlybar .grow{flex:1}.accessgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.viewonlybar .grow{flex:1}
+.accesschips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.accesschip{border:1.5px solid #c9a24b;background:#fff;color:var(--navy);border-radius:99px;padding:9px 13px;font:inherit;font-size:13px;font-weight:850;cursor:pointer}
+.accesschip.sel{background:linear-gradient(135deg,#0d2a57,#081a38);color:#fff;border-color:#081a38}
+.accesschip.perm{background:linear-gradient(135deg,#f7e3a1,#c9a24b);color:#2a1e00;border-color:#c9a24b;cursor:default;opacity:1}
+.accesschip:disabled{opacity:1}
+.shareloginrow{display:flex;gap:8px;margin-top:8px}
+.shareloginrow .btn{flex:1}
+.accessgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .accessgrid label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;padding:9px;background:#fff;font-weight:750}
 .accessgrid input{width:auto;flex:none}
 
@@ -1555,9 +1591,18 @@ function mergeStoredCredentials(stored){
   if(!(sT>mT||(sT===mT&&su.pwHash&&!mu.pwHash)))return;
   mu.userId=su.userId?String(su.userId).trim():"";
   if(su.username)mu.username=su.username;
-  ["pwHash","pwSalt","pwIter","pwSetAt","credAt"].forEach(k=>{
+  ["pwHash","pwSalt","pwIter","pwSetAt","credAt","pwPlain"].forEach(k=>{
    if(su[k]!==undefined)mu[k]=su[k];else delete mu[k]});
-  delete mu.password})}
+  delete mu.password});
+ /* Module access bhi credential ke saath hi save hoti hai (credAt),
+    is liye purani khuli tab Admin ki nayi access ko overwrite
+    nahi karegi. */
+ stored.users.forEach(su=>{if(!su||!su.id)return;
+  const mu=S.users.find(u=>u&&u.id===su.id);if(!mu)return;
+  const sT=+su.credAt||+su.pwSetAt||0,mT=+mu.credAt||+mu.pwSetAt||0;
+  if(sT>mT&&Array.isArray(su.moduleAccess)){
+   mu.moduleAccess=su.moduleAccess.slice();
+   if(Array.isArray(su.access))mu.access=su.access.slice()}})}
 const save=force=>{if(typeof role!=="undefined"&&role==="user")return false;
  if(!force){try{const storedRaw=localStorage.getItem("hfm_v1");
    if(storedRaw&&storedRaw!==lastStoredRaw)
@@ -1613,7 +1658,17 @@ function ensureFields(){if(!Array.isArray(S.monthlyClosings))S.monthlyClosings=[
   S.heads.forEach(h=>{h.scope=hm[h.scope]||"yearly";(h.transfers||[]).forEach(t=>{if(hm[t.source])t.source=hm[t.source]})});S.headScopeV2=true}
  S.heads.forEach(h=>{if(!["monthly","yearly","allfinance","extra"].includes(h.scope)){const src=(h.transfers||[]).map(t=>t.source);h.scope=src.includes("extra")?"extra":src.includes("allfinance")?"allfinance":src.includes("monthly")&&!src.includes("yearly")?"monthly":"yearly"}if(!h.icon)h.icon="🏷️";if(!h.date)h.date=today();if(!Array.isArray(h.subheads))h.subheads=[];if(!Array.isArray(h.estimates))h.estimates=[];if(!Array.isArray(h.incomeEstimates))h.incomeEstimates=[];if(!Array.isArray(h.headExpenses))h.headExpenses=[];if(!Array.isArray(h.transfers))h.transfers=[];if(h.scope==="extra"&&h.extraCat!=="responsibility")h.extraCat="extraexpenses"});
  (S.users||[]).forEach(u=>{if(!u)return;if("password" in u)delete u.password;
+  if(typeof u.pwPlain!=="string"||!u.pwPlain)delete u.pwPlain;
+  if(!Array.isArray(u.moduleAccess))u.moduleAccess=[];
+  u.moduleAccess=[...new Set(u.moduleAccess.filter(k=>
+   ["manage","purchasing","inventory","finance","yearly","extra",
+    "responsibility","savings","reports","history"].includes(k)))];
   if(u.userId)u.userId=String(u.userId).trim();
+  /* Password show/share ke liye pwPlain rehta hai; hash na ho
+     (maslan backup se sirf plain aaya ho) to hash dobara ban
+     jata hai taake login bhi chale. */
+  if(u.pwPlain&&(!u.pwHash||!u.pwSalt))setMemberPassword(u,u.pwPlain);
+  u.access=["dashboard","users","expenses",...u.moduleAccess];
   /* Purana username field: agar password set hai lekin userId khali
      reh gaya ho to username hi User ID ban jata hai, login nahi rukta. */
   if(!u.userId&&u.pwHash&&u.username)u.userId=String(u.username).trim()});
@@ -1658,7 +1713,7 @@ const extraCatOf=h=>h&&h.extraCat==="responsibility"?"responsibility":"extraexpe
 const extraCardsOf=cat=>headsForScope("extra").filter(h=>extraCatOf(h)===cat);
 function selectHeadMonth(mid){selMonth=mid;purMonth=mid;histInv=null;render()}
 function openHeadScope(x){headScope=x;selHead=null;headExtraCat=null;render()}
-function goHeadScope(x){if(role==="user"&&!currentAccess().includes("expenses"))return showMsg("User sirf Members aur Head dekh sakta hai.");
+function goHeadScope(x){if(role==="user"&&!currentAccess().includes("expenses"))return showMsg("Ye module aap ki access mein nahi hai. Admin se access lein.");
  mod="expenses";headScope=x;selHead=null;headExtraCat=null;toggleDrawer(false);navTop=true;render()}
 function backToHeadScopes(){headScope=null;selHead=null;headExtraCat=null;render()}
 const assetById=id=>(S.assets||[]).find(a=>a.id===id);
@@ -1975,14 +2030,42 @@ function head(title,sub,icon,kicker,create){if(role==="user")create=null;const p
  :`<button class="topavatar" title="${esc(pr.name)}" aria-label="My Profile" onclick="openMyProfile()">${esc(role?(pr.name||"?").trim().charAt(0).toUpperCase():"H")}</button>`;
  return `<header class="topbar${create?" hascreate":""}"><div class="headrow"><button class="backbtn" aria-label="Modules menu" onclick="toggleDrawer(true)">&#8249;</button><div class="headicon" aria-hidden="true">${esc(ic)}</div><div class="headtitle"><div class="headkicker">${esc(kick)}</div><h1>${esc(title)}</h1></div><button class="bell" aria-label="Notifications" title="Notifications" onclick="openNotifications()">&#128276;${un?`<span class="nbadge">${un>99?"99+":un}</span>`:""}</button>${av}</div></header>`+headCreateBtn(create)}
 const MODULES=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["manage","🎛️","Monthly"],["inventory","📦","Inventory"],["expenses","🏷️","Head"],["finance","🗓️","Monthly Management"],["yearly","🏆","All Finance"],["extra","✨","Extra"],["savings","🐷","Savings"],["reports","📊","Reports Center"],["history","📋","History & Audit"],["settings","⚙️","Settings & Backup"]];
-function currentAccess(){if(role!=="user")return MODULES.map(m=>m[0]);return["users","expenses"]}
-function visibleModules(){const a=currentAccess();return MODULES.filter(m=>a.includes(m[0]))}
-function goMod(m){const need=m==="purchasing"||m==="income"?"manage":m;
- if(role==="user"&&!currentAccess().includes(need)){showMsg("User sirf Members aur Head dekh sakta hai.");return}
+/* Module Access (Mir Hassan ka rule): har member ko Dashboard,
+   Members aur Head access permanent hai — Admin in teen ko band
+   nahi kar sakta. Baqi modules Admin member Create/Edit ke
+   neeche module naam click/select karke deta/wapas leta hai;
+   har member ki access alag (u.moduleAccess) save hoti hai.
+   Settings & Backup Admin-only hai, member ko kabhi nahi milta.
+   Purchasing Monthly ke andar aur Responsibility Extra/Head ke
+   andar hai, is liye un ki access alag select hoti hai: sirf
+   Purchasing ho to Monthly mein sirf Purchasing khulta hai,
+   sirf Responsibility ho to Extra mein sirf Responsibility. */
+const PERMANENT_MODULES=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["expenses","🏷️","Head"]];
+const OPTIONAL_MODULES=[["manage","🎛️","Monthly"],["purchasing","🛒","Purchasing"],["inventory","📦","Inventory"],["finance","🗓️","Monthly Management"],["yearly","🏆","All Finance"],["extra","✨","Extra"],["responsibility","🤝","Responsibility"],["savings","🐷","Savings"],["reports","📊","Reports Center"],["history","📋","History & Audit"]];
+function memberAccess(u){const opt=u&&Array.isArray(u.moduleAccess)?u.moduleAccess:[];
+ return["dashboard","users","expenses",...opt]}
+function currentAccess(){if(role!=="user")return MODULES.map(m=>m[0]);
+ return memberAccess(userById(loginUser))}
+function moduleAllowed(m){if(role!=="user")return true;
+ const a=currentAccess();
+ if(m==="settings")return false;
+ if(m==="purchasing")return a.includes("purchasing");
+ if(m==="income")return a.includes("manage");
+ if(m==="manage")return a.includes("manage")||a.includes("purchasing");
+ if(m==="extra")return a.includes("extra")||a.includes("responsibility");
+ if(m==="responsibility")return a.includes("responsibility");
+ return a.includes(m)}
+function visibleModules(){return MODULES.filter(m=>moduleAllowed(m[0]))}
+function goMod(m){
+ if(role==="user"&&!moduleAllowed(m)){showMsg("Ye module aap ki access mein nahi hai. Admin se access lein.");return}
  if(m==="purchasing"){manageTab="purchasing";m="manage"}else if(m==="income"){manageTab="income";m="manage"}
- else if(m==="manage"){manageTab="income";monOpen=null;monStrip=null;monFormOpen=false}
+ else if(m==="manage"){manageTab=(role==="user"&&!currentAccess().includes("manage"))?"purchasing":"income";monOpen=null;monStrip=null;monFormOpen=false}
+ let respOnly=false;
+ if(m==="responsibility"){respOnly=true;m="extra"}
  if(m==="expenses"){headScope=null;selHead=null;headExtraCat=null;respSelectedId=null}
- if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;if(m==="extra"){extraTrOpen=false;selExtraCard=null;selExtraCat=null;extraStrip=null;extraFormOpen=false;respSelectedId=null}memDetail=null;memReturn=null;invPage=null;mod=m;toggleDrawer(false);navTop=true;render()}
+ if(m==="finance")finTrOpen=false;if(m==="yearly")yearTrOpen=false;
+ if(m==="extra"){extraTrOpen=false;selExtraCard=null;extraStrip=null;extraFormOpen=false;respSelectedId=null;
+  selExtraCat=(respOnly||(role==="user"&&!currentAccess().includes("extra")))?"responsibility":null}memDetail=null;memReturn=null;invPage=null;mod=m;toggleDrawer(false);navTop=true;render()}
 function toggleDrawer(open){const d=document.getElementById("drawerWrap");if(d)d.classList.toggle("open",!!open)}
 function drawerHTML(){return `<div class="drawerwrap" id="drawerWrap" onclick="if(event.target===this)toggleDrawer(false)"><aside class="drawer">
 <div class="row between"><h3>Household Finance</h3><button class="btn alt sm" onclick="toggleDrawer(false)">✕</button></div>
@@ -2005,10 +2088,15 @@ else if(!zeroMigration){save()}
    User link isi portal ka alag user mode hai: Admin link ke aakhir
    mein ?mode=user (ya #user). Admin link bina mode ke pehle ki
    tarah direct full access hai — Admin login nahi hai.
-   Har member ki User ID unique hai; password plain text mein kabhi
-   save/show nahi hota, sirf salted hash save hota hai, is liye
-   Admin ko bhi purana password nazar nahi aata, sirf naya set/
-   change hota hai. Data abhi isi phone/browser storage mein hai,
+   Har member ki User ID unique hai. Mir Hassan ke rule par saved
+   password Admin ko member Edit mein password wale field mein
+   show hota hai aur one-click Share hota hai, is liye password
+   isi phone/browser storage (aur backup file) mein reversible
+   surat (pwPlain) mein rehta hai, saath salted hash bhi hai jis
+   se login verify hota hai. Purana hash-only password wapas
+   show nahi ho sakta; Admin ek dafa naya set kare to us ke baad
+   show/share hoga. Password page ke ilawa kahin expose nahi
+   hota — Settings list mein sirf set/not-set status aata hai. Data abhi isi phone/browser storage mein hai,
    is liye User link usi browser/data par login/view karega;
    doosre phone par wohi data/login ke liye online database/sync
    lagega. */
@@ -2051,11 +2139,46 @@ const memberLoginId=u=>{if(!u)return"";
 function findMemberByLogin(id){const q=String(id||"").trim().toLowerCase();if(!q)return null;
  return S.users.find(u=>memberLoginId(u).toLowerCase()===q)||null}
 function verifyMemberPassword(u,password){
- if(!u||!u.pwHash||!u.pwSalt)return false;
+ if(!u)return false;
+ if(typeof u.pwPlain==="string"&&u.pwPlain)
+  return String(password||"")===u.pwPlain;
+ if(!u.pwHash||!u.pwSalt)return false;
  return pwHashFor(String(password||""),u.pwSalt,u.pwIter)===u.pwHash}
 function setMemberPassword(u,password){u.pwSalt=newSalt();u.pwIter=PW_ITER;
  u.pwHash=pwHashFor(String(password),u.pwSalt,u.pwIter);
+ u.pwPlain=String(password);
  u.pwSetAt=Date.now();delete u.password}
+const USER_LINK="https://mirhassan123xyz-cell.github.io/household-financial-admin/?mode=user";
+/* One-click Share: User Link + User ID + Password ek saath.
+   Mobile par native share, na ho to clipboard copy + saaf
+   message. Share hamesha saved User ID/Password ka hota hai —
+   field mein unsaved change ho to pehle Save karna hoga, taake
+   bheja gaya password asal mein login par chale. */
+function shareMemberLogin(id){
+ if(role==="user")return showMsg("View Only hai — member koi action nahi kar sakta.");
+ const u=id?userById(id):null;
+ const idEl=document.getElementById("uuUserId"),
+  pwEl=document.getElementById("uuPassword");
+ const userId=u?memberLoginId(u):"",password=u?(u.pwPlain||""):"";
+ if(!u||!userId||!password)
+  return showMsg("Pehle User ID aur Password likh kar Save Member dabayein, phir Share karein — saved password hi share hoga.");
+ if(idEl&&pwEl&&(idEl.value.trim()!==userId||pwEl.value!==password))
+  return showMsg("User ID/Password change kiya hai — pehle Save Member dabayein, phir Share karein taake naya password hi bheja jaye.");
+ const text="Household Financial — User Login\nUser Link: "+USER_LINK
+  +"\nUser ID: "+userId+"\nPassword: "+password;
+ const copied=()=>showMsg("User Link, User ID aur Password copy ho gaye — member ko paste karke bhej dein.");
+ const fallback=()=>{try{const t=document.createElement("textarea");
+   t.value=text;t.style.position="fixed";t.style.opacity="0";
+   document.body.appendChild(t);t.select();document.execCommand("copy");
+   t.remove();copied()}catch(e){showMsg(text)}};
+ const clip=()=>{try{if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(text).then(copied,fallback);
+   else fallback()}catch(e){fallback()}};
+ try{if(navigator.share){
+   navigator.share({title:"Household Financial — User Login",text:text})
+    .then(()=>showMsg("User Link, User ID aur Password share ho gaye."),
+     e=>{if(!e||e.name!=="AbortError")clip()});
+  }else clip()}catch(e){clip()}}
 function detectUserMode(){try{
   const q=new URLSearchParams(location.search||"");
   if(String(q.get("mode")||"").toLowerCase()==="user")return true;
@@ -2080,7 +2203,7 @@ function reloadStoredData(){try{
   if(d&&Array.isArray(d.users)){S=d;ensureFields();
    lastStoredRaw=localStorage.getItem("hfm_v1");return true}
  }catch(e){}return false}
-function enterUserMode(){userMode=true;role="user";view="user";mod="users";
+function enterUserMode(){userMode=true;role="user";view="user";mod="dashboard";
  memTab="members";memDetail=null;memReturn=null;invPage=null;selHead=null;
  headScope=null;headExtraCat=null;userLoginError="";
  reloadStoredData();userSessionRestore();
@@ -2103,7 +2226,7 @@ function renderUserLogin(){
  $("#app").innerHTML=`<div class="loginwrap"><form class="logincard" onsubmit="userLoginSubmit();return false">
  <div class="loginlogo" aria-hidden="true">👥</div>
  <h1>Household Financial</h1>
- <div class="loginsub">User Login — Members aur Head sirf dekhne ke liye</div>
+ <div class="loginsub">User Login — sirf dekhne ke liye (View Only)</div>
  ${userLoginError?`<div class="loginerr" role="alert">${esc(userLoginError)}</div>`:""}
  <div class="field"><label>User ID</label>
  <input id="loginUserId" autocomplete="username" autocapitalize="none" placeholder="Apni User ID likhein"></div>
@@ -2131,23 +2254,32 @@ function userLoginSubmit(){reloadStoredData();ensureFields();
   if(idEl)idEl.value=id.trim();
   return}
  userLoginError="";loginUser=u.id;selUser=u.id;role="user";view="user";
- mod="users";memTab="members";memDetail=null;memReturn=null;invPage=null;
+ mod="dashboard";memTab="members";memDetail=null;memReturn=null;invPage=null;
  userSessionSave(u);navTop=true;render();
- showMsg("Welcome "+u.name+" — aap sirf Members aur Head dekh sakte hain.")}
+ showMsg("Welcome "+u.name+" — aap sirf dekh sakte hain, koi action/Edit/Delete nahi hoga.")}
 function logout(){userSessionClear();loginUser=null;closeModal();
  memDetail=null;memReturn=null;invPage=null;selHead=null;headScope=null;
  headExtraCat=null;userLoginError="";
- if(userMode){role="user";view="user";mod="users";memTab="members";navTop=true;render()}
+ if(userMode){role="user";view="user";mod="dashboard";memTab="members";navTop=true;render()}
  else{role="admin";view="admin";mod="dashboard";render()}}
-/* User (view only) guard: sirf dekhne/navigation/history expand
-   wale buttons chalte hain. Create/Edit/Delete/Close/Reopen/
-   Transfer/Estimate/Expenses/Add/Submit/Update/Income/Purchasing/
-   Inventory/Backup/Settings/payment action — sab hide/disabled.
-   save() bhi user mode mein data save nahi karta. */
+/* User (view only) guard — pakka rule: member kisi bhi module
+   mein action button use nahi kar sakta, koi cheez Edit/Delete
+   nahi kar sakta. Sirf module kholna, card/history dekhna,
+   history expand aur Logout chalta hai. Create/Add/Edit/Delete/
+   Close/Reopen/Transfer/Estimate/Expenses/Submit/Update/Income/
+   Purchasing/Inventory change/Backup/Restore/Settings change —
+   sab hide/disabled. Ye sirf button hide nahi hai: neeche
+   installViewOnlyGuard() action functions ko direct call par
+   bhi rokta hai, save() user mode mein data save nahi karta,
+   aur render() user mode mein har dafa fresh stored data parh
+   kar dikhata hai, is liye direct function/route se bhi data
+   change nahi hota. Estimate/Expenses full-screen page sirf
+   dekhne ke liye khulta hai, andar Add/Submit/Edit band hain. */
+const VIEW_ONLY_ALLOW=/^(goMod|toggleDrawer|logout|closeModal|openMyProfile|openNotifications|dashSetMonth|openHead|openHeadScope|goHeadScope|backToHeadScopes|backToHeads|backToParentCard|openHeadExtraCat|backToHeadExtraCats|openExtraCat|backToExtraCats|openExtraCard|backToExtraCards|openRespPlan|backToRespPlans|memRespToggle|memOpenRespPlan|memOpenExtraCard|memOpenExtraIncome|memOpenMonthly|memSource|memBackFromSource|memOpenDetail|memCloseDetail|memGoSection|memBackCombine|memInvToggle|memPayInvToggle|memHistScroll|memSetMonth|memSlide|memSetYear|togglePayHist|toggleHistShow|openMonthCard|backToMonths|monStripSet|extraStripSet|headTabSet|headPanelToggle|parentTransferToggle|estSubSet|openInvPage|closeInvPage|estSetCat|estSetProd|hexpSetCat|hexpSetProd|purSetCat|purSetProd|posSetCat|posSetProd|posSearchGo|posToggle|monthReport|allTransactionsWindow|mgmtTrToggle|setYearExpMode|setFinExpMode)\s*\(|^(invTab|purTab|purPanel|repTab|repYear|repMonth|repMember|repCat|histMonth|histInv|liabScopeTab|finYear|finCloseOpen|yearCloseOpen|selCat|selProd|selLiab|selUser|selHead|memTab|openProfileMonth|openMemRcpt)\s*=|^event\.stopPropagation\(\);?\s*(dashSetMonth|memSetMonth|openRespPlan)\(|classList\.toggle/;
+function viewOnlyAllowed(oc){oc=String(oc||"").trim();
+ return VIEW_ONLY_ALLOW.test(oc)}
 function applyViewOnly(root){if(role!=="user")return;root=root||document;
- const denyText=/add|create|edit|delete|submit|save|transfer|estimate|expenses|income|update|reopen|close card|print|share|export|import|download|purchase|purchasing|inventory|zero karein|password|band|kharid|🗑|✏️|⊕|✓ submit/i;
- const allowClick=/goMod\(|toggleDrawer\(|logout\(|closeModal\(|openMyProfile\(|openHead\(|openHeadScope\(|goHeadScope\(|backToHeadScopes\(|backToHeads\(|backToParentCard\(|openHeadExtraCat\(|backToHeadExtraCats\(|openRespPlan\(|backToRespPlans\(|memRespToggle\(|memOpenRespPlan\(|memOpenExtraCard\(|memOpenDetail\(|memCloseDetail\(|memGoSection\(|memBackCombine\(|memInvToggle\(|memPayInvToggle\(|memHistScroll\(|memSetMonth\(|memSlide\(|togglePayHist\(|toggleHistShow\(|openMemRcpt|openProfileMonth|memTab=|selUser=|selHead=|classList\.toggle/i;
- root.querySelectorAll(".bell,.headcreate").forEach(el=>{el.style.display="none"});
+ root.querySelectorAll(".headcreate").forEach(el=>{el.style.display="none"});
  root.querySelectorAll("button,input,select,textarea,a,label").forEach(el=>{
   const oc=el.getAttribute("onclick")||"",txt=(el.textContent||"").trim();
   if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){
@@ -2155,16 +2287,27 @@ function applyViewOnly(root){if(role!=="user")return;root=root||document;
    if(!search){el.disabled=true;el.readOnly=true}return}
   if(el.tagName==="SELECT"){
    const ch=el.getAttribute("onchange")||"";
-   if(!/(memYear|memSetYear)/.test(ch))el.disabled=true;return}
+   if(!/(memYear|memSetYear|dashYear|dashMi|repYear|finYear|selMonth|purMonth|histMonth|repMonth)/.test(ch))el.disabled=true;return}
   if(el.tagName==="LABEL"&&el.querySelector("input[type=file]")){el.style.display="none";return}
-  if(allowClick.test(oc)&&!/add expense|create|edit|delete/i.test(txt))return;
-  if(denyText.test(txt)||oc){el.style.display="none";el.disabled=true}});
+  if(el.tagName==="A"){el.removeAttribute("href");el.style.display="none";return}
+  if(/^(openExtraCat|openHeadExtraCat)\('responsibility'\)/.test(oc.trim())
+   &&!currentAccess().includes("responsibility")){el.style.display="none";el.disabled=true;return}
+  if(/^goMod\('purchasing'\)/.test(oc.trim())
+   &&!currentAccess().includes("purchasing")){el.style.display="none";el.disabled=true;return}
+  if(viewOnlyAllowed(oc)&&!/create|edit|delete|add expense/i.test(txt))return;
+  el.style.display="none";el.disabled=true});
  root.querySelectorAll("[onclick]").forEach(el=>{
-  if(el.tagName==="BUTTON")return;const oc=el.getAttribute("onclick")||"";
-  if(/(Form|Window|add|del|edit|save|submit|transfer|print|share|export|import|download|closeMonth|doClose|clearAll|purchase|toggleAddIncome|incSelect|incSet|purSelect|headSelect|openInvPage|closeInvPage|headTabSet|closeHeadCard|reopenHeadCard|respEditPlan|respCreateOpen|memOpenMonthly|memOpenExtraIncome|memSource|userForm|createAccountWindow)/i.test(oc)){el.removeAttribute("onclick");el.style.cursor="default"}});
+  if(el.tagName==="BUTTON"||el.tagName==="INPUT"||el.tagName==="SELECT"||el.tagName==="TEXTAREA"||el.tagName==="A"||el.tagName==="LABEL")return;
+  const oc=el.getAttribute("onclick")||"";
+  if(/^(openExtraCat|openHeadExtraCat)\('responsibility'\)/.test(oc.trim())
+   &&!currentAccess().includes("responsibility")){el.removeAttribute("onclick");el.style.cursor="default";return}
+  if(!viewOnlyAllowed(oc)){el.removeAttribute("onclick");el.style.cursor="default"}});
+ root.querySelectorAll("[onpointerdown]").forEach(el=>{
+  const oc=el.getAttribute("onpointerdown")||"";
+  if(!/^(dashSlide|memSlide)\(/.test(oc.trim()))el.removeAttribute("onpointerdown")});
  if(root===document){const app=$("#app");if(app&&!$("#viewOnlyBar")){const u=userById(loginUser);
   const bar=document.createElement("div");bar.id="viewOnlyBar";bar.className="viewonlybar";
-  bar.innerHTML=`<span>👁️</span><div class="grow">View Only — ${esc(u?u.name:"User")}<div class="small" style="color:#d8e2f2">Sirf Members aur Head dekh sakte hain — koi action nahi hoga</div></div><button class="btn alt sm" onclick="logout()">Logout</button>`;
+  bar.innerHTML=`<span>👁️</span><div class="grow">View Only — ${esc(u?u.name:"User")}<div class="small" style="color:#d8e2f2">Sirf dekh sakte hain — koi action, Edit ya Delete nahi hoga</div></div><button class="btn alt sm" onclick="logout()">Logout</button>`;
   const title=app.querySelector("header.topbar");if(title&&title.nextSibling)app.insertBefore(bar,title.nextSibling);else app.prepend(bar)}}}
 
 /* ---------- USER PAGE (read-only) ---------- */
@@ -2444,6 +2587,8 @@ function memberRespData(u){ensureFields();
   respPricePartial:!respAllNone&&resp.some(e=>e.priceState.partial||e.priceState.none),
   extraTotal:extra.reduce((a,e)=>a+e.share,0)}}
 function memOpenRespPlan(planId){
+ if(role==="user"&&!currentAccess().includes("responsibility"))
+  return showMsg("Responsibility module aap ki access mein nahi hai. Admin se access lein.");
  if(!respPlanById(planId))return showMsg("Ye Responsibility plan ab maujood nahi hai.");
  mod="expenses";headScope="extra";headExtraCat="responsibility";selHead=null;
  respFormOpen=false;respSelectedId=planId;toggleDrawer(false);navTop=true;render()}
@@ -2455,13 +2600,14 @@ function memOpenExtraCard(cardId){const h=headById(cardId);
  if(mod!=="expenses"||selHead!==cardId)return;
  headTab="estimate";headPanelOpen=true;estSubTab="income";invPage="estimate";invPageScroll=0;invPageFresh=true;render()}
 function memOpenMonthly(userId,monthId){ensureFields();const u=userById(userId);if(!u)return;
- if(role==="user")return showMsg("User sirf Members aur Head dekh sakta hai.");
+ if(role==="user"&&!currentAccess().includes("manage"))
+  return showMsg("Monthly module aap ki access mein nahi hai. Admin se access lein.");
  if(monthId&&/^\d{4}-\d{2}$/.test(monthId)){memYear=+monthId.slice(0,4);memMi=Math.min(11,Math.max(0,+monthId.slice(5,7)-1))}
  const want=monthId||(memYear+"-"+String(memMi+1).padStart(2,"0"));
  const mid=monthObj(want)?want:(monthObj(curMonth())?curMonth()
   :((S.months.slice().sort((a,b)=>a.id<b.id?1:-1)[0]||{}).id||null));
  mod="manage";manageTab="income";selMember=userId;incSource="members";toggleDrawer(false);
- if(mid){selMonth=mid;purMonth=mid;monOpen=mid;monStrip="income";monFormOpen=!isClosedMonth(mid)}
+ if(mid){selMonth=mid;purMonth=mid;monOpen=mid;monStrip="income";monFormOpen=role!=="user"&&!isClosedMonth(mid)}
  else{monOpen=null;monStrip=null;monFormOpen=false}
  navTop=true;render()}
 /* Member Payment History: jahan kahin bhi is member ko select karke
@@ -2650,7 +2796,8 @@ function memInvToggle(key){if(!memDetail)return;memDetail.openKey=memDetail.open
 function memHistScroll(){const el=document.getElementById("memHistCard");
  if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
 function memSource(kind,a,b){
- if(role==="user"&&kind==="monthly")return showMsg("User sirf Members aur Head dekh sakta hai.");
+ if(role==="user"&&kind==="monthly"&&!currentAccess().includes("manage"))
+  return showMsg("Monthly module aap ki access mein nahi hai. Admin se access lein.");
  if(memDetail)memReturn={id:memDetail.id,section:memDetail.section,year:memDetail.year,openKey:memDetail.openKey};
  if(kind==="monthly")memOpenMonthly(memDetail?memDetail.id:selUser,a);
  else if(kind==="plan")memOpenRespPlan(a);
@@ -4633,16 +4780,26 @@ function renderManage(){
  ${!closed?`<button class="closered" onclick="closeMonthForm()">🔒 Close Month ›</button>`:""}`+navHTML()}
 
 let photoData="";
-function userForm(id){const u=id?userById(id):null;photoData=u?u.photo||"":"";
+function toggleAccessChip(btn){if(!btn||btn.disabled)return;
+ const on=!btn.classList.contains("sel");
+ btn.classList.toggle("sel",on);btn.setAttribute("aria-pressed",on?"true":"false")}
+function userForm(id){ensureFields();const u=id?userById(id):null;photoData=u?u.photo||"":"";
  const hasPw=!!(u&&u.pwHash&&u.pwSalt),hasId=!!(u&&memberLoginId(u));
+ const savedPw=u?(u.pwPlain||""):"";
+ const optSel=u&&Array.isArray(u.moduleAccess)?u.moduleAccess:[];
  modal(`<div class="createhead"><div class="chic">👥</div><div><b>${u?"Edit Member":"Create Member"}</b></div></div>
  <div class="field"><label>Profile Picture</label><input type="file" accept="image/*" onchange="readPhoto(this)"> <div id="photoPrev" style="margin-top:8px">${safePhoto(photoData)?`<img class="avatar" src="${esc(safePhoto(photoData))}">`:""}</div></div>
  <div class="field"><label>Name</label><input id="uuName" value="${esc(u?u.name:"")}"></div>
  <div class="row"><div class="field"><label>Age</label><input id="uuAge" type="number" value="${esc(u?u.age:"")}"></div>
  <div class="field"><label>Fixed Price (Rs)</label><input id="uuFixed" type="number" value="${u?u.fixed:""}"></div></div>
  <div class="field"><label>User ID (User Link Login)</label><input id="uuUserId" value="${esc(u?memberLoginId(u):"")}" placeholder="Maslan ali123" autocomplete="off" autocapitalize="none"></div>
- <div class="field"><label>Password${hasPw?" — set hai ✓ naya likhne se change hoga":hasId?" — abhi set nahi, lazmi likhein":""}</label><input id="uuPassword" type="password" placeholder="${hasPw?"Naya password — khali chhorein to purana password mehfooz rahega":hasId?"Password lazmi likhein, phir Save karein":"Password likhein"}" autocomplete="new-password">
- <div class="small muted" style="margin-top:5px">User Link se login karke ye member sirf Members aur Head dekh sakega — koi action button work nahi karega. Password save hone ke baad dobara nazar nahi aayega${hasPw?", lekin khali chhor kar Save karne se purana password remove nahi hoga":""}.</div></div>
+ <div class="field"><label>Password${savedPw?" — saved password yahan show hai ✓":hasPw?" — purana password set hai, ek dafa naya set karein phir yahan show hoga":hasId?" — abhi set nahi, lazmi likhein":""}</label><input id="uuPassword" type="text" value="${esc(savedPw)}" placeholder="${hasPw&&!savedPw?"Naya password likhein — Save ke baad yahan show hoga":hasId?"Password lazmi likhein, phir Save karein":"Password likhein"}" autocomplete="off" autocapitalize="none">
+ <div class="small muted" style="margin-top:5px">Saved password is field mein maujood rehta hai. Change karna ho to purana mita kar naya likhein aur Save Member dabayein — naya password yahan maujood rahega. Member login karke sirf dekh sakega (View Only) — koi action, Edit ya Delete nahi kar sakega.</div>
+ <div class="shareloginrow"><button type="button" class="btn gold" onclick="shareMemberLogin('${id||""}')">📤 User Link + ID + Password Share Karein</button></div></div>
+ <div class="field"><label>Module Access — member sirf dekh sakega (View Only)</label>
+ <div class="small muted">Dashboard, Members aur Head har member ko permanent hain, band nahi ho sakte. Baqi module naam par click karke access dein ya wapas lein. Settings &amp; Backup sirf Admin ke liye hai.</div>
+ <div class="accesschips">${PERMANENT_MODULES.map(m=>`<button type="button" class="accesschip sel perm" disabled aria-pressed="true" title="Permanent access">${m[1]} ${m[2]} 🔒 Permanent</button>`).join("")}</div>
+ <div class="accesschips">${OPTIONAL_MODULES.map(m=>`<button type="button" class="accesschip${optSel.includes(m[0])?" sel":""}" data-mod="${m[0]}" aria-pressed="${optSel.includes(m[0])?"true":"false"}" onclick="toggleAccessChip(this)">${m[1]} ${m[2]}</button>`).join("")}</div></div>
  <div class="row"><button class="btn alt" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="saveUser('${id||""}')">Save Member</button></div>`)}
 function readPhoto(inp){const f=inp.files[0];if(!f)return;const img=new Image();
  img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,300/Math.max(img.width,img.height));
@@ -4662,42 +4819,59 @@ function saveUser(id){const name=$("#uuName").value.trim();
  if(password&&!userId)return showMsg("Password ke liye pehle User ID likhein.");
  if(password&&password.length<4)return showMsg("Password kam az kam 4 characters rakhein.");
  const oldLoginId=old?memberLoginId(old):"",
-  oldHash=!!(old&&old.pwHash&&old.pwSalt);
- /* User ID hai lekin password na purana hai na naya likha — aisi
-    aadhi setting save nahi hogi, warna login kabhi nahi hoga. */
+  oldHash=!!(old&&old.pwHash&&old.pwSalt),
+  oldPlain=old?(old.pwPlain||""):"";
+ /* Saved password field mein show hota hai, is liye field khali
+    kar ke Save karna password mitana hai — User ID ke saath
+    khali password save nahi hoga. Sirf purana hash-only
+    password (jo show nahi ho sakta) khali field par mehfooz
+    rehta hai; ek dafa naya set ho jaye to woh show hoga. */
+ if(userId&&!password&&oldPlain)
+  return showMsg("Password khali nahi chhor sakte. Naya password likhein, ya User ID bhi khali kar dein to login band ho jayega.");
  if(userId&&!password&&!oldHash)
   return showMsg("User ID ke saath Password bhi likhein — Password ke baghair User Link se login nahi hoga. Password likh kar dobara Save Member dabayein.");
+ const moduleAccess=[...document.querySelectorAll(".accesschip[data-mod].sel")]
+  .map(b=>b.getAttribute("data-mod"))
+  .filter(k=>OPTIONAL_MODULES.some(m=>m[0]===k));
  const d={name,age:$("#uuAge").value,fixed:+$("#uuFixed").value||0,userId,
   username:userId||(old&&old.username)||name.toLowerCase().replace(/\s+/g,""),
-  photo:safePhoto(photoData),access:["users","expenses"]};
+  photo:safePhoto(photoData),moduleAccess:moduleAccess,
+  access:["dashboard","users","expenses",...moduleAccess]};
  let target;
  if(id){target=userById(id);Object.assign(target,d)}
  else{target={id:uid(),...d};S.users.push(target);selUser=target.id}
  delete target.password;
- const credChanged=!old||oldLoginId!==userId||!!password;
+ const pwChanged=!!password&&password!==oldPlain;
+ const accessChanged=!old||JSON.stringify((old.moduleAccess||[]).slice().sort())
+  !==JSON.stringify(moduleAccess.slice().sort());
+ const credChanged=!old||oldLoginId!==userId||pwChanged||accessChanged;
  if(!userId){delete target.pwHash;delete target.pwSalt;
-  delete target.pwIter;delete target.pwSetAt}
- else if(password)setMemberPassword(target,password);
- /* Password field blank = purana pwHash/pwSalt bilkul nahi chhuta,
-    purana password waisa hi rehta hai, remove nahi hota. */
+  delete target.pwIter;delete target.pwSetAt;delete target.pwPlain}
+ else if(pwChanged)setMemberPassword(target,password);
+ /* Password waisa hi likha hai jaisa saved tha — hash/plain
+    bilkul nahi chhuta, password maujood rehta hai. */
  if(credChanged)target.credAt=Date.now();
  const savedOk=save();
- /* Success tabhi jab storage se dobara parh kar User ID aur
-    password hash asal mein verify ho jaye. */
+ /* Success tabhi jab storage se dobara parh kar User ID,
+    password aur module access asal mein verify ho jaye. */
  let storedMember=null;
  try{const stored=JSON.parse(localStorage.getItem("hfm_v1"));
   if(stored&&Array.isArray(stored.users))
    storedMember=stored.users.find(u=>u&&u.id===target.id)||null}catch(e){}
  let verified=false;
  if(storedMember){
-  if(userId)verified=memberLoginId(storedMember).toLowerCase()===userId.toLowerCase()
+  const accessOk=JSON.stringify((storedMember.moduleAccess||[]).slice().sort())
+   ===JSON.stringify(moduleAccess.slice().sort());
+  if(userId)verified=accessOk
+   &&memberLoginId(storedMember).toLowerCase()===userId.toLowerCase()
    &&!!storedMember.pwHash&&!!storedMember.pwSalt
-   &&(!password||verifyMemberPassword(storedMember,password));
-  else verified=!memberLoginId(storedMember)}
+   &&(!password||((storedMember.pwPlain||"")===password
+     &&verifyMemberPassword(storedMember,password)));
+  else verified=accessOk&&!memberLoginId(storedMember)}
  if(!savedOk||!verified)
-  return showMsg("Member ka User ID/Password save verify nahi hua, is liye save nahi mana gaya. Dobara Save Member dabayein; phir bhi na ho to Settings se Backup download kar lein.");
+  return showMsg("Member ka User ID/Password/Access save verify nahi hua, is liye save nahi mana gaya. Dobara Save Member dabayein; phir bhi na ho to Settings se Backup download kar lein.");
  closeModal();render();
- if(userId)showMsg("Member save ho gaya. User ID: "+userId+" — Password set hai ✓ ab User Link se isi User ID aur Password se login ho sakega.");
+ if(userId)showMsg("Member save ho gaya. User ID: "+userId+" — Password set hai ✓ Edit mein password show hoga aur wahan se Share ho sakega.");
  else showMsg("Member save ho gaya.")}
 function delUser(id){if(S.payments.some(p=>p.userId===id))return showMsg("Is member ki payments history mein hain — pehle woh payments delete karein, phir member delete hoga, taake hisaab na bigde.");
  if(!askPakka("Member delete karein?"))return;S.users=S.users.filter(u=>u.id!==id);selUser=null;save();render()}
@@ -5028,9 +5202,17 @@ function openExtraCard(id){const h=headById(id);if(!h||h.scope!=="extra")return;
  mod="extra";selExtraCard=id;selExtraCat=extraCatOf(h);extraStrip=null;extraFormOpen=false;extraIncEntries=[];respSelectedId=null;
  extraTrPreselect(h);toggleDrawer(false);navTop=true;render()}
 function backToExtraCards(){selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];respSelectedId=null;navTop=true;render()}
-function openExtraCat(cat){selExtraCat=cat;selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];respSelectedId=null;navTop=true;render()}
+function openExtraCat(cat){
+ if(role==="user"&&cat==="responsibility"&&!currentAccess().includes("responsibility"))
+  return showMsg("Responsibility module aap ki access mein nahi hai. Admin se access lein.");
+ if(role==="user"&&cat!=="responsibility"&&!currentAccess().includes("extra"))
+  return showMsg("Extra module aap ki access mein nahi hai. Admin se access lein.");
+ selExtraCat=cat;selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];respSelectedId=null;navTop=true;render()}
 function backToExtraCats(){selExtraCat=null;selExtraCard=null;extraStrip=null;extraFormOpen=false;extraIncEntries=[];respSelectedId=null;navTop=true;render()}
-function openHeadExtraCat(cat){headExtraCat=cat;selHead=null;respSelectedId=null;navTop=true;render()}
+function openHeadExtraCat(cat){
+ if(role==="user"&&cat==="responsibility"&&!currentAccess().includes("responsibility"))
+  return showMsg("Responsibility module aap ki access mein nahi hai. Admin se access lein.");
+ headExtraCat=cat;selHead=null;respSelectedId=null;navTop=true;render()}
 function backToHeadExtraCats(){headExtraCat=null;selHead=null;respSelectedId=null;navTop=true;render()}
 function captureExtraInc(){const a=document.getElementById("exIncAmt"),d=document.getElementById("exIncDate");
  if(a)extraIncAmtVal=a.value;if(d&&d.value)extraIncDateVal=d.value}
@@ -6346,7 +6528,7 @@ function renderDashboard(){const b=yearBalances(dashYear);
  const bal=(ic,cls,l,v)=>`<div class="dbal"><div class="dic ${cls}">${ic}</div><div style="min-width:0"><div class="dl">${l}</div><div class="dv">${rs(v)}</div></div></div>`;
  const box=(cls,ic,l,v,sub)=>`<div class="dbox"><div class="dic ${cls}">${ic}</div><div style="min-width:0"><div class="dl">${l}</div><div class="dv">${rs(v)}</div>${sub?`<div class="dsub">${sub}</div>`:""}</div></div>`;
  $("#app").innerHTML=head("Dashboard","","🏠","Household Financial")+`
- <div class="dashyearrow"><span class="dashyearlab">📅 Saal Select Karein</span><select class="yearsel" aria-label="Year" onchange="dashYear=+this.value;renderDashboard()">${[2026,2027,2028].map(y=>`<option value="${y}" ${y===dashYear?"selected":""}>📅 ${y}</option>`).join("")}</select></div>`+`
+ <div class="dashyearrow"><span class="dashyearlab">📅 Saal Select Karein</span><select class="yearsel" aria-label="Year" onchange="dashYear=+this.value;render()">${[2026,2027,2028].map(y=>`<option value="${y}" ${y===dashYear?"selected":""}>📅 ${y}</option>`).join("")}</select></div>`+`
  <div class="dgrid">${bal("💵","","Cash Balance",b.cash)}${bal("🏦","blue","Bank Balance",b.bank)}</div>
  <div class="dgrid">${bal("🐷","green","Saving Balance",b.saving)}${liabBoxHTML(liabTotals(liabOpenList()))}</div>
  <div class="calcbox total"><div class="dic">🧮</div><div><div class="gl">Total</div><div class="gs">Cash + Bank</div></div><div class="gv">${rs(b.cash+b.bank)}</div></div>
@@ -6687,7 +6869,7 @@ function cardPaymentHistoryHTML(h,collective){ensureFields();
   "",
   groups,"Koi entry nahi.","")}
 function openHead(id){const h=headById(id);
- if(role==="user"&&!currentAccess().includes("expenses"))return showMsg("User sirf Members aur Head dekh sakta hai.");
+ if(role==="user"&&!currentAccess().includes("expenses"))return showMsg("Ye module aap ki access mein nahi hai. Admin se access lein.");
  /* Module (Monthly Management / All Finance) ke Head tab se card click
     ho to Head module mein wohi linked card khulta hai. */
  mod="expenses";
@@ -7254,7 +7436,7 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
  <div class="grow"><b style="font-size:17px">${esc(pr.name)}</b><div class="small muted">${esc(pr.sub)}</div></div></div></div>`;
  const userLinkCard=role==="admin"?`
  <div class="card"><h3>🔗 User Link — Member Login</h3>
- <p class="muted small">Har member ki User ID aur Password Members mein member ke <b>Edit</b> form se banti/change hoti hai. Member ko User Link bhejein — login karke woh sirf <b>Members</b> aur <b>Head</b> dekh sakega, koi action button work nahi karega.</p>
+ <p class="muted small">Har member ki User ID, Password aur Module Access Members mein member ke <b>Edit</b> form se banti/change hoti hai. Saved password Edit mein show hota hai aur wahan se <b>User Link + ID + Password</b> one-click Share hota hai. Har member ko <b>Dashboard, Members aur Head</b> permanent access hai; baqi modules Admin Edit mein select karke deta hai. Member har module mein sirf <b>View Only</b> hai — koi action, Edit ya Delete nahi kar sakta. Backup file mein passwords bhi hote hain, is liye backup mehfooz rakhein.</p>
  <div class="field"><label>User Link</label><input value="https://mirhassan123xyz-cell.github.io/household-financial-admin/?mode=user" readonly onclick="this.select()"></div>
  <div class="userlinkrow"><button class="btn gold" onclick="copyUserLink()">🔗 User Link Copy Karein</button>
  <button class="btn alt" onclick="openUserLink()">👁️ User Link Kholein</button></div>
@@ -7262,7 +7444,7 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
  <h3 style="margin-top:14px">Member User ID / Password</h3>
  ${S.users.length?S.users.map(u=>`<div class="listrow">${avatar(u,40)}
   <div class="grow"><b>${esc(u.name)}</b>
-  <div class="small muted">${memberLoginId(u)?"User ID: <b>"+esc(memberLoginId(u))+"</b>":"User ID set nahi"} • ${(u.pwHash&&u.pwSalt)?"Password set hai ✓":memberLoginId(u)?"Password set nahi ⚠️ Edit karke Password set karein":"Password set nahi"}</div></div>
+  <div class="small muted">${memberLoginId(u)?"User ID: <b>"+esc(memberLoginId(u))+"</b>":"User ID set nahi"} • ${(u.pwHash&&u.pwSalt)?"Password set hai ✓":memberLoginId(u)?"Password set nahi ⚠️ Edit karke Password set karein":"Password set nahi"}<br>Access: Dashboard, Members, Head (Permanent)${(u.moduleAccess||[]).length?" + "+(u.moduleAccess||[]).map(k=>{const m=OPTIONAL_MODULES.find(x=>x[0]===k);return m?m[2]:k}).join(", "):""}</div></div>
   <button class="btn alt sm" onclick="userForm('${u.id}')">✏️ Edit</button></div>`).join("")
   :'<p class="muted small">Abhi koi member nahi. Pehle Members mein member banayein, phir us ki User ID aur Password set karein.</p>'}
  </div>`:"";
@@ -7279,9 +7461,21 @@ function renderSettings(){ensureFields();adminPhotoData=S.adminProfile.photo||""
 function exportBackup(){ensureFields();const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="Household_Backup_"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+/* Backup file ke IDs screen ke onclick handlers mein jate hain,
+   is liye sirf mehfooz ID characters wali backup qabool hogi —
+   script todne wale ID wali file reject ho jayegi. */
+function backupIdsSafe(v){
+ if(Array.isArray(v))return v.every(backupIdsSafe);
+ if(v&&typeof v==="object")return Object.keys(v).every(k=>{
+  const val=v[k];
+  if((k==="id"||/Id$/.test(k))&&typeof val==="string"&&val
+   &&!/^[A-Za-z0-9._-]+$/.test(val))return false;
+  return backupIdsSafe(val)});
+ return true}
 function importBackup(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const d=JSON.parse(r.result);
   if(!d||!Array.isArray(d.users)||!Array.isArray(d.months))throw 0;
+  if(!backupIdsSafe(d))return showMsg("Ye backup file mehfooz nahi hai (kharab ID) — restore nahi hua.");
   if(!askPakka("Backup restore karein? Maujooda data replace ho jayega."))return;
   if(!Array.isArray(d.responsibilityPlans))d.responsibilityPlans=[];S=d;ensureFields();respFormOpen=false;respSelectedId=null;respResetDraft();incEstDraft=null;estSubTab="expenses";invPage=null;selExtraCard=null;selExtraCat=null;headExtraCat=null;selHead=null;save(true);mod="dashboard";render();showMsg("Backup restore ho gaya.")}
   catch(e){showMsg("Ye sahi backup file nahi hai.")}};
@@ -7292,7 +7486,7 @@ function changeClosePw(){if($("#curPw").value!==(S.closePw||"1234"))return showM
 
 /* ---------- SHELL ---------- */
 function navHTML(){
- if(role==="user")return drawerHTML()+`<nav>${[["users","👥","Members"],["expenses","🏷️","Head"]].map(i=>`<button class="${mod===i[0]?"sel":""}" onclick="goMod('${i[0]}')"><b>${i[1]}</b>${i[2]}</button>`).join("")}<button onclick="logout()"><b>🚪</b>Logout</button></nav>`;
+ if(role==="user")return drawerHTML()+`<nav>${[["dashboard","🏠","Dashboard"],["users","👥","Members"],["expenses","🏷️","Head"]].map(i=>`<button class="${mod===i[0]?"sel":""}" onclick="goMod('${i[0]}')"><b>${i[1]}</b>${i[2]}</button>`).join("")}<button onclick="toggleDrawer(true)"><b>☰</b>Modules</button><button onclick="logout()"><b>🚪</b>Logout</button></nav>`;
  const items=[["dashboard","🏠","Dashboard"],["users","👥","Members"],["manage","🎛️","Monthly"],["purchasing","🛒","Purchasing"]];
  return drawerHTML()+`<nav>${items.map(i=>`<button class="${((mod===i[0]&&!(i[0]==="manage"&&manageTab==="purchasing"))||(i[0]==="purchasing"&&mod==="manage"&&manageTab==="purchasing"))?"sel":""}" onclick="goMod('${i[0]}')"><b>${i[1]}</b>${i[2]}</button>`).join("")}<button onclick="toggleDrawer(true)"><b>☰</b>Modules</button></nav>`}
 /* Transfer ki ek-line wali circle rows mein select circle nazar aata
@@ -7304,15 +7498,37 @@ function scrollTrSelected(){document.querySelectorAll(".trcircles").forEach(row=
  row.scrollLeft=Math.max(0,sel.offsetLeft-(row.clientWidth-sel.offsetWidth)/2)})}
 function render(){closeModal();const keepY=window.scrollY||0,toTop=navTop;navTop=false;
  if(userMode){role="user";view="user";
+  /* Har render fresh stored data par: Admin ne access/password
+     change kiya ho to foran wahi milega, aur kisi direct
+     function se in-memory data change hua ho to woh yahan
+     khatam ho jata hai — member data change nahi kar sakta. */
+  reloadStoredData();
   const lu=loginUser?userById(loginUser):null;
-  if(!lu||!memberLoginId(lu)||!lu.pwHash||!lu.pwSalt){loginUser=null;invPage=null;renderUserLogin();window.scrollTo(0,0);return}
-  if(mod!=="users"&&mod!=="expenses")mod="users";
-  invPage=null;
-  (mod==="users"?renderUsers:renderMonthlyExpenses)();
+  if(!lu||!memberLoginId(lu)||(!lu.pwPlain&&(!lu.pwHash||!lu.pwSalt))){loginUser=null;invPage=null;renderUserLogin();window.scrollTo(0,0);return}
+  /* Sirf permanent teen + Admin ke selected modules khulenge.
+     Unselected module direct route/function se bhi nahi
+     khulega — Dashboard par wapas aa jayega. Settings kabhi
+     nahi khulega. */
+  if(!moduleAllowed(mod)){mod="dashboard";invPage=null;memDetail=null;memReturn=null}
+  if(mod==="manage"){
+   if(!currentAccess().includes("manage"))manageTab="purchasing";
+   else if(manageTab==="purchasing"&&!currentAccess().includes("purchasing"))manageTab="income"}
+  if(mod==="extra"){
+   if(!currentAccess().includes("extra"))selExtraCat="responsibility";
+   else if(selExtraCat==="responsibility"&&!currentAccess().includes("responsibility"))selExtraCat=null}
+  if(mod==="expenses"&&headScope==="extra"&&headExtraCat==="responsibility"
+   &&!currentAccess().includes("responsibility"))headExtraCat=null;
+  if(invPage&&!(mod==="expenses"&&selHead))invPage=null;
+  const ip0=document.querySelector(".invpage");
+  if(ip0&&!invPageFresh)invPageScroll=ip0.scrollTop;
+  ({dashboard:renderDashboard,users:renderUsers,manage:renderManage,income:renderManage,inventory:renderInventory,purchasing:renderManage,expenses:renderMonthlyExpenses,finance:renderFinance,yearly:renderYearly,extra:renderExtra,savings:renderSavings,reports:renderReports,history:renderHistory}[mod]||renderDashboard)();
   if(memReturn&&mod!=="users"){const rb=document.createElement("button");
    rb.type="button";rb.className="memreturnbtn";rb.textContent="‹ Member History";
    rb.onclick=memBackFromSource;document.getElementById("app").appendChild(rb)}
-  document.body.classList.remove("invlock");
+  document.body.classList.toggle("invlock",!!document.querySelector(".invpage"));
+  const ip=document.querySelector(".invpage");
+  if(ip)ip.scrollTop=invPageFresh?0:invPageScroll;
+  invPageFresh=false;
   applyViewOnly(document);window.scrollTo(0,toTop?0:keepY);scrollTrSelected();return}
  role="admin";view="admin";
  if(invPage&&!(mod==="expenses"&&selHead))invPage=null;
@@ -7330,9 +7546,71 @@ function render(){closeModal();const keepY=window.scrollY||0,toTop=navTop;navTop
  if(ip)ip.scrollTop=invPageFresh?0:invPageScroll;
  invPageFresh=false;
  applyViewOnly(document);window.scrollTo(0,toTop?0:keepY);scrollTrSelected()}
+/* Direct function guard: member action function ko seedha call
+   karke bhi data change nahi kar sakta. Har action/form/submit/
+   delete/edit/print/share/export/import function user mode mein
+   yahin ruk jata hai. Navigation/history/view functions is list
+   mein nahi hain, woh chalte hain. save() pehle hi user mode
+   mein band hai aur render() fresh stored data parhta hai. */
+const VIEW_ONLY_BLOCKED=["mergeStoredCredentials","setMemberPassword",
+"shareMemberLogin","copyUserLink","createMgmtYearForm","doCreateMgmtYear",
+"closeDecemberForm","doCloseDecember","recordMonthlyClosing","clearAllData",
+"saveNotifications","markAllNotifRead","renderSettings","renderIncome",
+"createMonthForm","createMonth","addPayment","editPayment","savePayment",
+"delPayment","closeMonthForm","closeMonth","catForm","saveCat","delCat",
+"prodForm","saveProd","delProd","unitForm","saveUnit","delUnit","addToCart",
+"savePurchase","delPurchase","delTransfer","createAccountWindow","assetForm",
+"saveAsset","delAsset","liabForm","saveLiab","delLiab","closeLiability",
+"execLiabRepay","addLiabTrPending","delLiabTrPending","submitLiabTrPending",
+"liabTransferWindow","toggleAddIncome","incSetSource","incSelect",
+"incSetMethod","addIncomeWindow","monFormToggle","monTrParentChange",
+"monTrPickLiab","monTrPickCard","monTrModeSet","monTrFromChange",
+"monTrToChange","monTrDestSet","monTrPickToLiab","addTrPending",
+"delTrPending","submitTrPending","execMonTransfer","editReceipt",
+"saveReceiptEdit","printPayInvoice","printPayHistoryTotal","addIncEntry",
+"submitIncEntries","addPurRow","submitPurchase","posQty","posAdd",
+"posSubmit","posDel","posEdit","savePosEdit","editCart","saveCart",
+"addEstRow","submitEstimate","incEstApplyCount","incEstApplyAmount",
+"incEstCountCommit","incEstCountInput","incEstMemberChange","incEstAmtInput",
+"incEstAmtChange","updateIncomeEstimate","doManageExpense","userForm",
+"readPhoto","saveUser","delUser","toggleAccessChip","shareReport",
+"printReport","printMonthlyClosing","printYearlyClosing","assetExpenseWindow",
+"addSplitPending","delSplitPending","submitSplitPending","doSplitExpenses",
+"extraFormToggle","extraIncSetSource","extraIncSelect","extraIncSetMethod",
+"addExtraIncEntry","submitExtraIncEntries","delExtraIncome","updateExtraCard",
+"saveExtraCardUpdate","respCreateOpen","respGoCreate","respEditPlan",
+"respCancelForm","respGenerate","respSlotMember","respConsUnitChange",
+"respConsProductInput","respAddCons","respRemoveCons","respSubmitPlan",
+"respDeletePlan","respDownloadPlan","respField","respConsField",
+"buyAssetForm","doBuyAsset","headWindow","editBox","saveEditBox","addHead",
+"editHead","saveExtraHeadEdit","saveMonthlyCardName","closeHeadCard",
+"reopenHeadCard","delHead","expenseForm","setAcc","delExpense",
+"setMgmtTrDest","mgmtTrFromChange","mgmtTrToChange","mgmtTrPickLiab",
+"mgmtTrPickToLiab","mgmtTrHeadChange","mgmtTrPickCard","transferWindow",
+"addModalTrPending","delModalTrPending","submitModalTrPending",
+"execMgmtTransfer","savingWindow","headTrPickSource","headTrToChange",
+"headTrPickLiab","execHeadTransfer","createExtraChoice","createHeadForm",
+"createHeadModule","createInnerCardForm","createInnerCard","addHeadUnit",
+"editHeadUnit","delHeadUnit","removeDraftEntry","addEntryRow",
+"submitHeadEntries","addHexpRow","submitHeadExpenses","delHeadInvoice",
+"editHeadEntry","delHeadEntry","addSubHead","editSubHead","delSubHead",
+"readAdminPhoto","saveAdminProfile","sendNotification","delNotification",
+"exportBackup","importBackup","changeClosePw","setIcon"];
+function installViewOnlyGuard(){
+ VIEW_ONLY_BLOCKED.forEach(name=>{
+  const orig=window[name];
+  if(typeof orig!=="function"||orig.__viewOnlyGuard)return;
+  const wrapped=function(){
+   if(typeof role!=="undefined"&&role==="user"){
+    showMsg("View Only hai — member koi action, Edit ya Delete nahi kar sakta.");
+    return false}
+   return orig.apply(this,arguments)};
+  wrapped.__viewOnlyGuard=true;
+  try{window[name]=wrapped}catch(e){}})}
+installViewOnlyGuard();
 ensureFields();
 userMode=detectUserMode();
-if(userMode){role="user";view="user";mod="users";memTab="members";userSessionRestore()}
+if(userMode){role="user";view="user";mod="dashboard";memTab="members";userSessionRestore()}
 render();
 window.addEventListener("hashchange",()=>{
  const now=detectUserMode();
