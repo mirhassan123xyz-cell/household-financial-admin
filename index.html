@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial</title>
 <meta name="color-scheme" content="light">
-<!-- Build 202701012230 — Admin/User apps: local database, offline queue auto-sync, Sync percentage, App Lock pattern/fingerprint, Admin Members Online/Last online (User ko nahi). Build 202701012204 — Modules drawer/bottom nav mobile Home/Back se kaafi upar; Settings se Month Close Password khatam (month/December close bina password, sirf Confirm/Cancel); Reset All Data teen password steps; card/Product/Category forms mein emoji picker grid + apna emoji. Neeche purani build notes:
+<!-- Build 202701020855 — Members: upar chhota card sirf neeche bara card select/show karta hai, bara card click par andar profile khulta hai. Android/browser Back har module/option/card/form se sirf ek step peeche, root par double-back. Build 202701012230 — Admin/User apps: local database, offline queue auto-sync, Sync percentage, App Lock pattern/fingerprint, Admin Members Online/Last online (User ko nahi). Build 202701012204 — Modules drawer/bottom nav mobile Home/Back se kaafi upar; Settings se Month Close Password khatam (month/December close bina password, sirf Confirm/Cancel); Reset All Data teen password steps; card/Product/Category forms mein emoji picker grid + apna emoji. Neeche purani build notes:
      Build 202701012113 — Live: Product History/Reports/Compare/Estimate + History & Audit/Reports Center + Online Real-Time Database:
      Supabase alag Household Financial project se Admin/member
      login, online data, approval notification, bell badge,
@@ -3667,9 +3667,13 @@ ${visibleModules().map(m=>`<button class="mod ${mod===m[0]?"sel":""}" onclick="g
 ${role==="user"?'<button class="mod" onclick="logout()"><span>🚪</span>Logout</button>':""}
 </aside></div>`}
 let modalRerender=null,notifModalOpen=false;
-function modal(html,rerender){closeModal();modalRerender=rerender||null;const d=document.createElement("div");d.className="modal";d.id="modal";d.innerHTML=`<div class="sheet">${html}</div>`;
+function modal(html,rerender){closeModal();modalRerender=rerender||null;
+ if(!window.HouseholdApp&&typeof navModalDepth!=="undefined"){navModalDepth++;
+  try{history.pushState({hhModal:1},"")}catch(e){}}const d=document.createElement("div");d.className="modal";d.id="modal";d.innerHTML=`<div class="sheet">${html}</div>`;
  d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d);applyViewOnly(d)}
-function closeModal(){const m=$("#modal");if(m)m.remove();modalRerender=null;notifModalOpen=false}
+function closeModal(fromPop){const m=$("#modal");const had=!!m;if(m)m.remove();modalRerender=null;notifModalOpen=false;
+ if(had&&!fromPop&&!window.HouseholdApp&&typeof navModalDepth!=="undefined"&&navModalDepth>0){
+  navModalDepth--;navSuppressPop=true;try{history.back()}catch(e){navSuppressPop=false}}}
 let pickIcon="🛒";function setIcon(i){pickIcon=i;document.querySelectorAll(".iconpick button").forEach(b=>b.classList.toggle("sel",b.textContent===i))}
 function firstEmoji(v){v=String(v||"").trim();if(!v)return "";try{const seg=new Intl.Segmenter(undefined,{granularity:"grapheme"});return [...seg.segment(v)][0].segment}catch(e){return [...v][0]||""}}
 function setCustomEmoji(fn){const el=document.getElementById("customEmoji");const i=firstEmoji(el&&el.value);if(!i)return showMsg("Pehle emoji likhein ya paste karein.");if(fn==="setMemberCardIcon")setMemberCardIcon(i);else setIcon(i);showMsg("Emoji select ho gaya: "+i)}
@@ -5228,7 +5232,7 @@ function renderUsers(){ensureFields();if(role==="user")memTab="members";
    <span class="cnt" style="color:#15965c">Available ${rs(t.avail)}</span>
    <span class="cnt" style="color:#d7263d">Total Liability ${rs(t.total)}</span></button>`}).join("")}</div>
   <div class="scroll">${scopeList.length?scopeList.map(x=>`<div class="liabpick ${selLiab===x.id?"sel":""}" onclick="selLiab='${x.id}';render()"><div class="lpav">🤝</div><div class="lpinfo"><span class="lpname">${esc(x.lender)}</span><span class="lpmeta">${liabClosed(x)?'<span class="closed">🔒 Closed — Complete</span>':`<span class="due"><i>Remaining</i> ${rs(liabRemaining(x))}</span><span><i>Available</i> ${rs(liabAvail(x))}</span>`}</span></div>${selLiab===x.id?'<span class="lpcheck">✓</span>':""}</div>`).join(""):'<div class="empty">Koi liability nahi.</div>' }</div>${sl?liabDetailHTML(sl):""}`}
- else body=`<div class="scroll">${S.users.length?S.users.map(x=>`<div class="member ${selUser===x.id?"sel":""}" onclick="memOpenDetail('${esc(x.id)}')">${avatar(x,56)}<div class="small"><b>${esc(x.name.split(" ")[0])}</b></div></div>`).join(""):'<div class="empty">Koi member nahi.</div>'}</div>${u?memberCardHTML(u):""}`;
+ else body=`<div class="scroll">${S.users.length?S.users.map(x=>`<div class="member ${selUser===x.id?"sel":""}" onclick="selUser='${esc(x.id)}';memDetail=null;render()">${avatar(x,56)}<div class="small"><b>${esc(x.name.split(" ")[0])}</b></div></div>`).join(""):'<div class="empty">Koi member nahi.</div>'}</div>${u?memberCardHTML(u):""}`;
  const selLiabCard=memTab==="liabilities"&&selLiab?liabById(selLiab):null;
  const memberHead=memTab==="assets"
   ?[a?a.name:"Assets",a?"":"","🏪","Members • Asset Card"]
@@ -10020,7 +10024,108 @@ function scrollTrSelected(){document.querySelectorAll(".trcircles").forEach(row=
  const sel=row.querySelector(".trcirc.sel");
  if(!sel||row.scrollWidth<=row.clientWidth+1)return;
  row.scrollLeft=Math.max(0,sel.offsetLeft-(row.clientWidth-sel.offsetWidth)/2)})}
-function render(){closeModal();const keepY=window.scrollY||0,toTop=navTop;navTop=false;
+
+/* ---------- BACK NAVIGATION STACK (2 Jan 2027) ----------
+   Har module/option/card/form step par pichli screen ka snapshot
+   stack mein jata hai. Mobile Back / browser Back sirf EK step
+   peeche le jata hai (maslan Head > Extra > Responsibility se
+   Extra, phir Head, phir pichli screen). Modal/drawer/crop khula
+   ho to Back pehle wahi band karta hai. Root (Dashboard, koi
+   andar wala step nahi) par handler false deta hai — app wahan
+   double-back par band hoti hai, website par browser apna kaam
+   karta hai. Data/sync/lock/presence is se change nahi hote. */
+let navStack=[],navLastSig=null,navLastSnap=null,navRestoring=false,
+    navIdentity=null,navModalDepth=0,navSuppressPop=false,navHistInit=false;
+function navSnapshot(){return{mod,memTab,selUser,selAsset,selLiab,liabScopeTab,
+ manageTab,monOpen,monStrip,monFormOpen,selMonth,invTab,invAddOpen,prodPanel,
+ headScope,headExtraCat,selExtraCat,selExtraCard,extraStrip,extraFormOpen,
+ selHead,headTab,headPanelOpen,parentTransferOpen,trParent,trCard,
+ respSelectedId,respFormOpen,invPage,estSubTab,finYear,finTrOpen,yearTrOpen,
+ extraTrOpen,incOpen,purTab,ledTab,repLedTab,approvalRespAccessId,
+ memDetail:memDetail?{...memDetail}:null,
+ memReturn:memReturn?{...memReturn}:null,scrollY:window.scrollY||0}}
+function navSigOf(s){return JSON.stringify([s.mod,s.memTab,s.selUser,s.selAsset,
+ s.selLiab,s.liabScopeTab,s.manageTab,s.monOpen,s.monStrip,s.monFormOpen,
+ s.invTab,s.invAddOpen,s.prodPanel,s.headScope,s.headExtraCat,s.selExtraCat,
+ s.selExtraCard,s.extraStrip,s.extraFormOpen,s.selHead,s.headTab,
+ s.parentTransferOpen,s.respSelectedId,s.respFormOpen,s.invPage,s.estSubTab,
+ s.finYear,s.finTrOpen,s.yearTrOpen,s.extraTrOpen,s.incOpen,s.purTab,
+ s.ledTab,s.repLedTab,s.memDetail,s.memReturn])}
+function navInApp(){return !!window.HouseholdApp}
+function navTrack(){
+ const ident=(role||"")+"|"+(loginUser||"")+"|"+(userMode?1:0);
+ if(navIdentity!==null&&ident!==navIdentity){navStack=[];navLastSig=null;navLastSnap=null}
+ navIdentity=ident;
+ const snap=navSnapshot(),sig=navSigOf(snap);
+ if(navLastSig===null){navLastSig=sig;navLastSnap=snap;
+  if(!navInApp()&&!navHistInit){navHistInit=true;
+   try{history.replaceState({hh:1},"")}catch(e){}}
+  return}
+ if(sig!==navLastSig){
+  if(!navRestoring){navStack.push(navLastSnap);
+   if(navStack.length>80)navStack.shift();
+   if(!navInApp()){try{history.pushState({hh:1},"")}catch(e){}}}
+  navLastSig=sig;navLastSnap=snap}
+ else navLastSnap=snap}
+function navRestore(s){navRestoring=true;
+ mod=s.mod;memTab=s.memTab;selUser=s.selUser;selAsset=s.selAsset;
+ selLiab=s.selLiab;liabScopeTab=s.liabScopeTab;manageTab=s.manageTab;
+ monOpen=s.monOpen;monStrip=s.monStrip;monFormOpen=s.monFormOpen;
+ selMonth=s.selMonth;invTab=s.invTab;invAddOpen=s.invAddOpen;
+ prodPanel=s.prodPanel;headScope=s.headScope;headExtraCat=s.headExtraCat;
+ selExtraCat=s.selExtraCat;selExtraCard=s.selExtraCard;
+ extraStrip=s.extraStrip;extraFormOpen=s.extraFormOpen;selHead=s.selHead;
+ headTab=s.headTab;headPanelOpen=s.headPanelOpen;
+ parentTransferOpen=s.parentTransferOpen;trParent=s.trParent;trCard=s.trCard;
+ respSelectedId=s.respSelectedId;respFormOpen=s.respFormOpen;
+ invPage=s.invPage;estSubTab=s.estSubTab;finYear=s.finYear;
+ finTrOpen=s.finTrOpen;yearTrOpen=s.yearTrOpen;extraTrOpen=s.extraTrOpen;
+ incOpen=s.incOpen;purTab=s.purTab;ledTab=s.ledTab;repLedTab=s.repLedTab;
+ approvalRespAccessId=s.approvalRespAccessId;
+ memDetail=s.memDetail?{...s.memDetail}:null;
+ memReturn=s.memReturn?{...s.memReturn}:null;
+ toggleDrawer(false);navTop=false;render();navRestoring=false;
+ navLastSnap=navSnapshot();navLastSig=navSigOf(navLastSnap);
+ try{window.scrollTo(0,s.scrollY||0)}catch(e){}}
+function navStepRender(){navRestoring=true;render();navRestoring=false;
+ navLastSnap=navSnapshot();navLastSig=navSigOf(navLastSnap)}
+function navFallbackStep(){
+ /* Stack khali ho lekin screen andar wali ho (maslan notification
+    se seedha card khula ho) to sab se andar wala step band karo.
+    navStepRender stack mein wapas push nahi karta. */
+ if(invPage){invPage=null;navStepRender();return true}
+ if(respFormOpen){respFormOpen=false;navStepRender();return true}
+ if(respSelectedId){respSelectedId=null;navStepRender();return true}
+ if(selHead){selHead=null;navStepRender();return true}
+ if(headExtraCat){headExtraCat=null;navStepRender();return true}
+ if(headScope){headScope=null;navStepRender();return true}
+ if(selExtraCard){selExtraCard=null;extraStrip=null;navStepRender();return true}
+ if(selExtraCat){selExtraCat=null;navStepRender();return true}
+ if(memDetail&&memDetail.section){memDetail.section=null;memDetail.openKey=null;navStepRender();return true}
+ if(memDetail){memDetail=null;navStepRender();return true}
+ if(monOpen){monOpen=null;monStrip=null;navStepRender();return true}
+ if(mod!=="dashboard"){mod="dashboard";navStepRender();return true}
+ return false}
+function handleHouseholdBack(){
+ try{
+  if(document.getElementById("cropWrap")&&typeof closePhotoCrop==="function"){
+   closePhotoCrop();return true}
+  if(document.getElementById("modal")){closeModal();return true}
+  const dr=document.getElementById("drawerWrap");
+  if(dr&&dr.classList.contains("open")){toggleDrawer(false);return true}
+  if(navStack.length){navRestore(navStack.pop());return true}
+  return navFallbackStep();
+ }catch(e){return true}}
+window.handleHouseholdBack=handleHouseholdBack;
+window.addEventListener("popstate",function(){
+ if(navInApp())return;
+ if(navSuppressPop){navSuppressPop=false;return}
+ if(document.getElementById("modal")){navModalDepth=Math.max(0,navModalDepth-1);
+  closeModal(true);return}
+ if(navStack.length){navRestore(navStack.pop());return}
+ navFallbackStep()});
+
+function render(){navTrack();closeModal();const keepY=window.scrollY||0,toTop=navTop;navTop=false;
  if(userMode){role="user";view="user";
   /* Har render fresh stored data par: Admin ne access/password
      change kiya ho to foran wahi milega, aur kisi direct
@@ -10465,6 +10570,7 @@ async function syncNow(manual){
   if(manual)showMsg("Sync abhi complete nahi hua — data phone mein mehfooz hai, internet aate hi auto sync hoga.");
   return false}}
 window.HouseholdOnline={
+ handleBack:function(){return !!(window.handleHouseholdBack&&window.handleHouseholdBack())},
  onLocalSave:function(){if(suppressNextLocalSave){suppressNextLocalSave=false;return}queuePush()},
  resetAll:resetAll,
  onMemberSave:function(){queuePush()},
