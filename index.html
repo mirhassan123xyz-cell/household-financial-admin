@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Household Financial</title>
 <meta name="color-scheme" content="light">
-<!-- Build 202701020855 — Members: upar chhota card sirf neeche bara card select/show karta hai, bara card click par andar profile khulta hai. Android/browser Back har module/option/card/form se sirf ek step peeche, root par double-back. Build 202701012230 — Admin/User apps: local database, offline queue auto-sync, Sync percentage, App Lock pattern/fingerprint, Admin Members Online/Last online (User ko nahi). Build 202701012204 — Modules drawer/bottom nav mobile Home/Back se kaafi upar; Settings se Month Close Password khatam (month/December close bina password, sirf Confirm/Cancel); Reset All Data teen password steps; card/Product/Category forms mein emoji picker grid + apna emoji. Neeche purani build notes:
+<!-- Build 202701020942 — Members: upar chhota card sirf neeche bara card select/show karta hai, bara card click par andar profile khulta hai. Android/browser Back har module/option/card/form se sirf ek step peeche, root par double-back. Build 202701012230 — Admin/User apps: local database, offline queue auto-sync, Sync percentage, App Lock pattern/fingerprint, Admin Members Online/Last online (User ko nahi). Build 202701012204 — Modules drawer/bottom nav mobile Home/Back se kaafi upar; Settings se Month Close Password khatam (month/December close bina password, sirf Confirm/Cancel); Reset All Data teen password steps; card/Product/Category forms mein emoji picker grid + apna emoji. Neeche purani build notes:
      Build 202701012113 — Live: Product History/Reports/Compare/Estimate + History & Audit/Reports Center + Online Real-Time Database:
      Supabase alag Household Financial project se Admin/member
      login, online data, approval notification, bell badge,
@@ -274,7 +274,7 @@ window.HF_CHECK_MODE=false;
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build-version" content="202701012204">
+<meta name="build-version" content="202701020942">
 <link rel="icon" href="data:,">
 <style>
 :root{--navy:#081a38;--navy2:#12305f;--gold:#c9a24b;--gold2:#f0d48a;--bg:#f4f6fb;--card:#fff;--ink:#12203c;--mute:#6b7690;--line:#e6eaf2;--green:#15965c;--red:#c0392b}
@@ -385,7 +385,7 @@ table.produsage.compact{min-width:0;font-size:.86rem}table.produsage.prodesttabl
 .ico{width:48px;height:48px;flex:none;border-radius:50%;background:linear-gradient(140deg,#fdf3d8,#f6e3ae);display:flex;align-items:center;justify-content:center;font-size:23px;box-shadow:inset 0 0 0 1px #ecd9a4}
 .avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;background:linear-gradient(140deg,#0d2a57,#081a38);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.15rem;flex:none;border:2px solid var(--gold2)}
 .member{flex:none;width:92px;text-align:center;background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px 4px;cursor:pointer;box-shadow:0 8px 18px rgba(8,26,56,.07)}
-.member.sel{border-color:var(--gold);background:linear-gradient(180deg,#fdf8ec,#fff)}.member .avatar{margin:0 auto 6px}
+.member .small b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.member,.memcard{transition:none!important;animation:none!important}.member.sel{border-color:var(--gold);background:linear-gradient(180deg,#fdf8ec,#fff)}.member .avatar{margin:0 auto 6px}
 .badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.72rem;font-weight:850;background:#eef2f9;color:var(--navy)}
 .badge.g{background:#e2f5ea;color:var(--green)}.badge.r{background:#fdecea;color:var(--red)}.badge.y{background:#fdf3d8;color:#7a5c10}
 .empty{text-align:center;color:var(--mute);padding:26px 10px}
@@ -10044,8 +10044,8 @@ function navSnapshot(){return{mod,memTab,selUser,selAsset,selLiab,liabScopeTab,
  extraTrOpen,incOpen,purTab,ledTab,repLedTab,approvalRespAccessId,
  memDetail:memDetail?{...memDetail}:null,
  memReturn:memReturn?{...memReturn}:null,scrollY:window.scrollY||0}}
-function navSigOf(s){return JSON.stringify([s.mod,s.memTab,s.selUser,s.selAsset,
- s.selLiab,s.liabScopeTab,s.manageTab,s.monOpen,s.monStrip,s.monFormOpen,
+function navSigOf(s){return JSON.stringify([s.mod,s.memTab,
+ /* selUser/selAsset/selLiab sirf same-screen selection hain: top card badalne se Back step NAHI banta */s.liabScopeTab,s.manageTab,s.monOpen,s.monStrip,s.monFormOpen,
  s.invTab,s.invAddOpen,s.prodPanel,s.headScope,s.headExtraCat,s.selExtraCat,
  s.selExtraCard,s.extraStrip,s.extraFormOpen,s.selHead,s.headTab,
  s.parentTransferOpen,s.respSelectedId,s.respFormOpen,s.invPage,s.estSubTab,
@@ -10062,9 +10062,11 @@ function navTrack(){
    try{history.replaceState({hh:1},"")}catch(e){}}
   return}
  if(sig!==navLastSig){
-  if(!navRestoring){navStack.push(navLastSnap);
-   if(navStack.length>80)navStack.shift();
-   if(!navInApp()){try{history.pushState({hh:1},"")}catch(e){}}}
+  if(!navRestoring){
+   const topSig=navStack.length?navSigOf(navStack[navStack.length-1]):null;
+   if(topSig!==navLastSig&&topSig!==sig){navStack.push(navLastSnap);
+    if(navStack.length>80)navStack.shift();
+    if(!navInApp()){try{history.pushState({hh:1},"")}catch(e){}}}}
   navLastSig=sig;navLastSnap=snap}
  else navLastSnap=snap}
 function navRestore(s){navRestoring=true;
